@@ -81,7 +81,7 @@ export default async function StoresHomePage() {
       </section>
 
       {/* Categories Grid */}
-      <section className="space-y-6">
+      <section id="categories" className="space-y-6 scroll-mt-28">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground">
@@ -121,7 +121,7 @@ export default async function StoresHomePage() {
       </section>
 
       {/* Cities Grid */}
-      <section className="space-y-6">
+      <section id="cities" className="space-y-6 scroll-mt-28">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-2xl font-bold tracking-tight text-foreground">

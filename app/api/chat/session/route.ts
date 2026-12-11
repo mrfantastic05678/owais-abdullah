@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
     // Strict Zod Validation
     const parsed = ChatSessionUpsertSchema.safeParse(rawBody);
     if (!parsed.success) {
-      const firstError = parsed.error.errors[0]?.message ?? "Invalid session payload format";
+      const firstError = parsed.error.issues[0]?.message ?? "Invalid session payload format";
       return NextResponse.json({ success: false, error: firstError }, { status: 422 });
     }
 

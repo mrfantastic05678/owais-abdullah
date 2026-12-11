@@ -77,7 +77,7 @@ export const ChatRequestSchema = z.object({
 
 export const ChatLeadSchema = z.object({
   name: z.string().max(100).optional(),
-  email: z.string().email("Invalid email format").max(254).optional().or(z.literal("")),
+  email: z.email("Invalid email format").max(254).optional().or(z.literal("")),
   phone: z.string().max(40).optional(),
   website: z.string().max(255).optional(),
   company: z.string().max(100).optional(),

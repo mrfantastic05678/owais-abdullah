@@ -153,7 +153,7 @@ export async function POST(request: NextRequest) {
     // 2. Strict Zod Schema Validation
     const parsed = ChatRequestSchema.safeParse(rawBody);
     if (!parsed.success) {
-      const firstError = parsed.error.errors[0]?.message ?? "Invalid chat request format.";
+      const firstError = parsed.error.issues[0]?.message ?? "Invalid chat request format.";
       return NextResponse.json({ error: firstError }, { status: 422 });
     }
 

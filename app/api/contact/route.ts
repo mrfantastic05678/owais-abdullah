@@ -45,7 +45,7 @@ export async function POST(req: NextRequest) {
 
   if (!parsed.success) {
     // Return the first validation error message
-    const firstError = parsed.error.errors[0]?.message ?? "Invalid input.";
+    const firstError = parsed.error.issues[0]?.message ?? "Invalid input.";
     return NextResponse.json({ error: firstError }, { status: 422 });
   }
 

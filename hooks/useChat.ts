@@ -59,7 +59,7 @@ export function useChat(options: UseChatOptions = {}) {
         {
           role: "assistant",
           content:
-            "I am Owais's AI assistant. Ask me anything about his spec-driven development process, Digital FTEs, Next.js SaaS architecture, or ultra-fast Astro builds.",
+            "Hi, I'm Otto, Owais's AI assistant. Ask me about his work: Digital FTEs, AI agents, Next.js SaaS, or how a project starts with a written spec.",
         },
       ]);
     }
@@ -154,7 +154,7 @@ export function useChat(options: UseChatOptions = {}) {
             {
               role: "assistant",
               content:
-                "I am Owais's AI assistant. Ask me anything about his spec-driven development process, Digital FTEs, Next.js SaaS architecture, or ultra-fast Astro builds.",
+                "Hi, I'm Otto, Owais's AI assistant. Ask me about his work: Digital FTEs, AI agents, Next.js SaaS, or how a project starts with a written spec.",
             },
           ]);
         }
@@ -193,7 +193,7 @@ export function useChat(options: UseChatOptions = {}) {
       UserInputSchema.parse(input);
     } catch (err) {
       if (err instanceof z.ZodError) {
-        setValidationError(err.errors[0].message);
+        setValidationError(err.issues[0].message);
         return;
       }
     }

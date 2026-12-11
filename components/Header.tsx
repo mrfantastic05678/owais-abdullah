@@ -496,8 +496,8 @@ export default function Header() {
                 onClick={() => setIsOpen(false)}
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
-                <span>Shipped Stores Directory</span>
-                <span className="text-xs text-muted-foreground">Shopify</span>
+                <span>Pakistani Store Directory</span>
+                <span className="text-xs text-muted-foreground">Public</span>
               </Link>
 
               <Link 

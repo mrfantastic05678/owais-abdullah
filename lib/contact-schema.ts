@@ -7,7 +7,6 @@ export const ContactSchema = z.object({
     .max(100, "Name must be under 100 characters.")
     .regex(/^[\p{L}\p{M}\s'\-\.]+$/u, "Name contains invalid characters."),
   email: z
-    .string()
     .email("Please enter a valid email address.")
     .max(254, "Email address is too long."),
   subject: z

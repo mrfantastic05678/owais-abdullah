@@ -32,10 +32,10 @@ import { OttoFace, type OttoMood } from "@/components/otto/OttoFace";
 import type { ChatView, OttoSide } from "@/components/otto/OttoLauncher";
 
 const STARTER_PROMPTS = [
-  { label: "Book a Spec Call", prompt: "I would like to discuss a project with Owais. How can we get in touch?" },
-  { label: "Digital FTEs (AI Employees)", prompt: "What is a Digital FTE and how does it operate?" },
-  { label: "Next.js & Astro Stack", prompt: "What tech stack and architecture do you use?" },
-  { label: "Spec-First Process", prompt: "How does the spec-driven development process work?" },
+  { label: "Book a spec call", prompt: "I would like to discuss a project with Owais. How can we get in touch?" },
+  { label: "What is a Digital FTE?", prompt: "What is a Digital FTE and how does it operate?" },
+  { label: "Your tech stack", prompt: "What tech stack and architecture do you use?" },
+  { label: "How the spec process works", prompt: "How does the spec-driven development process work?" },
 ];
 
 export interface ChatRequest {
@@ -431,8 +431,8 @@ export default function ChatBot({
                     </h3>
                     <div className="flex items-center gap-1.5 mt-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
-                      <span className="text-[11px] text-muted-foreground font-sans font-medium leading-none">
-                        {mode === "voice" ? "Live voice" : showLeadForm ? "Project brief" : "Owais\u2019s AI assistant"}
+                      <span className="text-[11px] text-muted-foreground font-sans font-medium leading-none whitespace-nowrap">
+                        {mode === "voice" ? "Live voice" : showLeadForm ? "Project brief" : "AI assistant"}
                       </span>
                     </div>
                   </div>
@@ -825,6 +825,7 @@ export default function ChatBot({
                               </ReactMarkdown>
                             </div>
 
+                            {index > 0 && (
                             <div className="pl-1 pt-0.5 opacity-60 group-hover:opacity-100 transition-opacity">
                               <button
                                 type="button"
@@ -844,30 +845,9 @@ export default function ChatBot({
                                 )}
                               </button>
                             </div>
+                            )}
                           </div>
                         )
-                      )}
-
-                      {/* Starter Chips */}
-                      {messages.length <= 1 && (
-                        <div className="pt-1 space-y-1.5">
-                          <div className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-                            <Sparkles className="w-3 h-3 text-accent-text" />
-                            <span>Try asking</span>
-                          </div>
-                          <div className="flex flex-wrap gap-1.5">
-                            {STARTER_PROMPTS.map((item, idx) => (
-                              <button
-                                key={idx}
-                                type="button"
-                                onClick={() => handleChipClick(item.prompt)}
-                                className="text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-muted text-slate-700 dark:text-teal-200 hover:border-teal-500/40 hover:bg-teal-500/10 dark:hover:bg-teal-900/30 hover:text-teal-900 dark:hover:text-white transition-all text-left cursor-pointer font-sans"
-                              >
-                                {item.label}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
                       )}
 
                       {/* Typing indicator: Otto thinking, with a soft shimmer line */}
@@ -887,6 +867,28 @@ export default function ChatBot({
                     </div>
                   </ScrollArea>
 
+                  {/* Starter prompts: docked above the input so they sit where the user types */}
+                  {messages.length <= 1 && !isLoading && (
+                    <div className="px-3.5 pb-2.5 pt-1 shrink-0">
+                      <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Sparkles className="h-3 w-3 text-accent-text" aria-hidden="true" />
+                        <span>Try asking</span>
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {STARTER_PROMPTS.map((item) => (
+                          <button
+                            key={item.label}
+                            type="button"
+                            onClick={() => handleChipClick(item.prompt)}
+                            className="cursor-pointer rounded-full border border-border bg-muted px-3.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-accent/50 hover:bg-accent/10 hover:text-accent-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          >
+                            {item.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Input Form */}
                   <div className="p-2.5 border-t border-border bg-muted/40 shrink-0">
                     <form
@@ -900,13 +902,13 @@ export default function ChatBot({
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        className="flex-1 bg-transparent text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 outline-none py-1.5 font-sans"
+                        className="flex-1 bg-transparent text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none py-1.5 font-sans"
                       />
 
                       <button
                         type="submit"
                         disabled={isLoading || !input.trim()}
-                        className="w-8 h-8 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:hover:bg-accent disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+                        className="w-8 h-8 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground flex items-center justify-center shadow-2xs disabled:opacity-40 disabled:hover:bg-accent disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
                         aria-label="Send message"
                       >
                         <ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />

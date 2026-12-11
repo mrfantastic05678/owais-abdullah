@@ -60,7 +60,7 @@ export default function Contact() {
     const parsed = ContactSchema.safeParse(raw);
     if (!parsed.success) {
       const errors: FieldErrors = {};
-      for (const issue of parsed.error.errors) {
+      for (const issue of parsed.error.issues) {
         const field = issue.path[0] as keyof FieldErrors;
         if (!errors[field]) errors[field] = issue.message;
       }

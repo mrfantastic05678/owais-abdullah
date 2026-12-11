@@ -32,8 +32,9 @@ const exploreLinks = [
 ];
 
 const directoryLinks = [
-  { href: "/stores", label: "Shipped stores" },
-  { href: "/stores/submit", label: "Submit a store for audit" },
+  { href: "/stores", label: "Pakistani store directory" },
+  { href: "/stores#categories", label: "Browse by category" },
+  { href: "/stores#cities", label: "Browse by city" },
   { href: "/stores/claim", label: "Claim a listing" },
   { href: "/api/profile", label: "Profile API (JSON)", external: true },
 ];
