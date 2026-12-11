@@ -1,7 +1,7 @@
 "use client";
 import React from "react";
 import { PostCard } from "@/types/blogtypes";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import OverlappingSlider from "./OverlappingSlider";

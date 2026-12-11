@@ -31,7 +31,10 @@ import {
   SiAstro,
 } from "react-icons/si";
 import { CircleDot, Layers3, Users2 } from "lucide-react";
-import SkillCards from "./ui/SkillCards";
+import SkillCards, { SkillIconSprite } from "./ui/SkillCards";
+
+const iconId = (name: string) =>
+  `skill-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
 
 const SkillSlider = () => {
   const skills = [
@@ -81,6 +84,8 @@ const SkillSlider = () => {
 
   return (
     <div className="relative w-full overflow-hidden py-6 sm:py-8">
+      <SkillIconSprite icons={skills.map((s) => ({ id: iconId(s.name), icon: s.icon }))} />
+
       {/* Fade overlays */}
       <div className="absolute left-0 top-0 w-14 lg:w-32 h-full bg-gradient-to-r from-background via-background/80 to-transparent z-10 pointer-events-none"></div>
       <div className="absolute right-0 top-0 w-14 lg:w-32 h-full bg-gradient-to-l from-background via-background/80 to-transparent z-10 pointer-events-none"></div>
@@ -92,7 +97,7 @@ const SkillSlider = () => {
             <SkillCards
               key={`top-${skill.name}-${index}`}
               name={skill.name}
-              icon={skill.icon}
+              iconId={iconId(skill.name)}
               color={skill.color}
             />
           ))}
@@ -106,7 +111,7 @@ const SkillSlider = () => {
             <SkillCards
               key={`bottom-${skill.name}-${index}`}
               name={skill.name}
-              icon={skill.icon}
+              iconId={iconId(skill.name)}
               color={skill.color}
             />
           ))}

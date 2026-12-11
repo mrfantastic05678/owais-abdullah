@@ -30,6 +30,13 @@
 - **Tactic:** Enroll in Google Preferred Sources where eligible; mine Bing AI Performance data for citation gaps (queries where competitors get cited and you don't).
 - **Why:** Shows exactly where your citability is losing.
 
+## AI response link formats (Oct 2026)
+- **What changed:** Google now places inline links higher and more frequently in AI Mode / AI Overviews, is testing a top "official sites" section for task queries, and is expanding timely-article carousels (Preferred Sources).
+- **Tactic:** Inline links are the primary citation surface now. Answers earn the link only when the surrounding text is directly relevant to the linked claim — text-proximate relevance, not just page-level relevance. Enroll eligible sites in Preferred Sources and keep them as the deep-link recommendation for timely content.
+- **Why:** Citation placement moved from footnotes to inline — the quotable passage *is* the link anchor now.
+
 ## AI share-of-voice tracking
 - **Tactic:** Monthly, prompt ChatGPT / Gemini / Perplexity / AI Overviews / AI Mode with category questions; record brand-mention share over time.
+- **Rule (Oct 2026): test both tiers.** Gemini 4 Argon serves paying subscribers in AI Mode while free users get Flash-class models — answers differ by tier. Run share-of-voice prompts on free AND Pro/Ultra AI Mode.
+- **Attribution caveat (Oct 2026):** ChatGPT's inline links lost their UTM tags Oct 8–15 (OpenAI-confirmed bug, fixed Oct 15), so ChatGPT visits reported as Direct in GA4 for that window. Annotate the window in reports; count UTMs, not referrers, when attributing AI traffic.
 - **Why:** The GEO equivalent of rank tracking — the metric retainer clients actually care about.

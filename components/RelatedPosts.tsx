@@ -92,9 +92,9 @@ const RelatedPosts = ({ currentSlug, categories, limit = 3 }: RelatedPostsProps)
               <span className="font-mono text-[10px] sm:text-[11px] text-accent font-bold uppercase tracking-wider">
                 {categories[0] || "ENGINEERING"}
               </span>
-              <h4 className="font-semibold text-sm sm:text-base leading-snug text-foreground line-clamp-2 group-hover:text-accent transition-colors duration-200">
+              <p className="font-semibold text-sm sm:text-base leading-snug text-foreground line-clamp-2 group-hover:text-accent transition-colors duration-200">
                 {post.title}
-              </h4>
+              </p>
               <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2 flex-1">
                 {post.summary}
               </p>

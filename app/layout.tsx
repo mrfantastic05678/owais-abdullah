@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { clashDisplay, satoshi, newsreader } from "@/lib/fonts";
+import { clashDisplay, satoshi, newsreader, jetbrainsMono } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
 import LenisSmoothScroll from "@/components/LenisSmoothScroll";
@@ -177,6 +177,7 @@ export default function RootLayout({
         className={cn(
           clashDisplay.variable,
           satoshi.variable,
+          jetbrainsMono.variable,
           newsreader.variable,
           "font-sans antialiased bg-background text-foreground relative min-h-screen selection:bg-teal-500/20 selection:text-teal-900 dark:selection:text-teal-100"
         )}

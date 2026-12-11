@@ -1,4 +1,4 @@
-# Owais Abdullah — AI Automation Agency & Custom Agent Development
+# Owais Abdullah: AI Automation Agency & Custom Agent Development
 
 > Owais Abdullah operates an AI automation agency and engineering practice based in Pakistan.
 > He builds AI-native systems through Digital FTEs (autonomous AI employees),
@@ -23,20 +23,20 @@ Sanity CMS, WordPress, Shopify, Docker, n8n, FastAPI
 
 ## Notable Projects & Production Builds
 
-- **Octively** (https://octively.com) — AI chatbot SaaS. Agencies add branded AI chatbots to client sites with one embed script. Founder.
-- **ContentFTE** (https://owaisabdullah.dev/projects/contentfte) — Autonomous multi-agent Digital FTE researching, writing, and publishing 15+ SEO posts daily to Sanity, WordPress, and Shopify.
-- **SocialFTE** (https://owaisabdullah.dev/projects/socialfte) — Autonomous social media Digital FTE drafting captions, rendering Remotion videos, and publishing across 4 platforms with Discord approval gating.
-- **Digital FTE Architecture** (https://owaisabdullah.dev/projects/digital-fte) — Tiered blueprints (Bronze to Platinum) for building proactive autonomous AI employees with Obsidian memory vaults and MCP tools.
-- **ShopMate** (https://owaisabdullah.dev/projects/shopmate-fte) — Autonomous Shopify operations employee resolving orders and answering product queries 24/7.
-- **Owais Content Factory** (https://github.com/MrOwaisAbdullah/owais-content-factory) — AI video production pipeline transforming raw footage into polished YouTube videos with programmatic Remotion TSX overlays and synthetic screen recordings.
-- **Claude Faceless Shorts Creator** (https://github.com/MrOwaisAbdullah/claude-faceless-shorts-creator) — Faceless YouTube Shorts automation factory driven via Claude Code, Remotion, and Fal AI.
-- **Shopify MCP Connector** (https://github.com/MrOwaisAbdullah/shopify-multistore-mcp) — Multi-store Model Context Protocol (MCP) server for AI agents with 79+ tools across inventory, orders, and operations.
-- **OwFlex** (https://owaisabdullah.dev/projects/owflex-chatbot-saas) — Full-stack multi-tenant AI chatbot SaaS with embeddable 1-line script widget and Drizzle ORM RAG.
-- **TeamFlow** (https://owaisabdullah.dev/projects/teamflow) — AI-powered agency CRM and workload distribution platform.
-- **Visati** (https://owaisabdullah.dev/projects/visati) — Visa services SaaS with document uploads, payments, and automated PDF generation.
-- **Voice of Holy Quran** (https://owaisabdullah.dev/projects/voice-of-holy-quran) — Online Quran education platform connecting students with certified tutors for 1-on-1 live classes.
-- **RentParlo** (https://owaisabdullah.dev/projects/rentparlo) — Peer-to-peer equipment and vehicle rental marketplace.
-- **Local Business Factory** (https://studio.octively.com/) — SaaS platform that generates free production websites for local trade businesses from real business data.
+- **Octively** (https://octively.com): AI chatbot SaaS. Agencies add branded AI chatbots to client sites with one embed script. Founder.
+- **ContentFTE** (https://owaisabdullah.dev/projects/contentfte): Autonomous multi-agent Digital FTE researching, writing, and publishing 15+ SEO posts daily to Sanity, WordPress, and Shopify.
+- **SocialFTE** (https://owaisabdullah.dev/projects/socialfte): Autonomous social media Digital FTE drafting captions, rendering Remotion videos, and publishing across 4 platforms with Discord approval gating.
+- **Digital FTE Architecture** (https://owaisabdullah.dev/projects/digital-fte): Tiered blueprints (Bronze to Platinum) for building proactive autonomous AI employees with Obsidian memory vaults and MCP tools.
+- **ShopMate** (https://owaisabdullah.dev/projects/shopmate-fte): Autonomous Shopify operations employee resolving orders and answering product queries 24/7.
+- **Owais Content Factory** (https://github.com/MrOwaisAbdullah/owais-content-factory): AI video production pipeline transforming raw footage into polished YouTube videos with programmatic Remotion TSX overlays and synthetic screen recordings.
+- **Claude Faceless Shorts Creator** (https://github.com/MrOwaisAbdullah/claude-faceless-shorts-creator): Faceless YouTube Shorts automation factory driven via Claude Code, Remotion, and Fal AI.
+- **Shopify MCP Connector** (https://github.com/MrOwaisAbdullah/shopify-multistore-mcp): Multi-store Model Context Protocol (MCP) server for AI agents with 79+ tools across inventory, orders, and operations.
+- **OwFlex** (https://owaisabdullah.dev/projects/owflex-chatbot-saas): Full-stack multi-tenant AI chatbot SaaS with embeddable 1-line script widget and Drizzle ORM RAG.
+- **TeamFlow** (https://owaisabdullah.dev/projects/teamflow): AI-powered agency CRM and workload distribution platform.
+- **Visati** (https://owaisabdullah.dev/projects/visati): Visa services SaaS with document uploads, payments, and automated PDF generation.
+- **Voice of Holy Quran** (https://owaisabdullah.dev/projects/voice-of-holy-quran): Online Quran education platform connecting students with certified tutors for 1-on-1 live classes.
+- **RentParlo** (https://owaisabdullah.dev/projects/rentparlo): Peer-to-peer equipment and vehicle rental marketplace.
+- **Local Business Factory** (https://studio.octively.com/): SaaS platform that generates free production websites for local trade businesses from real business data.
 
 ## Pricing & Engagement Models (BOFU Reference)
 
@@ -52,7 +52,7 @@ Sanity CMS, WordPress, Shopify, Docker, n8n, FastAPI
 An AI automation agency designs, deploys, and maintains autonomous software agents, LLM pipelines, and automated workflows that perform operational business tasks without ongoing human labor.
 
 **What is a Digital FTE?**
-A Digital FTE (Full-Time Equivalent) is an autonomous AI employee that acts like a real employee—working 24/7, handling tasks proactively, maintaining persistent memory, and operating tools via MCP without waiting for prompts.
+A Digital FTE (Full-Time Equivalent) is an autonomous AI employee that acts like a real employee: working 24/7, handling tasks proactively, maintaining persistent memory, and operating tools via MCP without waiting for prompts.
 
 **What is the cost of AI agent development?**
 AI agent development costs range between $500 to $1,500 for focused production workflows, and $1,500 to $4,000+ for multi-agent enterprise architectures with database integration and dashboards.

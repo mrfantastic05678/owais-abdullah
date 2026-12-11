@@ -43,9 +43,9 @@ export default function RecentPostsList({
                   year: "numeric",
                 })}
               </div>
-              <h4 className="text-xs font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug group-hover:translate-x-0.5">
+              <p className="text-xs font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug group-hover:translate-x-0.5">
                 {post.title}
-              </h4>
+              </p>
             </Link>
           ))}
         </div>
@@ -74,9 +74,9 @@ export default function RecentPostsList({
                   />
                 </div>
                 <div className="min-w-0">
-                  <h4 className="text-sm font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug">
+                  <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug">
                     {post.title}
-                  </h4>
+                  </p>
                   <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                     <Calendar size={11} />
                     {new Date(post._createdAt).toLocaleDateString("en-US", {

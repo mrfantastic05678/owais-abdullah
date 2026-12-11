@@ -40,7 +40,7 @@ export const services: Record<string, Service> = {
     description:
       "Autonomous AI agents that handle business operations 24/7. Transform how you work with AI employees that never sleep.",
     longDescription:
-      "Imagine having a senior employee who works 24/7, manages your emails, handles customer support, audits your finances, and prepares Monday morning briefings—all without breaks. That's the power of Digital FTE (Full-Time Equivalent) development. I build autonomous AI agents using General Agents framework that proactively manage personal and business affairs, turning the AI from a chatbot into a proactive business partner.",
+      "Imagine having a senior employee who works 24/7, manages your emails, handles customer support, audits your finances, and prepares Monday morning briefings, all without breaks. That's the power of Digital FTE (Full-Time Equivalent) development. I build autonomous AI agents using General Agents framework that proactively manage personal and business affairs, turning the AI from a chatbot into a proactive business partner.",
     icon: "Bot",
     gradient: "from-teal-600 via-teal-500 to-emerald-500",
     features: [
@@ -141,7 +141,7 @@ export const services: Record<string, Service> = {
       {
         question: "What is a Digital FTE?",
         answer:
-          "A Digital FTE (Full-Time Equivalent) is an AI agent that acts like a real employee—working 24/7, handling tasks autonomously, and proactively managing operations. Unlike chatbots that wait for input, Digital FTEs actively monitor and execute tasks.",
+          "A Digital FTE (Full-Time Equivalent) is an AI agent that acts like a real employee: working 24/7, handling tasks autonomously, and proactively managing operations. Unlike chatbots that wait for input, Digital FTEs actively monitor and execute tasks.",
       },
       {
         question: "Is my data secure with Digital FTEs?",
@@ -156,7 +156,7 @@ export const services: Record<string, Service> = {
       {
         question: "Can a Digital FTE replace real employees?",
         answer:
-          "Digital FTEs are designed to augment human teams, not replace them. They handle repetitive tasks, data processing, and monitoring—freeing up your team to focus on strategic work that requires human judgment.",
+          "Digital FTEs are designed to augment human teams, not replace them. They handle repetitive tasks, data processing, and monitoring, freeing up your team to focus on strategic work that requires human judgment.",
       },
     ],
   },
@@ -168,7 +168,7 @@ export const services: Record<string, Service> = {
     description:
       "Professional AI agent development services powered by OpenAI Agents SDK and n8n. Build intelligent systems that automate business operations 24/7.",
     longDescription:
-      "Automation is no longer about simple if-then rules. Modern automation uses AI agents that can understand context, make decisions, and handle complex workflows. I specialize in AI agent development services using the OpenAI Agents SDK, Claude Code, and n8n workflow automation—creating intelligent systems that integrate seamlessly with your existing tools and processes.",
+      "Automation is no longer about simple if-then rules. Modern automation uses AI agents that can understand context, make decisions, and handle complex workflows. I specialize in AI agent development services using the OpenAI Agents SDK, Claude Code, and n8n workflow automation, creating intelligent systems that integrate seamlessly with your existing tools and processes.",
     icon: "Zap",
     gradient: "from-emerald-600 via-teal-600 to-teal-500",
     features: [
@@ -268,7 +268,7 @@ export const services: Record<string, Service> = {
       {
         question: "What's the difference between n8n and custom agents?",
         answer:
-          "n8n is excellent for workflow automation and connecting services. Custom AI agents add intelligence—decision-making, context understanding, and dynamic responses. I combine both for maximum effectiveness.",
+          "n8n is excellent for workflow automation and connecting services. Custom AI agents add intelligence: decision-making, context understanding, and dynamic responses. I combine both for maximum effectiveness.",
       },
       {
         question: "Can you automate my existing workflow?",
@@ -290,7 +290,7 @@ export const services: Record<string, Service> = {
     description:
       "Full-stack SaaS products built with spec-driven development. From MVP to production-ready scaling with Next.js.",
     longDescription:
-      "Building a SaaS product requires more than just coding—it needs clear specifications, scalable architecture, and a path from MVP to production. I specialize in spec-driven SaaS development using Next.js, TypeScript, and modern AI integrations. Every feature is specified before coding, ensuring you get exactly what you need with minimal rework.",
+      "Building a SaaS product requires more than just coding. It needs clear specifications, scalable architecture, and a path from MVP to production. I specialize in spec-driven SaaS development using Next.js, TypeScript, and modern AI integrations. Every feature is specified before coding, ensuring you get exactly what you need with minimal rework.",
     icon: "Rocket",
     gradient: "from-teal-700 via-teal-600 to-emerald-600",
     features: [
@@ -420,7 +420,7 @@ export const services: Record<string, Service> = {
     description:
       "WordPress, Shopify, and Headless CMS solutions. Custom themes, apps, and integrations tailored to your business.",
     longDescription:
-      "Whether you need a flexible content management system, a powerful e-commerce store, or a headless setup for maximum performance—I have you covered. With expertise in WordPress, Shopify, and Sanity CMS, I build solutions that fit your specific needs. From custom themes and plugins to complex integrations and headless architectures.",
+      "Whether you need a flexible content management system, a powerful e-commerce store, or a headless setup for maximum performance, I have you covered. With expertise in WordPress, Shopify, and Sanity CMS, I build solutions that fit your specific needs. From custom themes and plugins to complex integrations and headless architectures.",
     icon: "ShoppingCart",
     gradient: "from-emerald-500 via-teal-500 to-teal-600",
     features: [
@@ -559,7 +559,7 @@ export const services: Record<string, Service> = {
     description:
       "Technical consulting with spec-driven development. AI strategy, rapid MVP prototyping, and architecture reviews.",
     longDescription:
-      "Great products start with great specifications and solid architecture. I offer technical consulting that combines spec-driven development methodology with rapid MVP prototyping. Whether you need AI strategy, architecture reviews, or a working MVP to validate your idea—I help you make informed technical decisions and build products the right way from day one.",
+      "Great products start with great specifications and solid architecture. I offer technical consulting that combines spec-driven development methodology with rapid MVP prototyping. Whether you need AI strategy, architecture reviews, or a working MVP to validate your idea, I help you make informed technical decisions and build products the right way from day one.",
     icon: "Lightbulb",
     gradient: "from-teal-600 to-emerald-500",
     features: [
@@ -662,7 +662,7 @@ export const services: Record<string, Service> = {
       {
         question: "How fast can you build an MVP?",
         answer:
-          "Simple MVPs can be built in 2-3 weeks. More complex products typically take 4-6 weeks. Speed comes from the spec-driven approach—less rework means faster delivery.",
+          "Simple MVPs can be built in 2-3 weeks. More complex products typically take 4-6 weeks. Speed comes from the spec-driven approach: less rework means faster delivery.",
       },
       {
         question: "Can you help me hire developers?",
@@ -679,7 +679,7 @@ export const services: Record<string, Service> = {
     description:
       "RESTful & GraphQL API design and development. Third-party integrations, webhooks, and real-time features.",
     longDescription:
-      "Modern applications need to talk to each other seamlessly. Whether you need a robust API for your product, integrations with third-party services, or real-time features—API development is foundational to scalable software. I design and build RESTful and GraphQL APIs, create custom integrations, implement webhooks, and enable real-time communication.",
+      "Modern applications need to talk to each other seamlessly. Whether you need a robust API for your product, integrations with third-party services, or real-time features, API development is foundational to scalable software. I design and build RESTful and GraphQL APIs, create custom integrations, implement webhooks, and enable real-time communication.",
     icon: "Cpu",
     gradient: "from-teal-700 via-teal-600 to-teal-500",
     features: [
@@ -778,7 +778,7 @@ export const services: Record<string, Service> = {
     ],
     faqs: [
       {
-        question: "REST or GraphQL—which should I choose?",
+        question: "REST or GraphQL: which should I choose?",
         answer:
           "REST is simpler and widely adopted. GraphQL is better for complex data requirements and mobile apps where bandwidth matters. I'll recommend based on your specific use case.",
       },

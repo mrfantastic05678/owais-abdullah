@@ -27,14 +27,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!tool) return {}
 
-  const title = `${tool.name} Review — Why I Use It in Production | Owais Abdullah`
+  const title = `${tool.name} Review: Why I Use It in Production | Owais Abdullah`
   const description = tool.useCase.slice(0, 160)
 
   return {
     title,
     description,
     openGraph: {
-      title: `${tool.name} — ${tool.stackLayer}`,
+      title: `${tool.name}: ${tool.stackLayer}`,
       description: tool.tagline,
       type: 'article',
       url: `https://owaisabdullah.dev/stack/${tool.slug.current}`,
@@ -43,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${tool.name} — ${tool.stackLayer}`,
+      title: `${tool.name}: ${tool.stackLayer}`,
       description: tool.tagline,
     },
     alternates: {
@@ -131,7 +131,7 @@ export default async function ToolReviewPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <main className="max-w-3xl mx-auto px-6 py-20">
+      <div className="max-w-3xl mx-auto px-6 pt-6 pb-20 md:pt-8">
         {/* Breadcrumb */}
         <nav className="text-sm text-muted-foreground mb-8" aria-label="Breadcrumb">
           <Link href="/stack" className="hover:text-foreground transition">
@@ -215,7 +215,7 @@ export default async function ToolReviewPage({ params }: Props) {
               href={tool.websiteUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 text-white font-medium transition shadow-sm"
+              className="group px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground font-medium transition shadow-sm"
             >
               <SplitFlapLabel primary="Visit Website" secondary="Open Official Site" />
             </a>
@@ -249,7 +249,7 @@ export default async function ToolReviewPage({ params }: Props) {
           </p>
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 text-white rounded-xl font-medium transition shadow-md"
+            className="group inline-flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent-hover text-accent-foreground rounded-xl font-medium transition shadow-md"
           >
             <SplitFlapLabel primary="Let's Talk" secondary="Build With This" />
           </Link>
@@ -291,7 +291,7 @@ export default async function ToolReviewPage({ params }: Props) {
             </dl>
           </div>
         </section>
-      </main>
+      </div>
     </>
   )
 }

@@ -20,9 +20,9 @@ export const CityCard: React.FC<CityCardProps> = ({ city }) => {
           <Building2 className="h-5 w-5" />
         </div>
         <div>
-          <h4 className="font-bold text-foreground group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+          <h3 className="font-bold text-foreground group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
             {name}
-          </h4>
+          </h3>
           <span className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
             <MapPin className="h-3 w-3 text-teal-600 dark:text-teal-400" /> Pakistan
           </span>

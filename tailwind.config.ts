@@ -83,38 +83,57 @@ export default {
   		fontFamily: {
         sans: ["var(--font-satoshi)", "sans-serif"],
         heading: ["var(--font-clash-display)", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
   			// Legacy aliases — existing font-montserrat/font-poppins classes
   			// now resolve to the new pairing
   			montserrat: ["var(--font-clash-display)", "sans-serif"],
   			poppins: ["var(--font-satoshi)", "sans-serif"]
   		},
   		colors: {
-  			accent: 'var(--accent)',
-  			'accent-hover': 'var(--accent-hover)',
-  			'accent-foreground': 'var(--accent-foreground)',
-  			'signal-500': 'var(--signal-500)',
-  			destructive: 'var(--destructive)',
-  			'destructive-foreground': 'var(--destructive-foreground)',
-  			background: 'var(--background)',
-  			foreground: 'var(--foreground)',
-  			card: 'var(--card)',
-  			'card-foreground': 'var(--card-foreground)',
-  			popover: 'var(--popover)',
-  			'popover-foreground': 'var(--popover-foreground)',
-  			primary: 'var(--primary)',
-  			'primary-foreground': 'var(--primary-foreground)',
-  			secondary: 'var(--secondary)',
-  			'secondary-foreground': 'var(--secondary-foreground)',
-  			muted: 'var(--muted)',
-  			'muted-foreground': 'var(--muted-foreground)',
-  			border: 'var(--border)',
-  			input: 'var(--input)',
-  			ring: 'var(--ring)',
-  			heading: 'var(--heading)',
-  			text: 'var(--text)',
-  			text2: 'var(--text2)',
-  			'toc-background': 'var(--toc-background)',
-			blog: 'var(--blog)',
+  			accent: withAlpha('--accent'),
+  			'accent-hover': withAlpha('--accent-hover'),
+  			'accent-foreground': withAlpha('--accent-foreground'),
+  			'accent-text': withAlpha('--accent-text'),
+  			'accent-soft': withAlpha('--accent-soft'),
+  			otto: {
+  				hi: withAlpha('--otto-hi'),
+  				body: withAlpha('--otto-body'),
+  				shade: withAlpha('--otto-body-shade'),
+  				deep: withAlpha('--otto-deep'),
+  				visor: withAlpha('--otto-visor'),
+  				eye: withAlpha('--otto-eye'),
+  				blush: withAlpha('--otto-blush'),
+  				antenna: withAlpha('--otto-antenna')
+  			},
+  			'signal-500': withAlpha('--signal-500'),
+  			destructive: withAlpha('--destructive'),
+  			'destructive-foreground': withAlpha('--destructive-foreground'),
+  			background: withAlpha('--background'),
+  			foreground: withAlpha('--foreground'),
+  			card: withAlpha('--card'),
+  			'card-foreground': withAlpha('--card-foreground'),
+  			popover: withAlpha('--popover'),
+  			'popover-foreground': withAlpha('--popover-foreground'),
+  			primary: withAlpha('--primary'),
+  			'primary-foreground': withAlpha('--primary-foreground'),
+  			secondary: withAlpha('--secondary'),
+  			'secondary-foreground': withAlpha('--secondary-foreground'),
+  			muted: withAlpha('--muted'),
+  			'muted-foreground': withAlpha('--muted-foreground'),
+  			border: withAlpha('--border'),
+  			input: withAlpha('--input'),
+  			ring: withAlpha('--ring'),
+  			heading: withAlpha('--heading'),
+  			text: withAlpha('--text'),
+  			text2: withAlpha('--text2'),
+  			'toc-background': withAlpha('--toc-background'),
+			blog: withAlpha('--blog'),
+  		},
+  		boxShadow: {
+  			chat: 'var(--chat-shadow)'
+  		},
+  		transitionTimingFunction: {
+  			'out-expo': 'cubic-bezier(0.16, 1, 0.3, 1)'
   		},
   		borderRadius: {
   			// Sharp scale — every rounded-* class resolves to hairline radii.
@@ -148,11 +167,20 @@ export default {
 } satisfies Config;
 
 
+// Theme colours are CSS variables; wrap them so opacity modifiers (text-muted-foreground/60,
+// bg-accent/15, …) work. Without this, Tailwind silently drops the modifier.
+function withAlpha(variable: string) {
+  return `color-mix(in srgb, var(${variable}) calc(<alpha-value> * 100%), transparent)`;
+}
+
 // This plugin adds each Tailwind color as a global CSS variable, e.g. var(--gray-200).
 function addVariablesForColors({ addBase, theme }: any) {
   let allColors = flattenColorPalette(theme("colors"));
   let newVars = Object.fromEntries(
-    Object.entries(allColors).map(([key, val]) => [`--${key}`, val])
+    Object.entries(allColors)
+      // Theme tokens already are CSS variables; re-emitting them would self-reference.
+      .filter(([, val]) => typeof val === "string" && !val.includes("var(--"))
+      .map(([key, val]) => [`--${key}`, val])
   );
  
   addBase({

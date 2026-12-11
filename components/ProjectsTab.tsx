@@ -8,6 +8,7 @@ import { ArrowRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
 import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import type { Project } from "@/data/profile";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 
 interface ProjectsByCategory {
   [category: string]: Project[];
@@ -66,29 +67,19 @@ export default function ProjectTabs({
   };
 
   return (
-    <section id="projects" className="max-w-7xl mx-auto px-5 py-16 sm:py-20 space-y-8">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-mono uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400">
-            PROVEN BUILDS
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground mt-1">
-            Selected Projects
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-xl mt-1">
-            Shipped AI employees, Next.js SaaS platforms, and enterprise e-commerce systems built with written specs.
-          </p>
-        </div>
-        <div className="text-xs font-mono font-bold px-3 py-1.5 rounded-xl border border-border bg-card/80 text-muted-foreground w-fit">
-          {allProjects.length} REPOSITORIES &amp; APPS
-        </div>
-      </div>
+    <section id="projects" className="max-w-7xl mx-auto px-5 py-24 sm:py-32 space-y-10">
+      <SectionHeader
+        eyebrow="Proven builds"
+        title="Selected projects."
+        muted="Shipped, not mocked."
+        description="AI employees, Next.js SaaS platforms, and e-commerce systems, each built from a written spec."
+        aside={<span className="tabular-nums">{allProjects.length} repositories &amp; apps</span>}
+      />
 
       {/* Tabs Filter Bar */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full space-y-8">
         <div className="flex justify-start overflow-x-auto pb-2.5 pt-1 theme-scrollbar">
-          <TabsList className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl border border-slate-300 dark:border-teal-900/60 bg-white dark:bg-[#05181b] shadow-sm flex-nowrap shrink-0">
+          <TabsList className="inline-flex h-auto items-center gap-2 p-0 bg-transparent flex-nowrap shrink-0">
             {categories.map((category) => {
               const count =
                 category === ALL_TAB
@@ -99,11 +90,11 @@ export default function ProjectTabs({
                 <TabsTrigger
                   key={category}
                   value={category}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 border border-slate-200/70 dark:border-teal-900/40 bg-slate-100/80 dark:bg-[#081e22] text-slate-700 dark:text-teal-200 hover:bg-slate-200 dark:hover:bg-teal-900/60 data-[state=active]:border-transparent data-[state=active]:bg-gradient-to-r data-[state=active]:from-teal-700 data-[state=active]:to-emerald-600 data-[state=active]:text-white data-[state=active]:shadow-md"
+                  className="px-3.5 py-2 rounded-full text-[13px] font-medium transition-colors duration-300 cursor-pointer whitespace-nowrap shrink-0 border border-border bg-transparent text-muted-foreground hover:text-foreground hover:border-accent/40 data-[state=active]:border-transparent data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"
                 >
                   <span>{category}</span>
-                  <span className="ml-1.5 text-[10px] font-mono opacity-80">
-                    ({count})
+                  <span className="ml-1.5 text-xs tabular-nums">
+                    {count}
                   </span>
                 </TabsTrigger>
               );
@@ -141,8 +132,8 @@ export default function ProjectTabs({
                           loading="lazy"
                           unoptimized
                         />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-mono font-bold bg-white/95 text-teal-900 border border-teal-300/80 shadow-md backdrop-blur-md dark:bg-[#031518]/95 dark:text-teal-200 dark:border-teal-500/50">
-                          {project.category.toUpperCase()}
+                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-card/95 text-accent-text border border-accent/30 shadow-md backdrop-blur-md">
+                          {project.category}
                         </span>
                       </div>
 
@@ -157,7 +148,7 @@ export default function ProjectTabs({
                           {project.tags.slice(0, 3).map((tag, i) => (
                             <span
                               key={i}
-                              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-[#072428] text-slate-700 dark:text-teal-200 border border-slate-200/60 dark:border-teal-800/40 font-semibold"
+                              className="text-xs px-2 py-0.5 rounded-md bg-muted text-muted-foreground border border-border font-medium"
                             >
                               {tag}
                             </span>
@@ -194,7 +185,7 @@ export default function ProjectTabs({
                           </Link>
                         )}
                         {!project.slug && !hasValidLink(project.link) && (
-                          <span className="text-[11px] font-mono text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             Private build
                           </span>
                         )}
@@ -222,10 +213,10 @@ export default function ProjectTabs({
                   <button
                     type="button"
                     onClick={() => handleLoadMore(category)}
-                    className="group px-6 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-xs font-mono font-bold inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
+                    className="group px-6 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
                   >
-                    <SplitFlapLabel primary="Load More Projects" secondary="Fetch Next Batch" />
-                    <ArrowRight className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 group-hover:translate-x-0.5 transition-transform" />
+                    <SplitFlapLabel primary="Load more projects" secondary="Show the next batch" />
+                    <ArrowRight className="w-3.5 h-3.5 text-accent-text group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </div>
               )}

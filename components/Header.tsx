@@ -134,22 +134,22 @@ export default function Header() {
               
               {/* Dark Logo (Light Theme) */}
               <Image
-                src="/assets/Owais_logo_dark.png"
+                src="/assets/Owais_logo_dark-160.webp"
                 alt="Owais Abdullah"
                 width={100}
                 height={42}
                 className="relative z-10 h-8 md:h-9 w-auto object-contain dark:hidden block transition-transform group-hover:scale-105"
-                priority
+                loading="eager"
                 unoptimized
               />
               {/* Light Logo (Dark Theme) */}
               <Image
-                src="/assets/owais_logo.png"
+                src="/assets/owais_logo-160.webp"
                 alt="Owais Abdullah"
                 width={100}
                 height={42}
                 className="relative z-10 h-8 md:h-9 w-auto object-contain hidden dark:block transition-transform group-hover:scale-105"
-                priority
+                loading="eager"
                 unoptimized
               />
             </div>
@@ -160,7 +160,7 @@ export default function Header() {
                 <span className="h-3.5 w-px bg-slate-300/80 dark:bg-teal-900/60" aria-hidden="true" />
                 <div className="flex items-center gap-2">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                  <span className="font-mono text-[11px] font-semibold tracking-tight text-muted-foreground group-hover:text-foreground transition-colors">
+                  <span className="text-xs font-medium text-muted-foreground group-hover:text-foreground transition-colors">
                     AI Agent Architect
                   </span>
                 </div>
@@ -191,9 +191,6 @@ export default function Header() {
               >
                 <Bot className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
                 <span>Services</span>
-                <span className="hidden xl:inline-block text-[10px] bg-teal-500/15 text-teal-700 dark:text-teal-300 px-1.5 py-0.5 rounded font-mono font-bold shrink-0">
-                  6 Shipped
-                </span>
                 <ChevronDown className={`w-3 h-3 shrink-0 transition-transform duration-200 ${servicesMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -208,8 +205,8 @@ export default function Header() {
                     {/* Left Spotlight: Digital FTE */}
                     <div className="col-span-5 p-4 rounded-xl border border-teal-500/30 bg-teal-500/5 dark:bg-[#071F22] flex flex-col justify-between">
                       <div className="space-y-2">
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-mono font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                          CORE INNOVATION
+                        <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold border border-accent/30 bg-accent-soft text-accent-text">
+                          Core innovation
                         </span>
                         <h4 className="text-sm font-extrabold text-foreground">
                           Digital FTEs (AI Employees)
@@ -271,7 +268,7 @@ export default function Header() {
               >
                 <Layers className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
                 <span>Projects</span>
-                <span className="hidden xl:inline-block text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-mono font-bold shrink-0">
+                <span className="hidden xl:inline-block text-xs text-muted-foreground tabular-nums shrink-0">
                   {allProjects.length}+
                 </span>
                 <ChevronDown className={`w-3 h-3 shrink-0 transition-transform duration-200 ${projectsMenuOpen ? 'rotate-180' : ''}`} />
@@ -306,8 +303,8 @@ export default function Header() {
                                 {p.title}
                               </div>
                             )}
-                            <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-white/95 text-teal-900 border border-teal-300/80 shadow-xs dark:bg-[#031518]/95 dark:text-teal-200 dark:border-teal-700/60 backdrop-blur-xs">
-                              {p.category.toUpperCase()}
+                            <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-card/95 text-accent-text border border-accent/30 shadow-xs backdrop-blur-xs">
+                              {p.category}
                             </span>
                           </div>
                           <div className="p-2.5 space-y-0.5">
@@ -324,7 +321,7 @@ export default function Header() {
                     </div>
 
                     <div className="p-2.5 rounded-xl border border-slate-200/60 dark:border-teal-900/40 bg-slate-50 dark:bg-[#031518]/60 flex items-center justify-between text-xs">
-                      <span className="font-mono text-muted-foreground font-semibold text-[11px]">
+                      <span className="text-muted-foreground font-medium text-xs">
                         Over {allProjects.length} web apps, AI tools &amp; stores shipped
                       </span>
                       <Link 
@@ -382,7 +379,7 @@ export default function Header() {
             {/* Search Button */}
             <Link
               href="/search"
-              className="w-9 h-9 rounded-xl border border-border bg-card/90 hover:bg-muted flex items-center justify-center text-foreground transition-all cursor-pointer shadow-xs shrink-0"
+              className="hidden lg:flex w-9 h-9 rounded-xl border border-border bg-card/90 hover:bg-muted items-center justify-center text-foreground transition-all cursor-pointer shadow-xs shrink-0"
               aria-label="Search portfolio & articles"
               title="Search (Ctrl + K)"
             >
@@ -393,9 +390,9 @@ export default function Header() {
             <button
               type="button"
               onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-              className="w-9 h-9 rounded-xl border border-border bg-card/90 hover:bg-muted flex items-center justify-center text-foreground transition-all cursor-pointer shadow-xs shrink-0"
+              className="hidden lg:flex w-9 h-9 rounded-xl border border-border bg-card/90 hover:bg-muted items-center justify-center text-foreground transition-all cursor-pointer shadow-xs shrink-0"
               aria-label="Toggle theme"
-              title={resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+              title={mounted ? (resolvedTheme === "dark" ? "Switch to light theme" : "Switch to dark theme") : "Toggle theme"}
             >
               {mounted ? (
                 resolvedTheme === "dark" ? (
@@ -411,7 +408,7 @@ export default function Header() {
             {/* Book Spec Call CTA Button */}
             <Link
               href="#contact"
-              className="group px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 shadow-sm hover:shadow-teal-500/20 transition-all flex items-center gap-1.5 whitespace-nowrap"
+              className="group px-3.5 sm:px-4 py-2 rounded-xl text-[13px] font-semibold bg-accent text-accent-foreground hover:bg-accent-hover transition-colors duration-300 flex items-center gap-1.5 whitespace-nowrap"
             >
               <SplitFlapLabel primary="Book Spec Call" secondary="Schedule 30m" className="min-w-[7.2rem]" />
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
@@ -440,7 +437,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>About</span>
-                <span className="text-[10px] font-mono text-muted-foreground">Spec-Driven</span>
+                <span className="text-xs text-muted-foreground">Spec-Driven</span>
               </Link>
 
               <Link 
@@ -449,7 +446,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Services &amp; Capabilities</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold">
+                <span className="text-xs px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold">
                   6 Shipped
                 </span>
               </Link>
@@ -460,7 +457,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Projects &amp; Case Studies</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-bold">
+                <span className="text-xs px-1.5 py-0.5 rounded bg-muted text-muted-foreground font-bold">
                   {allProjects.length}+ Repos
                 </span>
               </Link>
@@ -471,7 +468,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Tech Stack</span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold">
+                <span className="text-xs px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300 font-bold">
                   Full Stack
                 </span>
               </Link>
@@ -482,7 +479,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Career Journey</span>
-                <span className="text-[10px] font-mono text-muted-foreground">2018 — 2026</span>
+                <span className="text-xs text-muted-foreground">2018 to 2026</span>
               </Link>
 
               <Link 
@@ -491,7 +488,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Articles &amp; Deep-Dives</span>
-                <span className="text-[10px] font-mono text-muted-foreground">Blog</span>
+                <span className="text-xs text-muted-foreground">Blog</span>
               </Link>
 
               <Link 
@@ -500,7 +497,7 @@ export default function Header() {
                 className="px-3 py-2 rounded-xl hover:bg-muted/50 flex items-center justify-between"
               >
                 <span>Shipped Stores Directory</span>
-                <span className="text-[10px] font-mono text-muted-foreground">Shopify</span>
+                <span className="text-xs text-muted-foreground">Shopify</span>
               </Link>
 
               <Link 
@@ -513,17 +510,22 @@ export default function Header() {
               </Link>
             </nav>
 
-            <div className="pt-2 border-t border-border/70 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-              <span className="flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" /> ONLINE
-              </span>
+            <div className="pt-3 border-t border-border/70 grid grid-cols-2 gap-2 text-sm">
+              <Link
+                href="/search"
+                onClick={() => setIsOpen(false)}
+                className="h-11 rounded-xl border border-border bg-card text-foreground flex items-center justify-center gap-2 font-medium"
+              >
+                <Search className="w-4 h-4" />
+                <span>Search</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
-                className="px-2.5 py-1 rounded-lg border border-border bg-card text-foreground flex items-center gap-1.5 cursor-pointer text-xs font-sans font-medium"
+                className="h-11 rounded-xl border border-border bg-card text-foreground flex items-center justify-center gap-2 cursor-pointer font-medium"
               >
-                {resolvedTheme === "dark" ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-teal-700" />}
-                <span>{resolvedTheme === "dark" ? "Light Mode" : "Dark Mode"}</span>
+                {resolvedTheme === "dark" ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-accent-text" />}
+                <span>{resolvedTheme === "dark" ? "Light mode" : "Dark mode"}</span>
               </button>
             </div>
           </div>

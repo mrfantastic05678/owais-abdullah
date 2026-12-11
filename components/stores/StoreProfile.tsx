@@ -27,6 +27,20 @@ import {
 import { DirectoryStore } from "@/schema/directory";
 import { StoreCard } from "./StoreCard";
 
+/** Store brand colours are arbitrary, so pick whichever text colour (near-black or white) contrasts more. */
+function readableTextOn(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!m) return "#ffffff";
+  const n = parseInt(m[1], 16);
+  const lin = (c: number) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  const dark = 0.012; // luminance of #0B1513
+  return (L + 0.05) / (dark + 0.05) >= 1.05 / (L + 0.05) ? "#0B1513" : "#ffffff";
+}
+
 interface StoreProfileProps {
   store: DirectoryStore;
   similarStores: DirectoryStore[];
@@ -63,6 +77,7 @@ export const StoreProfile: React.FC<StoreProfileProps> = ({ store, similarStores
   } = store;
 
   const brandColor = themeColor || "#0D9488";
+  const brandTextColor = readableTextOn(brandColor);
   const brandHighlights: string[] = Array.isArray(highlights) ? highlights : [];
 
   const handleCopyLink = () => {
@@ -334,8 +349,8 @@ export const StoreProfile: React.FC<StoreProfileProps> = ({ store, similarStores
                 href={website}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]"
-                style={{ backgroundColor: brandColor }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-md transition-all hover:opacity-95 hover:scale-[1.02] active:scale-[0.98]"
+                style={{ backgroundColor: brandColor, color: brandTextColor }}
               >
                 Visit Store
                 <ExternalLink className="h-4 w-4" />
@@ -481,7 +496,7 @@ export const StoreProfile: React.FC<StoreProfileProps> = ({ store, similarStores
             <div className="space-y-2 max-w-2xl">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-500 mb-1">
                 <Clock className="h-3 w-3" />
-                <span>Unclaimed listing — scheduled for directory rotation in 45 days if unverified</span>
+                <span>Unclaimed listing: scheduled for directory rotation in 45 days if unverified</span>
               </div>
 
               <div className="flex items-center gap-2">
@@ -552,8 +567,8 @@ export const StoreProfile: React.FC<StoreProfileProps> = ({ store, similarStores
                 href="https://shopmate.octively.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-white shadow-md transition-all hover:opacity-95 hover:scale-[1.02]"
-                style={{ backgroundColor: brandColor }}
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold shadow-md transition-all hover:opacity-95 hover:scale-[1.02]"
+                style={{ backgroundColor: brandColor, color: brandTextColor }}
               >
                 Explore ShopMate
                 <ExternalLink className="h-4 w-4" />

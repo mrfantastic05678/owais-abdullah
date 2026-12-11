@@ -207,7 +207,7 @@ export default async function ServicePage({
                       <button
                         className={`group w-full py-2.5 rounded-xl font-medium transition-all text-sm cursor-pointer ${
                           tier.highlighted
-                            ? "bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-md hover:opacity-95"
+                            ? "bg-accent text-accent-foreground shadow-md hover:opacity-95"
                             : "border border-slate-200 dark:border-teal-900/60 bg-slate-100 hover:bg-slate-200 dark:bg-[#05181b] dark:hover:bg-teal-900/40 text-foreground font-semibold shadow-2xs"
                         }`}
                       >
@@ -236,7 +236,7 @@ export default async function ServicePage({
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <Link href="/contact">
-                <button className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-md font-medium transition-all shadow-md cursor-pointer">
+                <button className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md cursor-pointer">
                   <SplitFlapLabel primary="Contact Me" secondary="Book Spec Call" className="min-w-[7.5rem]" />
                   <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" />
                 </button>

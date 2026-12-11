@@ -1,9 +1,16 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { ChatBot } from "@/components/ui/ChatBot";
-import OctivelyPromoToast from "@/components/OctivelyPromoToast";
-import { AgentNavigationHUD } from "@/components/ui/AgentNavigationHUD";
+import { ChatHost } from "@/components/otto/ChatHost";
+import dynamic from "next/dynamic";
+
+// Neither shows on first paint (toast waits, HUD reacts to chat navigation),
+// so keep them out of the initial bundle.
+const OctivelyPromoToast = dynamic(() => import("@/components/OctivelyPromoToast"), { ssr: false });
+const AgentNavigationHUD = dynamic(
+  () => import("@/components/ui/AgentNavigationHUD").then((m) => m.AgentNavigationHUD),
+  { ssr: false }
+);
 
 export function ConditionalUI() {
   const pathname = usePathname();
@@ -16,7 +23,7 @@ export function ConditionalUI() {
   return (
     <>
       <AgentNavigationHUD />
-      {!isPrivateArea && <ChatBot />}
+      {!isPrivateArea && <ChatHost />}
       {!isPrivateArea && <OctivelyPromoToast />}
     </>
   );

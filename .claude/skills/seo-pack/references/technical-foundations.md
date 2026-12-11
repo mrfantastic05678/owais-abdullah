@@ -22,6 +22,11 @@ Content is wasted on a broken site. Fix the foundation first: **don't sprint bef
 - **GSC + GA4 + PageSpeed + CrUX** — the four APIs every site gets wired to. Rankings, behavior, lab performance, field performance.
 - **Why:** One dashboard lies; four cross-check each other.
 
+## PDF selectability check
+- Google converts PDFs to HTML for indexing, follows their links, and can cite them in AI Mode (Mueller + Splitt, Oct 2026) — but **only if the text is selectable**. Scanned-image PDFs are invisible.
+- **Rule:** every PDF on the site must pass the selectability test (can you select and copy text?). Scanned PDFs get OCR'd or replaced with HTML. HTML remains the preferred format — PDFs are a secondary citable asset, not the primary page.
+- **Why:** An unselectable PDF is a dead asset for both search and AI citations.
+
 ## Slugs & duplicates
 - **Slug collisions:** check before publish; never silently overwrite. Collided slug → suffix or merge decision, logged.
 - **Duplicate prevention:** check new content against the corpus on three axes — URL, title, vector similarity. Near-duplicate → merge/differentiate decision (see keyword-strategy cannibalization).

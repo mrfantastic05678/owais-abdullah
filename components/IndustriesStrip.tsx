@@ -14,7 +14,7 @@ export default function IndustriesStrip() {
   return (
     <section className="border-b border-border">
       <div className="max-w-7xl mx-auto px-5 py-12 text-center">
-        <span className="text-accent font-mono text-xs tracking-widest uppercase mb-4 block">
+        <span className="text-sm font-medium text-accent-text mb-5 block">
           Industries shipped for
         </span>
         <ul className="flex flex-wrap justify-center gap-3">

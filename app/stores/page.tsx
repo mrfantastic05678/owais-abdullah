@@ -65,7 +65,7 @@ export default async function StoresHomePage() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
           <Link
             href="/stores/category/fashion"
-            className="group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:opacity-95 hover:scale-[1.02]"
+            className="group inline-flex items-center gap-2 rounded-xl bg-accent text-accent-foreground px-6 py-3 text-sm font-semibold text-white shadow-md transition-all hover:opacity-95 hover:scale-[1.02]"
           >
             <SplitFlapLabel primary="Explore Fashion" secondary="Browse Brands" className="min-w-[7.5rem]" />
             <ArrowRight className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />

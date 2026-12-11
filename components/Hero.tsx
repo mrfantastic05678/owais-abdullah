@@ -8,7 +8,6 @@ import {
   ArrowUpRight,
   Bot, 
   Code2, 
-  Workflow, 
   GraduationCap,
   Linkedin, 
   Github, 
@@ -42,50 +41,51 @@ export default function Hero() {
         <div className="lg:col-span-7 space-y-6 text-left">
           
           {/* Availability Status Eyebrow */}
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-xs font-mono font-medium border border-teal-500/30 bg-teal-500/10 dark:bg-teal-950/40 text-teal-800 dark:text-teal-300 shadow-xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-bold tracking-wider uppercase">
-              AVAILABLE FOR AI AGENT &amp; NEXT.JS PROJECTS
+          <div className="hero-rise inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium border border-accent/25 bg-accent-soft text-accent-text" style={{ ["--rise-delay" as string]: "0ms" }}>
+            <span className="relative flex h-2 w-2">
+              <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
             </span>
+            Available for AI agent &amp; Next.js projects
           </div>
 
           {/* Master Headline: Large, Bold, Immediate 5-second clarity */}
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-[4.1rem] font-extrabold tracking-tight leading-[1.08] text-foreground">
+          <div className="space-y-5">
+            <h1 style={{ ["--rise-delay" as string]: "80ms" }} className="hero-rise text-[2.4rem] sm:text-5xl md:text-[3.4rem] xl:text-[3.75rem] font-semibold leading-[1.04] text-foreground [text-wrap:initial]">
               I build{" "}
-              <span className="text-teal-700 dark:text-teal-400">
+              <span className="text-accent-text">
                 AI agents
               </span>
-              <br />
-              &amp; production-ready
-              <br />
-              <span className="text-teal-700 dark:text-teal-400">
+              <br className="hidden sm:block" />
+              {" "}&amp; production&#8209;ready{" "}
+              <br className="hidden sm:block" />
+              <span className="text-accent-text">
                 web apps
               </span>
               .
             </h1>
 
-            <p className="text-base sm:text-lg max-w-xl leading-relaxed text-muted-foreground font-normal">
+            <p style={{ ["--rise-delay" as string]: "160ms" }} className="hero-rise text-base sm:text-lg max-w-xl leading-relaxed text-muted-foreground font-normal">
               I design and ship AI agents, SaaS platforms, and intelligent workflow systems with Next.js, TypeScript, Python, and modern AI tooling.
             </p>
           </div>
 
           {/* Action Buttons: Primary + Secondary */}
-          <div className="space-y-4 pt-1">
-            <div className="flex flex-wrap items-center gap-3.5">
+          <div style={{ ["--rise-delay" as string]: "240ms" }} className="hero-rise space-y-4 pt-1">
+            <div className="grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:items-center sm:gap-3.5">
               <Link
                 href="#contact"
-                className="px-7 py-3.5 rounded-xl text-sm font-bold text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 shadow-lg shadow-teal-700/20 hover:-translate-y-0.5 transition-transform duration-200 flex items-center gap-2 group"
+                className="col-span-2 sm:col-span-1 justify-center px-7 py-3.5 rounded-xl text-[15px] sm:text-sm font-semibold bg-accent text-accent-foreground hover:bg-accent-hover shadow-lg shadow-accent/20 hover:-translate-y-0.5 transition-[transform,background-color] duration-300 ease-out-expo flex items-center gap-2 group"
               >
                 <SplitFlapLabel primary="Start a Project" secondary="Let's Build It" />
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </Link>
               <Link
                 href="#projects"
-                className="px-7 py-3.5 rounded-xl text-sm font-semibold text-foreground bg-white dark:bg-[#081B1E] hover:bg-slate-50 dark:hover:bg-teal-950/40 border border-slate-200/90 dark:border-[#10343A] hover:border-teal-500 shadow-xs hover:-translate-y-0.5 transition-all duration-200 flex items-center gap-2 group"
+                className="justify-center px-4 sm:px-7 py-3.5 rounded-xl text-sm font-semibold text-foreground bg-card hover:bg-muted border border-border hover:border-accent/50 hover:-translate-y-0.5 transition-all duration-300 ease-out-expo flex items-center gap-2 group"
               >
                 <SplitFlapLabel primary="View Projects" secondary="Explore Builds" />
-                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-accent-text transition-colors" />
               </Link>
               <button
                 type="button"
@@ -94,44 +94,27 @@ export default function Hero() {
                     window.dispatchEvent(new CustomEvent("open-chat-voice"));
                   }
                 }}
-                className="px-5 py-3.5 rounded-xl text-sm font-semibold text-teal-800 dark:text-teal-200 bg-teal-500/10 hover:bg-teal-500/20 border border-teal-500/35 hover:border-teal-500 shadow-xs transition-all flex items-center gap-2 group cursor-pointer"
+                className="justify-center px-4 sm:px-5 py-3.5 rounded-xl text-sm font-semibold text-accent-text bg-accent-soft hover:bg-accent/15 border border-accent/30 hover:border-accent/60 transition-all duration-300 flex items-center gap-2 group cursor-pointer"
                 title="Talk directly with Otto AI"
               >
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative hidden sm:flex h-2 w-2">
+                  <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <Mic className="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform" />
+                <Mic className="w-4 h-4 group-hover:scale-110 transition-transform" />
                 <SplitFlapLabel primary="Talk to My AI" secondary="Live Voice" />
               </button>
-            </div>
-
-            {/* Capability Indicators underneath CTAs */}
-            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-mono text-muted-foreground pt-2">
-              <span className="flex items-center gap-1.5">
-                <Bot className="w-4 h-4 text-teal-600 dark:text-teal-400" /> AI Agents
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5 font-sans font-bold text-teal-700 dark:text-teal-400">
-                ▲ Next.js
-              </span>
-              <span>•</span>
-              <span className="flex items-center gap-1.5">
-                <Workflow className="w-4 h-4 text-teal-600 dark:text-teal-400" /> Automation
-              </span>
             </div>
           </div>
 
           {/* Social Connect Matrix */}
-          <div className="flex items-center gap-3 pt-2">
-            <span className="text-xs font-mono font-bold tracking-wider text-muted-foreground uppercase">
-              Connect:
-            </span>
+          <div style={{ ["--rise-delay" as string]: "320ms" }} className="hero-rise flex items-center gap-3 pt-2">
+            <span className="text-sm text-muted-foreground">Connect</span>
             <div className="flex items-center gap-2">
               <Link
                 href={profile.linkedInUrl}
                 target="_blank"
-                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/50 shadow-xs transition-all"
+                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-accent-text hover:border-accent/50 shadow-xs transition-all"
                 title="LinkedIn"
                 aria-label="Connect on LinkedIn"
               >
@@ -140,7 +123,7 @@ export default function Hero() {
               <Link
                 href={profile.githubUrl}
                 target="_blank"
-                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/50 shadow-xs transition-all"
+                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-accent-text hover:border-accent/50 shadow-xs transition-all"
                 title="GitHub"
                 aria-label="View repositories on GitHub"
               >
@@ -148,7 +131,7 @@ export default function Hero() {
               </Link>
               <Link
                 href={`mailto:${profile.contact.email}`}
-                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-teal-700 dark:hover:text-teal-300 hover:border-teal-500/50 shadow-xs transition-all"
+                className="w-9 h-9 rounded-xl bg-card border border-border/80 flex items-center justify-center text-muted-foreground hover:text-accent-text hover:border-accent/50 shadow-xs transition-all"
                 title="Email"
                 aria-label="Send email"
               >
@@ -252,11 +235,12 @@ export default function Hero() {
             <div className="relative z-20 w-full h-[450px] sm:h-[494px] p-2.5 sm:p-3 flex items-end justify-center pointer-events-none">
               <div className="relative w-full h-full rounded-2xl overflow-hidden">
                 <Image
-                  src="/assets/owais-abdullah.webp"
+                  src="/assets/owais-abdullah-800.webp"
                   alt="Owais Abdullah - AI Agent Architect & Web Application Engineer"
                   fill
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                  priority
+                  loading="eager"
+                  fetchPriority="high"
                   unoptimized
                 />
               </div>
@@ -275,16 +259,16 @@ export default function Hero() {
             {/* Floating Status Badge Top Right (IN FRONT at z-30) */}
             <div className="absolute -top-3.5 right-2 sm:right-4 z-30 px-3.5 py-1.5 rounded-full border bg-white/95 dark:bg-[#081B1E]/95 backdrop-blur-md shadow-lg shadow-emerald-500/10 border-teal-500/30 flex items-center gap-2 pointer-events-none animate-hero-float-top">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-mono font-bold text-teal-800 dark:text-teal-300 tracking-wider">
-                AVAILABLE FOR PROJECTS
+              <span className="text-xs font-semibold text-accent-text whitespace-nowrap">
+                Based in Karachi
               </span>
             </div>
 
             {/* Floating Role Badge Bottom Left (IN FRONT at z-30, Positioned on Left Side) */}
             <div className="absolute bottom-6 -left-2 sm:-left-5 z-30 px-3.5 py-1.5 rounded-full border bg-white/95 dark:bg-[#081B1E]/95 backdrop-blur-md shadow-lg shadow-teal-500/15 border-teal-500/30 flex items-center gap-2 pointer-events-none animate-hero-float-bottom hover:scale-105 transition-transform">
               <GraduationCap className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-              <span className="text-[10px] font-mono font-bold text-teal-800 dark:text-teal-300 tracking-wider">
-                AI AGENT ARCHITECT
+              <span className="text-xs font-semibold text-accent-text whitespace-nowrap">
+                AI agent architect
               </span>
             </div>
 
@@ -297,9 +281,9 @@ export default function Hero() {
       <a
         href="#about"
         aria-label="Scroll to about section"
-        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 text-muted-foreground hover:text-teal-700 dark:hover:text-teal-400 transition-colors"
+        className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-1 text-muted-foreground hover:text-accent-text transition-colors"
       >
-        <span className="font-mono text-[10px] tracking-widest uppercase">Explore</span>
+        <span className="text-xs font-medium">Scroll</span>
         <ChevronDown className="w-4 h-4 motion-safe:animate-bounce" />
       </a>
 

@@ -9,7 +9,7 @@ import { initialCuratedStack } from "@/data/curated-stack";
 export const revalidate = 3600; // 1 hour ISR
 
 export const metadata: Metadata = {
-  title: "Search | Owais Abdullah — Engineering, AI Agents & Architecture",
+  title: "Search | Owais Abdullah: Engineering, AI Agents & Architecture",
   description:
     "Search articles, AI agent services, showcase projects, and developer tools across Owais Abdullah's portfolio.",
   robots: {
@@ -67,7 +67,7 @@ export default async function SearchPage() {
   const allItems = [...serviceItems, ...blogItems, ...projectItems, ...stackItems];
 
   return (
-    <div className="min-h-screen pt-20 pb-24">
+    <div className="min-h-screen pt-6 md:pt-8 pb-24">
       <Suspense
         fallback={
           <div className="max-w-4xl mx-auto px-4 py-16 text-center text-muted-foreground animate-pulse">

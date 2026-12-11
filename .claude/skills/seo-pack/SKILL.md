@@ -24,6 +24,7 @@ Tactics library for ContentFTE's brief, draft, and eval agents — and for any h
 | `references/coverage-multiplication.md` | Turning one keyword into a page + video + social bundle |
 | `references/gray-policy.md` | Before using any tactic that smells gray-hat — read first |
 | `references/technical-foundations.md` | Site audits, pre-content health checks, publishing mechanics |
+| `references/update-radar.md` | Keeping the pack current: what to watch, what qualifies, the biweekly digest process |
 
 ## Sources
 
@@ -32,3 +33,5 @@ Distilled from practitioner SEO/AEO/GEO systems and open-source SEO skill implem
 ## Maintenance
 
 Recheck both creators' material **monthly**. Append new tactics with source + date. **Never silently remove a tactic** — mark it superseded and explain why.
+
+The pack stays current through the **update radar** (`references/update-radar.md`): a weekly scheduled digest watches Google updates, AI search changes, and spec changes, and proposes pack edits for operator approval. Nothing merges without approval.

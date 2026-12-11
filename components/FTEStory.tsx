@@ -176,8 +176,8 @@ export default function FTEStory() {
           
           {/* Header copy */}
           <div className="text-center mb-2.5 sm:mb-7 max-w-2xl mx-auto z-20 px-2">
-            <span className="text-[11px] sm:text-xs font-mono uppercase tracking-wider font-bold text-teal-700 dark:text-teal-400 block mb-1">
-              AUTONOMOUS LIFECYCLE
+            <span className="text-sm font-medium text-accent-text block mb-2">
+              Autonomous lifecycle
             </span>
             <h2 className="text-xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
               Watch a <span className="text-teal-700 dark:text-teal-400">Digital FTE</span> execute
@@ -228,9 +228,9 @@ export default function FTEStory() {
                         <span className="text-[10px] font-mono tracking-wider font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded border border-teal-500/40">
                           {s.stage}
                         </span>
-                        <h4 className="text-white text-sm font-bold tracking-tight">
+                        <p className="text-white text-sm font-bold tracking-tight">
                           {s.title}
-                        </h4>
+                        </p>
                       </div>
                       <span className="text-[9px] font-mono text-slate-400 hidden sm:inline">
                         {s.badge}
@@ -262,9 +262,9 @@ export default function FTEStory() {
                       <span className="text-[10px] font-mono tracking-wider font-bold text-teal-300 bg-teal-900/60 px-2 py-0.5 rounded border border-teal-500/40">
                         {s.stage}
                       </span>
-                      <h4 className="text-white text-xs font-bold tracking-tight">
+                      <p className="text-white text-xs font-bold tracking-tight">
                         {s.title}
-                      </h4>
+                      </p>
                     </div>
                     <span className="text-[9px] font-mono text-slate-400">
                       {s.badge}

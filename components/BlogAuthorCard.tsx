@@ -47,7 +47,7 @@ export default function BlogAuthorCard({
             />
           </div>
           <div>
-            <h4 className="font-semibold text-xs sm:text-[13px] text-foreground leading-tight">{name}</h4>
+            <p className="font-semibold text-xs sm:text-[13px] text-foreground leading-tight">{name}</p>
             <p className="text-[11px] font-mono text-muted-foreground">Founder, Octively</p>
           </div>
         </div>

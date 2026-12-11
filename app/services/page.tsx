@@ -54,12 +54,12 @@ const WHY_WORK_WITH_ME = [
   {
     num: "03",
     title: "Modern Tech Stack",
-    desc: "Next.js, TypeScript, and Tailwind CSS — built for performance and easy to hand off to another engineer.",
+    desc: "Next.js, TypeScript, and Tailwind CSS, built for performance and easy to hand off to another engineer.",
   },
   {
     num: "04",
     title: "Full-Stack Expertise",
-    desc: "Frontend, backend, APIs, and deployment — one person who understands the whole system, not just their slice.",
+    desc: "Frontend, backend, APIs, and deployment: one person who understands the whole system, not just their slice.",
   },
 ];
 
@@ -67,7 +67,7 @@ const ENGAGEMENT_STEPS = [
   { num: "01", title: "Discovery", desc: "We discuss your project, goals, and constraints. I give you honest technical options, not a sales pitch." },
   { num: "02", title: "Specification", desc: "A written spec for your project. You review and approve it before any code exists." },
   { num: "03", title: "Development", desc: "Built against that spec, with regular check-ins so nothing drifts silently." },
-  { num: "04", title: "Delivery", desc: "Deployed, tested, and handed off with documentation — so your team isn't locked to me." },
+  { num: "04", title: "Delivery", desc: "Deployed, tested, and handed off with documentation, so your team isn't locked to me." },
 ];
 
 export default function ServicesPage() {
@@ -76,7 +76,7 @@ export default function ServicesPage() {
       <JsonLdSchema type="services" pageUrl="https://owaisabdullah.dev/services" />
       <div className="min-h-screen">
         {/* Hero */}
-        <section className="relative py-20 px-5 overflow-hidden">
+        <section className="relative pt-6 pb-20 md:pt-8 px-5 overflow-hidden">
           <div
             className="absolute -top-32 left-1/2 -translate-x-1/2 w-[70%] h-64 pointer-events-none blur-[80px] opacity-40 dark:opacity-25"
             style={{ background: "radial-gradient(circle, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 70%)" }}
@@ -96,14 +96,14 @@ export default function ServicesPage() {
               Services
             </CharRevealHeading>
             <p className="text-xl text-muted-foreground leading-relaxed mb-8 max-w-2xl mx-auto">
-              Digital FTEs, AI agent systems, and Next.js SaaS products — built spec-first,
+              Digital FTEs, AI agent systems, and Next.js SaaS products, built spec-first,
               so you know what you&apos;re getting before a line of code exists.
             </p>
             <div className="flex flex-wrap justify-center gap-4">
               <MagneticButton>
                 <Link
                   href="#contact"
-                  className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-md font-medium transition-all shadow-md"
+                  className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md"
                 >
                   <SplitFlapLabel primary="Start a project" secondary="Let's Build It" className="min-w-[8rem]" />
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -188,7 +188,7 @@ export default function ServicesPage() {
               <MagneticButton>
                 <Link
                   href="/contact"
-                  className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-md font-medium transition-all shadow-md"
+                  className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md"
                 >
                   <SplitFlapLabel primary="Get In Touch" secondary="Book Spec Call" className="min-w-[7.5rem]" />
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />

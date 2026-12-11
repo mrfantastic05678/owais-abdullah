@@ -1,5 +1,7 @@
+import type { CSSProperties } from "react";
+
 // Accepts both lucide-react and react-icons components
-type SkillIcon = React.ComponentType<{
+export type SkillIcon = React.ComponentType<{
   size?: number | string;
   className?: string;
   style?: React.CSSProperties;
@@ -7,55 +9,47 @@ type SkillIcon = React.ComponentType<{
 
 interface SkillCardProps {
   name: string;
-  icon: SkillIcon;
+  /** id of the <symbol> in SkillIconSprite */
+  iconId: string;
   color: string;
 }
 
-const SkillCards = ({ name, icon: Icon, color }: SkillCardProps) => {
-  return (
-    <div className="flex-shrink-0 mx-3 group cursor-pointer">
-      <div className="relative">
-        {/* Enhanced hover glow effect */}
-        <div 
-          className="absolute -inset-3 rounded-2xl opacity-0 group-hover:opacity-60 transition-all duration-500 blur-xl"
-          style={{ 
-            background: `radial-gradient(circle, ${color}80, ${color}40, transparent 70%)`
-          }}
-        ></div>
-        
-        {/* Main card with high-performance styling (no heavy backdrop-blur) */}
-        <div className="relative bg-card border border-border/80 rounded-2xl p-4 w-32 h-24 flex flex-col items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:border-accent/40 group-hover:shadow-xl">
-          {/* Icon container */}
-          <div 
-            className="relative p-2 rounded-xl mb-2 transition-all duration-300 group-hover:scale-110"
-            style={{ 
-              background: `linear-gradient(135deg, ${color}20, ${color}08)`,
-              boxShadow: `0 2px 10px ${color}15`
-            }}
-          >
-            <Icon 
-              size={20} 
-              className="text-foreground transition-all duration-300"
-              style={{ color }}
-            />
-          </div>
-          
-          {/* Skill name with better contrast */}
-          <h3 className="text-foreground font-medium text-center text-xs leading-tight tracking-wide">
-            {name}
-          </h3>
-          
-          {/* Animated underline */}
-          <div 
-            className="w-4 h-0.5 rounded-full mt-1.5 opacity-50 group-hover:opacity-90 group-hover:w-8 transition-all duration-300"
-            style={{ 
-              background: `linear-gradient(90deg, transparent, ${color}, transparent)`
-            }}
-          ></div>
-        </div>
-      </div>
+/**
+ * One marquee chip. The slider renders every skill four times, so the
+ * markup is kept lean: the icon is a <use> into a shared sprite and all
+ * colour treatments derive from a single --skill variable (styles live in
+ * globals.css under "Skill marquee chip").
+ */
+const SkillCards = ({ name, iconId, color }: SkillCardProps) => (
+  <div className="skill-chip group" style={{ "--skill": color } as CSSProperties}>
+    <div className="skill-chip-glow" aria-hidden="true" />
+    <div className="skill-chip-card">
+      <span className="skill-chip-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <use href={`#${iconId}`} />
+        </svg>
+      </span>
+      <p className="skill-chip-name">{name}</p>
+      <span className="skill-chip-line" aria-hidden="true" />
     </div>
-  );
-};
+  </div>
+);
+
+/** Renders each icon once as a <symbol>, referenced by every chip. */
+export const SkillIconSprite = ({
+  icons,
+}: {
+  icons: { id: string; icon: SkillIcon }[];
+}) => (
+  <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+    <defs>
+      {icons.map(({ id, icon: Icon }) => (
+        <symbol key={id} id={id} viewBox="0 0 24 24">
+          <Icon size={24} />
+        </symbol>
+      ))}
+    </defs>
+  </svg>
+);
 
 export default SkillCards;

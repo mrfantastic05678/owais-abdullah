@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
     const emailResult = await resend.emails.send({
       from: FROM_ADDRESS,
       to: configuredAdminEmail,
-      subject: "🔐 Admin Vault Access & Password Reset Link — Owais Abdullah",
+      subject: "🔐 Admin Vault Access & Password Reset Link | Owais Abdullah",
       html: `
         <!DOCTYPE html>
         <html>

@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, KeyboardEvent, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue } from "motion/react";
 import {
   X,
   ArrowUp,
@@ -22,14 +22,14 @@ import {
   FileText,
   Volume2,
 } from "lucide-react";
-import Image from "next/image";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChat } from "@/hooks/useChat";
 import { useLiveVoice } from "@/hooks/useLiveVoice";
-import { VoiceVisualizer } from "@/components/ui/VoiceVisualizer";
 import { handlePortfolioNavigation } from "@/lib/client-navigation";
 import ReactMarkdown from "react-markdown";
 import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
+import { OttoFace, type OttoMood } from "@/components/otto/OttoFace";
+import type { ChatView, OttoSide } from "@/components/otto/OttoLauncher";
 
 const STARTER_PROMPTS = [
   { label: "Book a Spec Call", prompt: "I would like to discuss a project with Owais. How can we get in touch?" },
@@ -38,11 +38,29 @@ const STARTER_PROMPTS = [
   { label: "Spec-First Process", prompt: "How does the spec-driven development process work?" },
 ];
 
-export function ChatBot() {
+export interface ChatRequest {
+  view: ChatView;
+  id: number;
+}
+
+interface ChatBotProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  request: ChatRequest | null;
+  side: OttoSide;
+  onMoodChange: (mood: OttoMood | null) => void;
+}
+
+export default function ChatBot({
+  open: isOpen,
+  onOpenChange,
+  request,
+  side,
+  onMoodChange,
+}: ChatBotProps) {
   const router = useRouter();
   const pathname = usePathname();
 
-  const [isOpen, setIsOpen] = useState(false);
   const [mode, setMode] = useState<"text" | "voice">("text");
 
   const handleToolExecutionRef = useRef<
@@ -69,8 +87,6 @@ export function ChatBot() {
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLInputElement>(null);
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [showProactiveNudge, setShowProactiveNudge] = useState(false);
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   // In-chat Lead Form Drawer state
@@ -169,6 +185,28 @@ export function ChatBot() {
     onExecuteTool: handleToolExecution,
   });
 
+  // Otto's mouth follows the assistant's voice volume (motion value: no re-render per frame)
+  const talk = useMotionValue(0);
+  useEffect(() => {
+    talk.set(voiceStatus === "speaking" ? Math.min(1, volumeLevel * 2.2) : 0);
+  }, [voiceStatus, volumeLevel, talk]);
+
+  const voiceLive =
+    voiceStatus === "listening" ||
+    voiceStatus === "speaking" ||
+    voiceStatus === "connecting" ||
+    voiceStatus === "requesting-mic";
+
+  const voiceLabel: Record<string, string> = {
+    idle: "Tap below to start talking",
+    "requesting-mic": "Allow microphone access to talk",
+    connecting: "Connecting to Otto…",
+    listening: isUserSpeaking ? "Listening…" : "Go ahead, I'm listening",
+    speaking: "Otto is speaking (just talk to interrupt)",
+    ended: "Call ended",
+    error: "Couldn't connect",
+  };
+
   // Switch to Voice Mode
   const handleSwitchToVoice = () => {
     setShowLeadForm(false);
@@ -182,117 +220,80 @@ export function ChatBot() {
     setMode("text");
   };
 
-  // Proactive scroll-depth and section linger detection
+  // Follow the conversation: the user's own message and the typing indicator
+  // scroll to the bottom; a new answer scrolls to its FIRST line so long
+  // replies read from the top instead of opening at their last paragraph.
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const hasSeenNudge = sessionStorage.getItem("portfolio_proactive_nudge_shown");
-    if (hasSeenNudge || isOpen) return;
-
-    const triggerNudge = () => {
-      if (!sessionStorage.getItem("portfolio_proactive_nudge_shown")) {
-        setShowProactiveNudge(true);
-        sessionStorage.setItem("portfolio_proactive_nudge_shown", "true");
+    if (!isOpen || mode !== "text" || showLeadForm || messages.length <= 1) return;
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && !isLoading) {
+      const el = scrollAreaRef.current?.querySelector<HTMLElement>(
+        `[data-msg-index="${messages.length - 1}"]`
+      );
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
       }
-    };
-
-    // Scroll depth trigger (>35% of page)
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (docHeight > 0 && scrollY / docHeight > 0.35) {
-        triggerNudge();
-        window.removeEventListener("scroll", handleScroll);
-      }
-    };
-
-    // Time-on-page linger trigger (12 seconds)
-    const lingerTimer = setTimeout(() => {
-      triggerNudge();
-    }, 12000);
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-
-    return () => {
-      clearTimeout(lingerTimer);
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, [isOpen]);
-
-  // Periodic subtle tooltip when closed and no proactive nudge is active
-  useEffect(() => {
-    if (isOpen || showProactiveNudge) {
-      setShowTooltip(false);
-      return;
     }
-
-    let showTimeout: NodeJS.Timeout;
-    let hideTimeout: NodeJS.Timeout;
-
-    const startCycle = () => {
-      showTimeout = setTimeout(() => {
-        setShowTooltip(true);
-        hideTimeout = setTimeout(() => {
-          setShowTooltip(false);
-          startCycle();
-        }, 7000);
-      }, 6000);
-    };
-
-    startCycle();
-
-    return () => {
-      clearTimeout(showTimeout);
-      clearTimeout(hideTimeout);
-    };
-  }, [isOpen, showProactiveNudge]);
-
-  // Scroll to bottom when user sends a message or when loading
-  useEffect(() => {
-    if (isOpen && mode === "text" && messages.length > 1 && messagesEndRef.current && !showLeadForm) {
-      messagesEndRef.current.scrollIntoView({
-        behavior: "smooth",
-        block: "end",
-      });
-    }
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages.length, isLoading, isOpen, showLeadForm, mode]);
 
-  // Global listeners for "open-chat" and "open-chat-voice" events
+  // Apply view requests from the host (Otto, hero buttons, "open-chat" events)
+  const lastRequest = useRef(0);
   useEffect(() => {
-    const openText = () => {
-      setIsOpen(true);
-      setShowProactiveNudge(false);
-      setMode("text");
-    };
-
-    const openVoice = () => {
-      setIsOpen(true);
-      setShowProactiveNudge(false);
+    if (!request || request.id === lastRequest.current) return;
+    lastRequest.current = request.id;
+    if (request.view === "voice") {
       setShowLeadForm(false);
       setMode("voice");
       startVoiceSession();
-    };
-
-    window.addEventListener("open-chat", openText);
-    window.addEventListener("open-chat-voice", openVoice);
-
-    return () => {
-      window.removeEventListener("open-chat", openText);
-      window.removeEventListener("open-chat-voice", openVoice);
-    };
-  }, [startVoiceSession]);
-
-  const toggleChat = () => {
-    if (isOpen) {
-      if (mode === "voice") {
-        stopVoiceSession();
-      }
-      setIsOpen(false);
+    } else if (request.view === "brief") {
+      if (mode === "voice") stopVoiceSession();
+      setMode("text");
+      setShowLeadForm(true);
     } else {
-      setShowProactiveNudge(false);
-      setIsOpen(true);
+      setShowLeadForm(false);
+      setMode("text");
     }
-  };
+    // Reset on cleanup so a remount (React StrictMode in dev, which also runs the
+    // voice hook's unmount cleanup and ends the session) re-applies the request.
+    return () => {
+      lastRequest.current = 0;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [request]);
+
+  // Tell Otto how to look: thinking while answering, listening/speaking in voice
+  useEffect(() => {
+    if (!isOpen) return onMoodChange(null);
+    if (mode === "voice") {
+      onMoodChange(
+        voiceStatus === "speaking"
+          ? "speaking"
+          : voiceStatus === "listening"
+            ? "listening"
+            : voiceStatus === "connecting" || voiceStatus === "requesting-mic"
+              ? "thinking"
+              : null
+      );
+    } else onMoodChange(isLoading ? "thinking" : null);
+  }, [isOpen, mode, voiceStatus, isLoading, onMoodChange]);
+
+  const closeChat = useCallback(() => {
+    if (mode === "voice") stopVoiceSession();
+    onOpenChange(false);
+  }, [mode, stopVoiceSession, onOpenChange]);
+
+  // Escape closes the window
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") closeChat();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, closeChat]);
 
   const handleChipClick = (prompt: string) => {
     if (prompt.includes("discuss a project") || prompt.includes("Book a Spec Call")) {
@@ -388,198 +389,50 @@ export function ChatBot() {
 
   return (
     <>
-      {/* Floating Trigger FAB */}
-      <div className={`fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-[5001] ${isOpen ? "hidden sm:block" : "block"}`}>
-        <div className="relative">
-          {/* Proactive Client Closer Nudge Toast */}
-          <AnimatePresence>
-            {showProactiveNudge && !isOpen && (
-              <motion.div
-                className="absolute -top-32 right-0 w-[calc(100vw-2rem)] max-w-[310px] sm:w-[330px] bg-white dark:bg-[#041619] rounded-2xl p-3.5 shadow-2xl border border-teal-500/40 z-50 text-foreground"
-                initial={{ opacity: 0, y: 12, scale: 0.94 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: { type: "spring", stiffness: 400, damping: 20 },
-                }}
-                exit={{ opacity: 0, y: 10, scale: 0.95 }}
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <div className="w-7 h-7 rounded-lg overflow-hidden bg-teal-500/10 border border-teal-500/30 flex items-center justify-center shrink-0">
-                      <Image
-                        src="/assets/bot.png"
-                        alt="Otto AI"
-                        width={24}
-                        height={24}
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold leading-tight">Scope an AI Agent or Web App?</p>
-                      <p className="text-[10px] text-muted-foreground font-medium">Otto AI is active</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setShowProactiveNudge(false)}
-                    className="text-muted-foreground hover:text-foreground text-xs p-1 rounded-md"
-                    aria-label="Dismiss message"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="mt-2.5 flex items-center gap-2">
-                  <button
-                    onClick={() => {
-                      setShowProactiveNudge(false);
-                      setIsOpen(true);
-                      setShowLeadForm(true);
-                      setMode("text");
-                    }}
-                    className="flex-1 py-1.5 px-2.5 bg-gradient-to-r from-teal-700 to-emerald-600 hover:opacity-95 text-white rounded-lg text-[11px] font-bold shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <FileText className="w-3 h-3" />
-                    <span>Scope My Project</span>
-                  </button>
-                  <button
-                    onClick={() => {
-                      setShowProactiveNudge(false);
-                      setIsOpen(true);
-                      setShowLeadForm(false);
-                      setMode("voice");
-                      startVoiceSession();
-                    }}
-                    className="py-1.5 px-2.5 bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1 cursor-pointer"
-                  >
-                    <Mic className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                    <span>Live Voice</span>
-                  </button>
-                </div>
-
-                {/* Arrow indicator */}
-                <div className="absolute -bottom-1.5 right-6 w-3 h-3 bg-white dark:bg-[#041619] border-r border-b border-teal-500/40 rotate-45" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Simple Tooltip (when closed and no proactive nudge) */}
-          <AnimatePresence>
-            {showTooltip && !isOpen && !showProactiveNudge && (
-              <motion.div
-                className="absolute -top-12 right-0 bg-white dark:bg-[#071F22] text-slate-800 dark:text-teal-100 text-xs font-semibold px-3.5 py-1.5 rounded-full whitespace-nowrap shadow-xl border border-teal-500/30 flex items-center gap-1.5 pointer-events-none"
-                initial={{ opacity: 0, y: 6, scale: 0.95 }}
-                animate={{
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  transition: { type: "spring", stiffness: 450, damping: 18 },
-                }}
-                exit={{ opacity: 0, y: 6, scale: 0.95 }}
-                transition={{ duration: 0.15 }}
-              >
-                <Sparkles className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
-                <span>Talk with Otto AI (Text &amp; Voice)</span>
-                <div className="absolute -bottom-1 right-6 w-2 h-2 bg-white dark:bg-[#071F22] border-r border-b border-teal-500/30 rotate-45" />
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Launcher FAB */}
-          <motion.button
-            onClick={toggleChat}
-            aria-label={isOpen ? "Close AI chat" : "Open AI chat"}
-            className={`flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full sm:rounded-2xl shadow-xl transition-all cursor-pointer backdrop-blur-md ${
-              isOpen
-                ? "bg-white dark:bg-[#041417] text-teal-600 dark:text-teal-400 border border-teal-500/30 dark:border-teal-500/40 hover:bg-slate-50 dark:hover:bg-[#071F22] hover:border-teal-500 shadow-teal-900/10 dark:shadow-teal-950/60"
-                : "bg-white dark:bg-[#031518] hover:bg-slate-50 dark:hover:bg-[#061e22] border border-teal-500/30 dark:border-teal-500/50 hover:border-teal-500 shadow-teal-900/10 dark:shadow-teal-950/60 hover:scale-105 active:scale-95"
-            }`}
-            whileTap={{ scale: 0.92 }}
-          >
-            <AnimatePresence mode="wait">
-              {isOpen ? (
-                <motion.div
-                  key="close"
-                  initial={{ rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: 90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="text-teal-600 dark:text-teal-400"
-                >
-                  <X size={20} strokeWidth={2.4} />
-                </motion.div>
-              ) : (
-                <motion.div
-                  key="open"
-                  initial={{ rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={{ rotate: -90, opacity: 0 }}
-                  transition={{ duration: 0.15 }}
-                  className="relative flex items-center justify-center w-full h-full p-2"
-                >
-                  <div className="relative w-6 h-6 sm:w-8 sm:h-8 flex items-center justify-center">
-                    <Image
-                      src="/assets/bot.png"
-                      alt="Otto AI Agent"
-                      width={32}
-                      height={32}
-                      className="w-full h-full object-contain filter drop-shadow-[0_2px_8px_rgba(20,184,166,0.25)]"
-                      priority
-                    />
-                  </div>
-                  <span className="absolute bottom-0.5 right-0.5 sm:bottom-1 sm:right-1 w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-[#031518] animate-pulse" />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.button>
-        </div>
-      </div>
 
       {/* Main Chat/Voice Drawer Window */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             id="chatbot-window"
+            role="dialog"
+            aria-label="Chat with Otto"
             data-lenis-prevent="true"
             onWheel={(e) => e.stopPropagation()}
-            className="fixed inset-x-0 bottom-0 sm:bottom-24 sm:right-6 sm:left-auto sm:inset-x-auto z-[5000] w-full sm:w-[400px] font-sans overscroll-contain"
-            initial={{ opacity: 0, y: 20, scale: 0.98 }}
+            className={`fixed inset-x-0 bottom-0 sm:bottom-[112px] sm:inset-x-auto z-[5000] w-full sm:w-[400px] font-sans overscroll-contain ${side === "left" ? "sm:left-5" : "sm:right-5"}`}
+            style={{ transformOrigin: side === "left" ? "bottom left" : "bottom right" }}
+            initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.98 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
+            exit={{ opacity: 0, y: 16, scale: 0.96 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           >
             <div
               data-lenis-prevent="true"
               onWheel={(e) => e.stopPropagation()}
-              className="h-[80dvh] sm:h-[540px] max-h-[85dvh] sm:max-h-[calc(100vh-8rem)] flex flex-col rounded-t-[24px] sm:rounded-2xl border-t sm:border border-slate-200/90 dark:border-teal-900/50 bg-white dark:bg-[#041417] shadow-2xl overflow-hidden font-sans overscroll-contain"
+              className="h-[80dvh] sm:h-[580px] max-h-[85dvh] sm:max-h-[calc(100dvh-220px)] flex flex-col rounded-t-[24px] sm:rounded-2xl border-t sm:border border-border bg-card shadow-2xl overflow-hidden font-sans overscroll-contain"
             >
               {/* Mobile Sheet Handle */}
-              <div className="w-full pt-2 pb-1 flex justify-center sm:hidden select-none bg-white/95 dark:bg-[#031316]/95">
+              <div className="w-full pt-2 pb-1 flex justify-center sm:hidden select-none bg-card/95">
                 <div className="w-9 h-1 bg-slate-300 dark:bg-teal-900/60 rounded-full" />
               </div>
               {/* Hallmark-Crafted Header: Unified segmented control, restrained typography, zero button zoo */}
-              <div className="px-3.5 py-2.5 border-b border-slate-200/70 dark:border-teal-900/40 bg-white/95 dark:bg-[#031316]/95 backdrop-blur-sm flex items-center justify-between shrink-0 select-none">
+              <div className="px-3.5 py-2.5 border-b border-border bg-card/95 backdrop-blur-sm flex items-center justify-between shrink-0 select-none">
                 {/* Brand & Identity */}
                 <div className="flex items-center gap-2 min-w-0">
-                  <div className="relative w-7 h-7 rounded-full bg-gradient-to-tr from-teal-500/15 via-teal-500/10 to-emerald-500/20 border border-teal-500/30 p-1 flex items-center justify-center shrink-0">
-                    <Image
-                      src="/assets/bot.png"
-                      alt="Otto AI"
-                      width={20}
-                      height={20}
-                      className="w-full h-full object-contain"
+                  <div className="relative w-9 h-9 shrink-0">
+                    <OttoFace
+                      mood={mode === "voice" ? (voiceStatus === "speaking" ? "speaking" : "listening") : isLoading ? "thinking" : "happy"}
+                      className="w-full h-full"
                     />
-                    <span className="absolute bottom-0 right-0 w-2 h-2 rounded-full bg-emerald-500 ring-2 ring-background" />
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-semibold text-xs text-foreground tracking-tight leading-none font-sans">
-                      Otto AI
+                    <h3 className="font-semibold text-sm text-foreground tracking-tight leading-none font-sans">
+                      Otto
                     </h3>
                     <div className="flex items-center gap-1.5 mt-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
-                      <span className="text-[10px] text-muted-foreground font-sans font-medium leading-none">
-                        {mode === "voice" ? "Voice Session" : showLeadForm ? "Project Spec" : "Assistant"}
+                      <span className="text-[11px] text-muted-foreground font-sans font-medium leading-none">
+                        {mode === "voice" ? "Live voice" : showLeadForm ? "Project brief" : "Owais\u2019s AI assistant"}
                       </span>
                     </div>
                   </div>
@@ -588,7 +441,7 @@ export function ChatBot() {
                 {/* Unified Navigation & Controls */}
                 <div className="flex items-center gap-1.5">
                   {/* Single Unified 3-Mode Segmented Control */}
-                  <div className="flex items-center bg-slate-100 dark:bg-[#071F23] rounded-lg p-0.5 border border-slate-200/80 dark:border-teal-900/40">
+                  <div className="flex items-center bg-muted rounded-lg p-0.5 border border-border">
                     <button
                       onClick={() => {
                         if (mode === "voice") stopVoiceSession();
@@ -596,9 +449,9 @@ export function ChatBot() {
                         setMode("text");
                       }}
                       title="Text Chat"
-                      className={`px-2 py-1 rounded-md text-[10px] font-medium transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
                         mode === "text" && !showLeadForm
-                          ? "bg-white dark:bg-[#031518] text-foreground font-semibold shadow-xs"
+                          ? "bg-background text-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -607,9 +460,9 @@ export function ChatBot() {
                     <button
                       onClick={handleSwitchToVoice}
                       title="Live Voice"
-                      className={`px-2 py-1 rounded-md text-[10px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         mode === "voice"
-                          ? "bg-teal-600 text-white font-semibold shadow-xs"
+                          ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -623,9 +476,9 @@ export function ChatBot() {
                         setShowLeadForm(true);
                       }}
                       title="Project Spec Intake"
-                      className={`px-2 py-1 rounded-md text-[10px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         showLeadForm
-                          ? "bg-teal-600 text-white font-semibold shadow-xs"
+                          ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
@@ -644,17 +497,17 @@ export function ChatBot() {
                         onClick={clearChat}
                         title="Reset conversation"
                         aria-label="Reset conversation"
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-teal-950/60 transition-colors cursor-pointer"
+                        className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
                     )}
 
                     <button
-                      onClick={toggleChat}
+                      onClick={closeChat}
                       title="Close"
                       aria-label="Close"
-                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-teal-950/60 transition-colors cursor-pointer"
+                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     </button>
@@ -664,18 +517,48 @@ export function ChatBot() {
 
               {/* Mode 1: Live Voice UI */}
               {mode === "voice" ? (
-                <div className="flex-1 min-h-0 p-4 bg-gradient-to-b from-slate-50/70 via-white to-slate-50/50 dark:from-[#041619] dark:via-[#031114] dark:to-[#020b0d] flex flex-col justify-between items-center text-center">
+                <div className="flex-1 min-h-0 p-4 bg-card flex flex-col justify-between items-center text-center">
                   
-                  {/* OpenAI / Google Live Visual Cues Core */}
+                  {/* Otto as the voice: mood from call state, mouth from volume */}
                   <div className="my-auto flex flex-col items-center justify-center w-full">
-                    <VoiceVisualizer
-                      status={voiceStatus}
-                      volume={volumeLevel}
-                      isUserSpeaking={isUserSpeaking}
-                    />
+                    <div className="relative w-44 h-44 grid place-items-center">
+                      <motion.span
+                        aria-hidden
+                        className="absolute inset-4 rounded-full bg-accent/15 blur-2xl"
+                        animate={{
+                          scale: voiceStatus === "speaking" ? 1 + Math.min(volumeLevel, 0.6) : isUserSpeaking ? 1.12 : 1,
+                          opacity: voiceLive ? 1 : 0.4,
+                        }}
+                        transition={{ type: "spring", stiffness: 200, damping: 18 }}
+                      />
+                      <OttoFace
+                        mood={
+                          voiceStatus === "speaking"
+                            ? "speaking"
+                            : voiceStatus === "listening"
+                              ? "listening"
+                              : voiceStatus === "connecting" || voiceStatus === "requesting-mic"
+                                ? "thinking"
+                                : voiceStatus === "error"
+                                  ? "sleepy"
+                                  : "idle"
+                        }
+                        talk={talk}
+                        className="relative w-36 h-36"
+                      />
+                    </div>
+
+                    <p className="mt-4 text-sm font-medium text-foreground" role="status" aria-live="polite">
+                      {voiceLabel[voiceStatus] ?? ""}
+                    </p>
+                    {assistantTranscript && voiceStatus === "speaking" && (
+                      <p className="mt-2 max-w-[30ch] text-[13px] leading-relaxed text-muted-foreground line-clamp-3">
+                        {assistantTranscript}
+                      </p>
+                    )}
 
                     {voiceError && (
-                      <p className="mt-2 text-[11px] text-rose-500 font-mono px-3 py-1 bg-rose-500/10 rounded-lg border border-rose-500/20">
+                      <p className="mt-3 text-xs text-destructive px-3 py-1.5 bg-destructive/10 rounded-lg border border-destructive/20">
                         {voiceError}
                       </p>
                     )}
@@ -689,24 +572,36 @@ export function ChatBot() {
                         onClick={toggleVoiceMute}
                         disabled={voiceStatus !== "listening" && voiceStatus !== "speaking"}
                         title={isVoiceMuted ? "Unmute microphone" : "Mute microphone"}
+                        aria-label={isVoiceMuted ? "Unmute microphone" : "Mute microphone"}
                         className={`w-11 h-11 rounded-2xl flex items-center justify-center border transition-all cursor-pointer ${
                           isVoiceMuted
                             ? "bg-rose-500/10 border-rose-500/40 text-rose-500 hover:bg-rose-500/20"
-                            : "bg-slate-100 dark:bg-[#071F23] border-slate-200 dark:border-teal-900/50 text-foreground hover:bg-slate-200 dark:hover:bg-teal-900/30"
+                            : "bg-muted border-border text-foreground hover:bg-muted"
                         }`}
                       >
                         {isVoiceMuted ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
                       </button>
 
-                      {/* End Call Button */}
-                      <button
-                        onClick={handleSwitchToText}
-                        title="End Voice Call and return to chat"
-                        className="px-5 py-2.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs flex items-center gap-2 shadow-lg shadow-rose-900/20 cursor-pointer transition-all hover:scale-105"
-                      >
-                        <PhoneOff className="w-4 h-4" />
-                        <span>End Call</span>
-                      </button>
+                      {/* Start / End call */}
+                      {voiceLive ? (
+                        <button
+                          onClick={handleSwitchToText}
+                          title="End the call and return to chat"
+                          className="px-5 h-11 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-semibold text-sm flex items-center gap-2 cursor-pointer transition-colors"
+                        >
+                          <PhoneOff className="w-4 h-4" />
+                          <span>End call</span>
+                        </button>
+                      ) : (
+                        <button
+                          onClick={startVoiceSession}
+                          title="Start a voice call with Otto"
+                          className="px-5 h-11 rounded-2xl bg-accent hover:bg-accent-hover text-accent-foreground font-semibold text-sm flex items-center gap-2 cursor-pointer transition-colors"
+                        >
+                          <Mic className="w-4 h-4" />
+                          <span>{voiceStatus === "idle" ? "Start talking" : "Talk again"}</span>
+                        </button>
+                      )}
 
                       {/* Open Spec Form */}
                       <button
@@ -715,15 +610,16 @@ export function ChatBot() {
                           setMode("text");
                           setShowLeadForm(true);
                         }}
-                        title="Switch to Spec Intake Form"
-                        className="w-11 h-11 rounded-2xl flex items-center justify-center border bg-slate-100 dark:bg-[#071F23] border-slate-200 dark:border-teal-900/50 text-foreground hover:bg-slate-200 dark:hover:bg-teal-900/30 transition-all cursor-pointer"
+                        title="Write a project brief instead"
+                        aria-label="Write a project brief instead"
+                        className="w-11 h-11 rounded-2xl flex items-center justify-center border bg-muted border-border text-foreground hover:bg-muted transition-all cursor-pointer"
                       >
-                        <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                        <FileText className="w-4 h-4 text-accent-text" />
                       </button>
                     </div>
 
-                    <p className="text-[10px] font-mono text-muted-foreground/75">
-                      Barge-in supported · Interruption flushes output instantaneously
+                    <p className="text-xs text-muted-foreground">
+                      Speak naturally. You can interrupt Otto any time.
                     </p>
                   </div>
                 </div>
@@ -732,12 +628,12 @@ export function ChatBot() {
                 <div
                   data-lenis-prevent="true"
                   onWheel={(e) => e.stopPropagation()}
-                  className="flex-1 min-h-0 p-4 bg-slate-50/50 dark:bg-[#041619] flex flex-col justify-between overflow-y-auto overscroll-contain"
+                  className="flex-1 min-h-0 p-4 bg-muted/40 flex flex-col justify-between overflow-y-auto overscroll-contain"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
-                        <Mail className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                        <Mail className="w-3.5 h-3.5 text-accent-text" />
                         <span>Direct Spec Submission</span>
                       </div>
                       <button
@@ -760,7 +656,7 @@ export function ChatBot() {
                           placeholder="Your Name"
                           value={leadName}
                           onChange={(e) => setLeadName(e.target.value)}
-                          className="w-full text-xs rounded-xl border border-slate-200 dark:border-teal-900/60 bg-white dark:bg-[#071F23] px-3 py-2 outline-none focus:border-teal-500 font-sans"
+                          className="w-full text-base sm:text-sm rounded-xl border border-border bg-card px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 font-sans"
                         />
                       </div>
                       <div>
@@ -770,7 +666,7 @@ export function ChatBot() {
                           placeholder="Work Email"
                           value={leadEmail}
                           onChange={(e) => setLeadEmail(e.target.value)}
-                          className="w-full text-xs rounded-xl border border-slate-200 dark:border-teal-900/60 bg-white dark:bg-[#071F23] px-3 py-2 outline-none focus:border-teal-500 font-sans"
+                          className="w-full text-base sm:text-sm rounded-xl border border-border bg-card px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 font-sans"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-2">
@@ -779,14 +675,14 @@ export function ChatBot() {
                           placeholder="Website / Store (opt)"
                           value={leadWebsite}
                           onChange={(e) => setLeadWebsite(e.target.value)}
-                          className="w-full text-xs rounded-xl border border-slate-200 dark:border-teal-900/60 bg-white dark:bg-[#071F23] px-3 py-2 outline-none focus:border-teal-500 font-sans"
+                          className="w-full text-base sm:text-sm rounded-xl border border-border bg-card px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 font-sans"
                         />
                         <input
                           type="text"
                           placeholder="Phone / WhatsApp (opt)"
                           value={leadPhone}
                           onChange={(e) => setLeadPhone(e.target.value)}
-                          className="w-full text-xs rounded-xl border border-slate-200 dark:border-teal-900/60 bg-white dark:bg-[#071F23] px-3 py-2 outline-none focus:border-teal-500 font-sans"
+                          className="w-full text-base sm:text-sm rounded-xl border border-border bg-card px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 font-sans"
                         />
                       </div>
                       <div>
@@ -796,12 +692,12 @@ export function ChatBot() {
                           placeholder="Project spec, timeline, or requirements..."
                           value={leadMessage}
                           onChange={(e) => setLeadMessage(e.target.value)}
-                          className="w-full text-xs rounded-xl border border-slate-200 dark:border-teal-900/60 bg-white dark:bg-[#071F23] px-3 py-2 outline-none focus:border-teal-500 resize-none font-sans"
+                          className="w-full text-base sm:text-sm rounded-xl border border-border bg-card px-3 py-2 outline-none focus:border-accent focus:ring-2 focus:ring-accent/20 resize-none font-sans"
                         />
                       </div>
 
                       {leadError && (
-                        <p className="text-[10px] text-red-500 font-mono">{leadError}</p>
+                        <p className="text-[11px] text-red-500 font-sans">{leadError}</p>
                       )}
 
                       {leadStatus === "success" && (
@@ -814,7 +710,7 @@ export function ChatBot() {
                       <button
                         type="submit"
                         disabled={leadStatus === "loading" || leadStatus === "success"}
-                        className="group w-full py-2.5 rounded-xl font-bold text-xs text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                        className="group w-full py-2.5 rounded-xl font-bold text-xs bg-accent text-accent-foreground hover:bg-accent-hover shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
                         {leadStatus === "loading" ? (
                           <>
@@ -834,7 +730,7 @@ export function ChatBot() {
                       <button
                         type="button"
                         onClick={() => setShowLeadForm(false)}
-                        className="w-full py-2 text-center text-xs font-semibold text-muted-foreground hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer flex items-center justify-center gap-1.5 rounded-xl hover:bg-teal-500/10"
+                        className="w-full py-2 text-center text-xs font-semibold text-muted-foreground hover:text-accent-text transition-colors cursor-pointer flex items-center justify-center gap-1.5 rounded-xl hover:bg-teal-500/10"
                       >
                         <ArrowLeft className="w-3.5 h-3.5" />
                         <span>Back to chat</span>
@@ -842,13 +738,13 @@ export function ChatBot() {
                     </form>
                   </div>
 
-                  <div className="text-[10px] font-mono text-center text-muted-foreground/75 pt-2 flex items-center justify-center gap-1">
+                  <div className="text-[11px] font-sans text-center text-muted-foreground pt-2 flex items-center justify-center gap-1">
                     <span>Powered by</span>
                     <a
                       href="https://octively.com"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="font-bold text-teal-600 dark:text-teal-400 hover:underline"
+                      className="font-bold text-accent-text hover:underline"
                     >
                       Octively
                     </a>
@@ -863,18 +759,18 @@ export function ChatBot() {
                     data-lenis-prevent="true"
                     onWheel={(e) => e.stopPropagation()}
                   >
-                    <div className="space-y-3.5 font-sans">
+                    <div className="space-y-4 font-sans">
                       {messages.map((message, index) =>
                         message.role === "user" ? (
                           <div key={index} className="flex justify-end pt-0.5">
-                            <div className="rounded-2xl rounded-br-xs px-3.5 py-2 max-w-[82%] bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white shadow-xs font-sans">
-                              <p className="text-xs leading-relaxed whitespace-pre-wrap break-words font-sans">
+                            <div className="rounded-2xl rounded-br-md px-3.5 py-2.5 max-w-[82%] bg-accent text-accent-foreground shadow-xs font-sans">
+                              <p className="text-[13.5px] leading-relaxed whitespace-pre-wrap break-words font-sans">
                                 {message.content}
                               </p>
                             </div>
                           </div>
                         ) : (
-                          <div key={index} className="space-y-1 text-left group pt-0.5">
+                          <div key={index} data-msg-index={index} className="space-y-1 text-left group pt-0.5 scroll-mt-3">
                             {message.content.includes("rate limit") && (
                               <div className="mb-1.5 flex items-center gap-1 text-amber-500 font-medium text-xs bg-amber-500/10 border border-amber-500/20 px-2 py-1 rounded-md w-fit">
                                 <AlertTriangle className="h-3 w-3" />
@@ -882,7 +778,7 @@ export function ChatBot() {
                               </div>
                             )}
 
-                            <div className="text-xs leading-relaxed text-foreground font-sans space-y-1.5 px-1 py-0.5">
+                            <div className="text-[13.5px] leading-relaxed text-foreground font-sans space-y-1.5 px-1 py-0.5">
                               <ReactMarkdown
                                 components={{
                                   p: ({ children }) => (
@@ -909,7 +805,7 @@ export function ChatBot() {
                                     <li className="leading-relaxed font-sans">{children}</li>
                                   ),
                                   code: ({ children }) => (
-                                    <code className="px-1 py-0.5 rounded bg-slate-200/80 dark:bg-[#071F23] font-mono text-[10px] text-teal-700 dark:text-teal-300 border border-slate-300/60 dark:border-teal-900/40">
+                                    <code className="px-1 py-0.5 rounded bg-muted font-mono text-[11px] text-accent-text border border-border">
                                       {children}
                                     </code>
                                   ),
@@ -918,7 +814,7 @@ export function ChatBot() {
                                       href={href}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="text-teal-600 dark:text-teal-400 underline font-semibold hover:opacity-80 font-sans"
+                                      className="text-accent-text underline font-semibold hover:opacity-80 font-sans"
                                     >
                                       {children}
                                     </a>
@@ -933,7 +829,7 @@ export function ChatBot() {
                               <button
                                 type="button"
                                 onClick={() => handleCopy(message.content, index)}
-                                className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[11px] font-sans text-muted-foreground hover:text-accent-text transition-colors cursor-pointer"
                               >
                                 {copiedIndex === index ? (
                                   <>
@@ -955,9 +851,9 @@ export function ChatBot() {
                       {/* Starter Chips */}
                       {messages.length <= 1 && (
                         <div className="pt-1 space-y-1.5">
-                          <div className="text-[10px] font-mono font-bold text-muted-foreground uppercase tracking-wider flex items-center gap-1">
-                            <Sparkles className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                            <span>Suggested Inquiries</span>
+                          <div className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
+                            <Sparkles className="w-3 h-3 text-accent-text" />
+                            <span>Try asking</span>
                           </div>
                           <div className="flex flex-wrap gap-1.5">
                             {STARTER_PROMPTS.map((item, idx) => (
@@ -965,7 +861,7 @@ export function ChatBot() {
                                 key={idx}
                                 type="button"
                                 onClick={() => handleChipClick(item.prompt)}
-                                className="text-[10px] font-medium px-2.5 py-1 rounded-lg border border-slate-200 dark:border-teal-900/50 bg-slate-100/70 dark:bg-[#061C20] text-slate-700 dark:text-teal-200 hover:border-teal-500/40 hover:bg-teal-500/10 dark:hover:bg-teal-900/30 hover:text-teal-900 dark:hover:text-white transition-all text-left cursor-pointer font-sans"
+                                className="text-xs font-medium px-3 py-1.5 rounded-full border border-border bg-muted text-slate-700 dark:text-teal-200 hover:border-teal-500/40 hover:bg-teal-500/10 dark:hover:bg-teal-900/30 hover:text-teal-900 dark:hover:text-white transition-all text-left cursor-pointer font-sans"
                               >
                                 {item.label}
                               </button>
@@ -974,26 +870,16 @@ export function ChatBot() {
                         </div>
                       )}
 
-                      {/* Typing Indicator */}
+                      {/* Typing indicator: Otto thinking, with a soft shimmer line */}
                       {isLoading && (
-                        <div className="flex items-center gap-2 pl-2 text-muted-foreground pt-1">
-                          <div className="flex space-x-1">
-                            <div
-                              className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500"
-                              style={{ animationDelay: "0ms" }}
-                            />
-                            <div
-                              className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500"
-                              style={{ animationDelay: "150ms" }}
-                            />
-                            <div
-                              className="h-1.5 w-1.5 animate-bounce rounded-full bg-teal-500"
-                              style={{ animationDelay: "300ms" }}
-                            />
+                        <div className="flex items-center gap-2.5 pt-1" role="status" aria-live="polite">
+                          <OttoFace mood="thinking" className="w-7 h-7 shrink-0" />
+                          <div className="flex flex-col gap-1.5">
+                            <span className="text-xs text-muted-foreground">Otto is thinking…</span>
+                            <span className="relative block h-1 w-28 overflow-hidden rounded-full bg-muted">
+                              <span className="absolute inset-y-0 -left-1/2 w-1/2 rounded-full bg-accent/60 motion-safe:animate-[chat-shimmer_1.2s_ease-in-out_infinite]" />
+                            </span>
                           </div>
-                          <span className="text-[10px] font-mono">
-                            Thinking...
-                          </span>
                         </div>
                       )}
 
@@ -1002,10 +888,10 @@ export function ChatBot() {
                   </ScrollArea>
 
                   {/* Input Form */}
-                  <div className="p-2.5 border-t border-slate-200/80 dark:border-teal-900/40 bg-slate-50/70 dark:bg-[#031114] shrink-0">
+                  <div className="p-2.5 border-t border-border bg-muted/40 shrink-0">
                     <form
                       onSubmit={handleSubmit}
-                      className="flex items-center gap-1.5 bg-white dark:bg-[#061C20] border border-slate-200 dark:border-teal-900/60 rounded-xl px-2.5 py-1 focus-within:border-teal-500/60 focus-within:ring-1 focus-within:ring-teal-500/20 shadow-2xs transition-all"
+                      className="flex items-center gap-1.5 bg-card border border-border rounded-xl px-3 py-1.5 focus-within:border-teal-500/60 focus-within:ring-1 focus-within:ring-teal-500/20 shadow-2xs transition-all"
                     >
                       <input
                         ref={textareaRef}
@@ -1014,26 +900,26 @@ export function ChatBot() {
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        className="flex-1 bg-transparent text-[13px] sm:text-xs text-foreground placeholder:text-muted-foreground/50 outline-none py-1.5 font-sans"
+                        className="flex-1 bg-transparent text-base sm:text-sm text-foreground placeholder:text-muted-foreground/50 outline-none py-1.5 font-sans"
                       />
 
                       <button
                         type="submit"
                         disabled={isLoading || !input.trim()}
-                        className="w-7 h-7 rounded-lg bg-teal-600 hover:bg-teal-500 text-white flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:hover:bg-teal-600 disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
+                        className="w-8 h-8 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground flex items-center justify-center shadow-2xs disabled:opacity-30 disabled:hover:bg-accent disabled:cursor-not-allowed transition-all cursor-pointer shrink-0"
                         aria-label="Send message"
                       >
                         <ArrowUp className="w-3.5 h-3.5 stroke-[2.5]" />
                       </button>
                     </form>
 
-                    <div className="text-[10px] font-mono text-center text-muted-foreground/75 pt-1.5 flex items-center justify-center gap-1">
+                    <div className="text-[11px] font-sans text-center text-muted-foreground pt-1.5 flex items-center justify-center gap-1">
                       <span>Powered by</span>
                       <a
                         href="https://octively.com"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold text-teal-600 dark:text-teal-400 hover:underline"
+                        className="font-bold text-accent-text hover:underline"
                       >
                         Octively
                       </a>

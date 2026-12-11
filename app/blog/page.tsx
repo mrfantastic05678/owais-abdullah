@@ -58,7 +58,7 @@ const page = () => {
     <>
       <JsonLdSchema type="blog" pageUrl="https://owaisabdullah.dev/blog" />
       <div className="min-h-screen mt-2 mb-20 ">
-        <h1 className="sr-only">Blog — Owais Abdullah on Spec-Driven Development &amp; AI</h1>
+        <h1 className="sr-only">Blog: Owais Abdullah on Spec-Driven Development &amp; AI</h1>
         <BlogArchive />
       </div>
     </>

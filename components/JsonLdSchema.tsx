@@ -223,7 +223,7 @@ const JsonLdSchema: React.FC<JsonLdSchemaProps> = ({ type, pageUrl, faqs }) => {
     "@context": "https://schema.org",
     "@type": "Blog",
     "@id": `${pageUrl}#blog`,
-    "name": "Owais Abdullah Blog — Spec-Driven Development & AI Insights",
+    "name": "Owais Abdullah Blog: Spec-Driven Development & AI Insights",
     "description": "Get the latest insights on spec-driven development, AI agents, SaaS architecture, and Next.js best practices.",
     "url": pageUrl,
     "publisher": {

@@ -9,11 +9,11 @@ import Link from 'next/link'
 import SplitFlapLabel from '@/components/ui/SplitFlapLabel'
 
 export const metadata: Metadata = {
-  title: 'The Agent Stack — Tools I Use to Build Digital FTEs | Owais Abdullah',
+  title: 'The Agent Stack: Tools I Use to Build Digital FTEs | Owais Abdullah',
   description:
     'A curated, opinionated toolkit of AI frameworks, MCP servers, and infrastructure I use to build autonomous AI employees in production. No affiliate links. No scraped lists.',
   openGraph: {
-    title: 'The Agent Stack — Owais Abdullah',
+    title: 'The Agent Stack | Owais Abdullah',
     description: 'The exact tools behind my Digital FTEs and AI agent systems.',
     type: 'website',
   },
@@ -29,7 +29,7 @@ export default async function StackPage() {
   const categories = Array.from(new Set(allTools.map((t) => t.category)))
 
   return (
-    <main className="max-w-5xl mx-auto px-6 py-20">
+    <div className="max-w-5xl mx-auto px-6 pt-6 pb-20 md:pt-8">
       {/* Hero */}
       <section className="mb-16">
         <p className="text-xs font-mono text-accent mb-3 tracking-wider">THE AGENT STACK</p>
@@ -39,7 +39,7 @@ export default async function StackPage() {
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
           This is not a scraped directory. These are the exact frameworks, MCP servers,
           and infrastructure I run in production for Digital FTEs, ShopMate, and Octively.
-          Every entry includes when I recommend it to a client — and when I don&apos;t.
+          Every entry includes when I recommend it to a client, and when I don&apos;t.
         </p>
       </section>
 
@@ -80,7 +80,7 @@ export default async function StackPage() {
           </p>
           <Link
             href="/contact"
-            className="group inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white rounded-xl font-medium text-sm transition shadow-md hover:opacity-95"
+            className="group inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium text-sm transition shadow-md hover:bg-accent-hover"
           >
             <SplitFlapLabel primary="Book a Spec Call" secondary="Schedule 30m" />
             <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -139,12 +139,12 @@ export default async function StackPage() {
         </div>
         <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-xs">
           <p className="text-sm leading-relaxed text-muted-foreground">
-            <strong className="text-foreground">The Stack as Proof:</strong> This page isn&apos;t a product — it&apos;s proof of work.
+            <strong className="text-foreground">The Stack as Proof:</strong> This page isn&apos;t a product. It&apos;s proof of work.
             When I recommend OpenAI Agents SDK or LiteLLM, it&apos;s because I run them in production for ShopMate,
             Octively, and Digital FTEs. Every tool here pays rent.
           </p>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

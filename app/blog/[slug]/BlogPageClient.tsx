@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { urlFor } from "@/sanity/lib/image";
 import { PortableText } from "@portabletext/react";
 import { CustomComponent } from "@/components/CustomComponent";
@@ -358,9 +358,9 @@ export default function BlogPageClient({
             {/* Helpful / Needs Work Rating Box */}
             <div className="mt-10 p-5 sm:p-6 rounded-xl border border-border/80 dark:border-[#143B42] bg-white dark:bg-[#031215] shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h4 className="text-sm sm:text-base font-bold text-foreground mb-1">
+                <p className="text-sm sm:text-base font-bold text-foreground mb-1">
                   Was this article helpful?
-                </h4>
+                </p>
                 <p className="text-xs text-muted-foreground">
                   Your feedback helps improve our future articles and tutorials.
                 </p>

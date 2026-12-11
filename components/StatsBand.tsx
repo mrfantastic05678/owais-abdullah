@@ -1,16 +1,15 @@
 "use client";
 
-import { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import { useEffect, useRef } from "react";
+import { animate, useInView } from "motion/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+// power2.out, matching the previous GSAP ease
+const EASE_OUT_QUAD: [number, number, number, number] = [0.25, 0.46, 0.45, 0.94];
 
 const STATS = [
   { value: 3, suffix: "+ Years", label: "Production Engineering" },
-  { value: 50, suffix: "+", label: "Projects Shipped Worldwide" },
+  { value: 65, suffix: "+", label: "Projects Shipped Worldwide" },
   { value: 1, suffix: " Live SaaS", label: "Founded & Deployed (Octively)" },
   { value: 100, suffix: "% Spec", label: "Zero AI Vibe Coding" },
 ];
@@ -19,41 +18,36 @@ export default function StatsBand() {
   const containerRef = useRef<HTMLDivElement>(null);
   const reduced = usePrefersReducedMotion();
 
-  useGSAP(
-    () => {
-      if (reduced || !containerRef.current) return;
+  // Fires when the band's top passes 85% of the viewport (IntersectionObserver,
+  // no ScrollTrigger). Counts up on enter, resets when scrolled back above it.
+  const inView = useInView(containerRef, { margin: "0px 0px -15% 0px" });
 
-      const nums = containerRef.current.querySelectorAll<HTMLElement>("[data-count]");
+  useEffect(() => {
+    const root = containerRef.current;
+    if (reduced || !root) return;
+    const nums = root.querySelectorAll<HTMLElement>("[data-count]");
 
-      const play = () => {
-        nums.forEach((el) => {
-          const target = Number(el.dataset.count || 0);
-          const state = { n: 0 };
-          gsap.to(state, {
-            n: target,
-            duration: 1.2,
-            ease: "power2.out",
-            onUpdate: () => {
-              el.textContent = `${Math.round(state.n)}${el.dataset.suffix || ""}`;
-            },
-          });
-        });
-      };
-      const reset = () => {
+    if (!inView) {
+      // Only reset when the band is below the viewport (user scrolled back up)
+      if (root.getBoundingClientRect().top > 0) {
         nums.forEach((el) => {
           el.textContent = `0${el.dataset.suffix || ""}`;
         });
-      };
+      }
+      return;
+    }
 
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top 85%",
-        onEnter: play,
-        onLeaveBack: reset,
-      });
-    },
-    { scope: containerRef, dependencies: [reduced] }
-  );
+    const controls = Array.from(nums).map((el) =>
+      animate(0, Number(el.dataset.count || 0), {
+        duration: 1.2,
+        ease: EASE_OUT_QUAD,
+        onUpdate: (n) => {
+          el.textContent = `${Math.round(n)}${el.dataset.suffix || ""}`;
+        },
+      })
+    );
+    return () => controls.forEach((c) => c.stop());
+  }, [inView, reduced]);
 
   return (
     <div 

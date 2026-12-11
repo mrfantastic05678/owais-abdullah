@@ -75,7 +75,7 @@ export function StackFilter({ categories, tools }: Props) {
             }`}
           >
             All
-            <span className="ml-1.5 text-[10px] opacity-60">{tools.length}</span>
+            <span className="ml-1.5 text-xs tabular-nums">{tools.length}</span>
           </button>
           {categories.map((category) => {
             const count = tools.filter((t) => t.category === category).length
@@ -91,7 +91,7 @@ export function StackFilter({ categories, tools }: Props) {
                 }`}
               >
                 {label}
-                <span className="ml-1.5 text-[10px] opacity-60">{count}</span>
+                <span className="ml-1.5 text-xs tabular-nums">{count}</span>
               </button>
             )
           })}

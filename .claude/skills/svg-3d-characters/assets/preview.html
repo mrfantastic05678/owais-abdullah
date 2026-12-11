@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Character preview</title>
+<!--
+  Zero-build preview of the CharacterFace rig. Open this file in a browser.
+  Edit the tokens in :root and the SVG below, then reload. Port the result back
+  into CharacterFace.template.tsx (same viewBox, same coordinates).
+-->
+<style>
+  :root {
+    --char-hi:#8BF0DE; --char-body:#2DD4BF; --char-shade:#0F9E8E; --char-deep:#0A5F57;
+    --char-visor-top:#0E3B36; --char-visor:#031110; --char-eye:#B9FFF1; --char-blush:#FB7185;
+    --char-accent-hi:#FFE7A3; --char-accent:#F59E0B; --char-accent-deep:#9A4A06;
+    --bg:#F4F7F6; --fg:#10201D; --muted:#4A5F5A; --line:#D3DDDA;
+  }
+  [data-theme="dark"] { --bg:#061417; --fg:#E6F2EF; --muted:#9DB8B1; --line:rgba(255,255,255,.14); }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
+         font:15px/1.5 system-ui, sans-serif; display:grid; place-items:center; transition:background .3s; }
+  main { display:grid; gap:24px; justify-items:center; padding:32px; }
+  .stage { position:relative; display:grid; place-items:center; }
+  .sizes { display:flex; gap:28px; align-items:end; }
+  .sizes svg { overflow:visible; display:block; }
+  .shadow { width:55%; height:10px; margin-top:6px; border-radius:50%; background:var(--char-deep);
+            opacity:.18; filter:blur(4px); }
+  .bob { animation:bob 3.4s ease-in-out infinite; }
+  .bob + .shadow { animation:shadow 3.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-6px); } }
+  @keyframes shadow { 50% { transform:scaleX(.82); opacity:.12; } }
+  .layer { transition:transform .18s ease-out; }
+  .eyes-open { transform-box:fill-box; transform-origin:center; transition:transform .1s; }
+  .blink .eyes-open { transform:scaleY(.1); }
+  .arm-r { transform-box:view-box; transform-origin:105px 71px; transform:rotate(-16deg); }
+  .waving .arm-r { animation:wave 1.6s ease-in-out; }
+  @keyframes wave { 0%,100%{transform:rotate(-16deg)} 20%,60%{transform:rotate(-150deg)} 40%,80%{transform:rotate(-118deg)} }
+  .pulse { transform-box:fill-box; transform-origin:center; animation:pulse 1.1s ease-in-out infinite; }
+  @keyframes pulse { 50% { transform:scale(1.25); } }
+  .controls { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line);
+           background:transparent; color:var(--fg); cursor:pointer; }
+  button[aria-pressed="true"] { background:var(--char-deep); color:#fff; border-color:transparent; }
+  p { color:var(--muted); margin:0; text-align:center; max-width:52ch; }
+  @media (prefers-reduced-motion: reduce) { .bob, .bob + .shadow, .pulse, .waving .arm-r { animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="sizes" id="sizes"></div>
+  <div class="controls" id="moods"></div>
+  <div class="controls">
+    <button id="wave">Wave</button>
+    <button id="theme">Toggle theme</button>
+  </div>
+  <p>Move the pointer: layers shift by depth (back −1.5, gloss −2.5, face +2.5, eyes +3) so the head appears to turn. Check it reads at 48 px.</p>
+</main>
+
+<template id="char">
+<svg viewBox="0 0 120 120" role="img" aria-label="Character">
+  <defs>
+    <radialGradient id="body" cx="34%" cy="26%" r="82%">
+      <stop offset="0" stop-color="var(--char-hi)"/><stop offset=".42" stop-color="var(--char-body)"/>
+      <stop offset=".82" stop-color="var(--char-shade)"/><stop offset="1" stop-color="var(--char-deep)"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".8" stop-color="var(--char-hi)" stop-opacity="0"/><stop offset="1" stop-color="var(--char-hi)" stop-opacity=".85"/>
+    </linearGradient>
+    <radialGradient id="spec"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="limb" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="var(--char-body)"/><stop offset=".55" stop-color="var(--char-shade)"/><stop offset="1" stop-color="var(--char-deep)"/>
+    </linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--char-visor-top)"/><stop offset="1" stop-color="var(--char-visor)"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".4"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <radialGradient id="ball" cx="35%" cy="30%" r="70%">
+      <stop offset="0" stop-color="var(--char-accent-hi)"/><stop offset=".55" stop-color="var(--char-accent)"/><stop offset="1" stop-color="var(--char-accent-deep)"/>
+    </radialGradient>
+    <radialGradient id="bolt" cx="35%" cy="35%" r="70%"><stop offset="0" stop-color="var(--char-hi)"/><stop offset="1" stop-color="var(--char-deep)"/></radialGradient>
+    <radialGradient id="blush"><stop offset="0" stop-color="var(--char-blush)" stop-opacity=".75"/><stop offset="1" stop-color="var(--char-blush)" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="2"/></filter>
+    <clipPath id="clip"><rect x="18" y="30" width="84" height="76" rx="34"/></clipPath>
+  </defs>
+
+  <g class="layer" data-depth="-1.5">
+    <rect x="58.2" y="16" width="3.6" height="16" rx="1.8" fill="url(#limb)"/>
+    <circle class="ball" cx="60" cy="14" r="6" fill="url(#ball)"/>
+    <circle cx="58" cy="11.8" r="1.8" fill="#fff" opacity=".85"/>
+    <g transform="rotate(16 15 71)"><g transform="translate(15 71)">
+      <path d="M -5 0 A 5 5 0 0 1 5 0 L 7 19 A 7 7 0 0 1 -7 19 Z" fill="url(#limb)"/>
+      <ellipse cx="-2.4" cy="10" rx="1.5" ry="7" fill="#fff" opacity=".4"/></g></g>
+    <g class="arm-r"><g transform="translate(105 71)">
+      <path d="M -5 0 A 5 5 0 0 1 5 0 L 7 19 A 7 7 0 0 1 -7 19 Z" fill="url(#limb)"/>
+      <ellipse cx="-2.4" cy="10" rx="1.5" ry="7" fill="#fff" opacity=".4"/></g></g>
+  </g>
+
+  <rect x="18" y="30" width="84" height="76" rx="34" fill="url(#body)"/>
+  <rect x="18.75" y="30.75" width="82.5" height="74.5" rx="33.25" fill="none" stroke="url(#rim)" stroke-width="1.5"/>
+  <g clip-path="url(#clip)" opacity=".3">
+    <ellipse cx="20" cy="82" rx="3.5" ry="10" fill="var(--char-deep)" filter="url(#soft)"/>
+    <ellipse cx="100" cy="82" rx="3.5" ry="10" fill="var(--char-deep)" filter="url(#soft)"/>
+  </g>
+  <g class="layer" data-depth="-1.5">
+    <circle cx="18.5" cy="63" r="5" fill="var(--char-deep)" opacity=".5"/><circle cx="18.5" cy="62.5" r="4" fill="url(#bolt)"/>
+    <circle cx="17.3" cy="61.2" r="1.1" fill="#fff" opacity=".8"/>
+    <circle cx="101.5" cy="63" r="5" fill="var(--char-deep)" opacity=".5"/><circle cx="101.5" cy="62.5" r="4" fill="url(#bolt)"/>
+    <circle cx="100.3" cy="61.2" r="1.1" fill="#fff" opacity=".8"/>
+  </g>
+  <g class="layer" data-depth="-2.5">
+    <ellipse cx="40" cy="40" rx="16" ry="8" fill="url(#spec)" transform="rotate(-24 40 40)" opacity=".9"/>
+    <circle cx="33" cy="38" r="2.2" fill="#fff" opacity=".9"/>
+  </g>
+
+  <g class="layer" data-depth="2.5" data-depth-y="1.5">
+    <rect x="28" y="47" width="64" height="40" rx="18" fill="var(--char-deep)" opacity=".45" filter="url(#soft)" clip-path="url(#clip)"/>
+    <rect x="28" y="44" width="64" height="40" rx="18" fill="url(#visor)"/>
+    <rect x="28.6" y="44.6" width="62.8" height="38.8" rx="17.4" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.2"/>
+    <g class="layer" data-depth="3" data-depth-y="2.5">
+      <g filter="url(#glow)">
+        <g class="eyes eyes-open" data-mood="open">
+          <rect x="41.5" y="57" width="9" height="14" rx="4.5" fill="var(--char-eye)"/>
+          <rect x="69.5" y="57" width="9" height="14" rx="4.5" fill="var(--char-eye)"/>
+        </g>
+        <g class="eyes" data-mood="happy" fill="none" stroke="var(--char-eye)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M41 67 l5 -6 l5 6"/><path d="M69 67 l5 -6 l5 6"/>
+        </g>
+        <g class="eyes" data-mood="sleepy" stroke="var(--char-eye)" stroke-width="3.6" stroke-linecap="round">
+          <line x1="41" y1="66" x2="51" y2="66"/><line x1="69" y1="66" x2="79" y2="66"/>
+        </g>
+      </g>
+      <g class="catch" fill="#fff"><circle cx="47.6" cy="60" r="1.7"/><circle cx="75.6" cy="60" r="1.7"/></g>
+    </g>
+    <rect class="mouth" x="54" y="74" width="12" height="6" rx="3" fill="var(--char-eye)" filter="url(#glow)"/>
+    <path d="M36 48 h30 c-10 3 -22 10 -30 22 c-3 -8 -3 -16 0 -22 z" fill="url(#glass)"/>
+    <ellipse cx="33" cy="92" rx="8" ry="5" fill="url(#blush)"/>
+    <ellipse cx="87" cy="92" rx="8" ry="5" fill="url(#blush)"/>
+  </g>
+</svg>
+</template>
+
+<script>
+  const SIZES = [48, 72, 220];
+  const MOODS = ["idle", "happy", "thinking", "listening", "speaking", "sleepy"];
+  const tpl = document.getElementById("char");
+  const sizes = document.getElementById("sizes");
+  const chars = [];
+
+  // Clone the rig per size; prefix ids so instances never share gradients (useId in React).
+  SIZES.forEach((px, n) => {
+    const svg = tpl.content.firstElementChild.cloneNode(true);
+    let html = svg.innerHTML.replace(/id="([\w-]+)"/g, `id="c${n}-$1"`).replace(/url\(#([\w-]+)\)/g, `url(#c${n}-$1)`);
+    svg.innerHTML = html;
+    svg.setAttribute("width", px); svg.setAttribute("height", px);
+    const stage = document.createElement("div"); stage.className = "stage";
+    const wrap = document.createElement("div"); wrap.className = "bob"; wrap.appendChild(svg);
+    const shadow = document.createElement("div"); shadow.className = "shadow";
+    stage.append(wrap, shadow); sizes.appendChild(stage);
+    chars.push(svg);
+  });
+
+  // Gaze parallax: one rAF per pointer move, transforms only.
+  let raf = 0;
+  window.addEventListener("pointermove", (e) => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      const r = sizes.getBoundingClientRect();
+      const lx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 420));
+      const ly = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 420));
+      document.querySelectorAll(".layer").forEach((g) => {
+        const dx = parseFloat(g.dataset.depth || 0), dy = parseFloat(g.dataset.depthY || 0);
+        g.style.transform = `translate(${lx * dx}px, ${ly * dy}px)`;
+      });
+    });
+  }, { passive: true });
+
+  // Moods
+  let mood = "idle", talkTimer = 0;
+  function setMood(m) {
+    mood = m;
+    chars.forEach((svg) => {
+      const shape = m === "happy" ? "happy" : m === "sleepy" ? "sleepy" : "open";
+      svg.querySelectorAll(".eyes").forEach((g) => (g.style.display = g.dataset.mood === shape ? "" : "none"));
+      svg.querySelector(".catch").style.display = shape === "open" ? "" : "none";
+      const lid = svg.querySelector(".eyes-open").parentNode; // mood pose on the parent, blink on the child
+      lid.style.transformBox = "fill-box"; lid.style.transformOrigin = "center";
+      lid.style.transition = "transform .18s";
+      lid.style.transform = m === "listening" ? "scale(1.12)" : m === "thinking" ? "translate(2px,-3px) scaleY(.85)" : "";
+      svg.querySelector(".ball").classList.toggle("pulse", ["thinking", "listening", "speaking"].includes(m));
+      svg.querySelector(".mouth").style.display = m === "speaking" ? "" : "none";
+    });
+    clearInterval(talkTimer);
+    if (m === "speaking") talkTimer = setInterval(() => {
+      const s = 0.3 + Math.random() * 0.9; // stand-in for voice volume
+      chars.forEach((svg) => { const mo = svg.querySelector(".mouth");
+        mo.style.transformBox = "fill-box"; mo.style.transformOrigin = "center"; mo.style.transform = `scaleY(${s})`; });
+    }, 110);
+    document.querySelectorAll("#moods button").forEach((b) => b.setAttribute("aria-pressed", b.textContent === m));
+  }
+  const moodBar = document.getElementById("moods");
+  MOODS.forEach((m) => { const b = document.createElement("button"); b.textContent = m; b.onclick = () => setMood(m); moodBar.appendChild(b); });
+  setMood("idle");
+
+  // Blink: random 2.5–6 s, 20% double blink, skipped for happy/sleepy.
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function blink() {
+    if (!reduce && mood !== "happy" && mood !== "sleepy") {
+      const once = (d) => setTimeout(() => { chars.forEach((s) => s.classList.add("blink"));
+        setTimeout(() => chars.forEach((s) => s.classList.remove("blink")), 120); }, d);
+      once(0); if (Math.random() < 0.2) once(280);
+    }
+    setTimeout(blink, 2500 + Math.random() * 3500);
+  }
+  setTimeout(blink, 2000);
+
+  document.getElementById("wave").onclick = () => chars.forEach((svg) => {
+    svg.classList.remove("waving"); void svg.getBoundingClientRect(); svg.classList.add("waving");
+  });
+  document.getElementById("theme").onclick = () => {
+    const d = document.documentElement;
+    d.dataset.theme = d.dataset.theme === "dark" ? "" : "dark";
+  };
+</script>
+</body>
+</html>

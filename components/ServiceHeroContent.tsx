@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { ChevronRight, ArrowRight } from "lucide-react";
 import {
   Bot,
@@ -53,7 +53,7 @@ const ServiceHeroContent: React.FC<ServiceHeroContentProps> = ({
         className={`absolute -bottom-20 -left-20 w-96 h-96 bg-gradient-to-br ${gradient} rounded-full blur-3xl opacity-5`}
       />
 
-      <div className="max-w-7xl mx-auto px-5 py-24 relative">
+      <div className="max-w-7xl mx-auto px-5 pt-6 pb-24 md:pt-8 relative">
         <div className="grid md:grid-cols-2 gap-12 items-center">
           {/* Left side - Content */}
           <div className="order-2 md:order-1">
@@ -129,7 +129,7 @@ const ServiceHeroContent: React.FC<ServiceHeroContentProps> = ({
               className="flex flex-wrap gap-4"
             >
               <Link href="#contact">
-                <button className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-md font-medium transition-all shadow-md cursor-pointer">
+                <button className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md cursor-pointer">
                   <SplitFlapLabel primary="Get Started" secondary="Let's Build It" className="min-w-[7.5rem]" />
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </button>

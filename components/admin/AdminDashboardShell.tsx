@@ -27,7 +27,7 @@ import {
   clearAdminAuthToken,
   verifyAdminPassword,
 } from "@/lib/admin-auth";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import {
   KeyRound,
   ShieldCheck,

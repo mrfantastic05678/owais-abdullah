@@ -141,6 +141,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       />
 
       {/* Stores Grid */}
+      <h2 className="sr-only">{category.name} stores</h2>
       {stores.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {stores.map((store) => (

@@ -333,7 +333,7 @@ export const showcaseProjects: ShowcaseProject[] = [
       traditionalTool: "Devin / Managed Agent Platforms",
       traditionalCost: "$500 - $2,000 / month / agent",
       thisProjectCost: "Free for Personal Use (Self-Hosted Architecture)",
-      savings: "Zero markup on compute — run directly on your own API keys"
+      savings: "Zero markup on compute: run directly on your own API keys"
     },
     techStack: [
       "Claude Code",
@@ -676,7 +676,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     isPrivateRepo: false,
     githubUrl: "https://github.com/MrOwaisAbdullah/visati",
     liveUrl: "https://visati-dubai.vercel.app/",
-    image: "/assets/projects/visati.png",
+    image: "/assets/projects/visati.webp",
     alternativeTo: ["Atlys", "Sherpa", "VFS Global Portals", "Manual Agency Processing"],
     pricingComparison: {
       traditionalTool: "Custom Enterprise Travel Agency Software",
@@ -892,7 +892,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     isPrivateRepo: false,
     githubUrl: "https://github.com/MrOwaisAbdullah/Teamflow",
     liveUrl: "https://teamflow-sigma-opal.vercel.app/",
-    image: "/assets/projects/teamflow.png",
+    image: "/assets/projects/teamflow.webp",
     alternativeTo: ["Monday.com", "Asana", "ClickUp", "Basecamp", "Trello"],
     pricingComparison: {
       traditionalTool: "Monday.com / ClickUp Business Tier",
@@ -985,7 +985,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     isPrivateRepo: false,
     githubUrl: "https://github.com/MrOwaisAbdullah/rentparlo",
     liveUrl: "https://rentparlo.vercel.app/",
-    image: "/assets/projects/rentparlo.png",
+    image: "/assets/projects/rentparlo.webp",
     alternativeTo: ["Fat Llama", "ShareGrid", "Spinlister", "Rent-A-Center Online"],
     pricingComparison: {
       traditionalTool: "Fat Llama / Custom Marketplace Script",
@@ -1078,7 +1078,7 @@ export const showcaseProjects: ShowcaseProject[] = [
     isPrivateRepo: false,
     githubUrl: "https://github.com/MrOwaisAbdullah/Furniture-Site",
     liveUrl: "https://yousufliving.vercel.app/",
-    image: "/assets/projects/yousuf-living.png",
+    image: "/assets/projects/yousuf-living.webp",
     alternativeTo: ["Retail Furniture Showrooms", "Habitt", "Interwood Online", "Generic Shopify Stores"],
     pricingComparison: {
       traditionalTool: "Commercial Retail Showrooms",

@@ -3,7 +3,7 @@ import Image from "next/image";
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { FaRegArrowAltCircleRight } from "react-icons/fa";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 interface Project {

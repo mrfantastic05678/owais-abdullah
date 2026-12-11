@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, type ElementType } from "react";
 
-import { motion, MotionStyle } from "framer-motion";
+import { motion, MotionStyle } from "motion/react";
 import { cn } from "@/lib/utils";
 
 type Direction = "TOP" | "LEFT" | "BOTTOM" | "RIGHT";

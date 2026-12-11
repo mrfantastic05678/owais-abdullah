@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import BlogImageWithSkeleton from "@/components/BlogImageWithSkeleton";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { ArrowUpRight, Calendar, User } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { urlFor } from "@/sanity/lib/image";
@@ -66,7 +66,7 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-5 py-16">
+    <div className="max-w-7xl mx-auto px-5 pt-4 pb-16 md:pt-5">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
@@ -156,7 +156,7 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
                 className="px-4 py-2 rounded-lg bg-card text-foreground hover:bg-accent hover:text-accent-foreground transition data-[state=active]:bg-accent data-[state=active]:text-accent-foreground"
               >
                 {cat}
-                <span className="ml-2 text-xs opacity-70">({postsByTab[cat]?.length ?? 0})</span>
+                <span className="ml-2 text-xs tabular-nums">({postsByTab[cat]?.length ?? 0})</span>
               </TabsTrigger>
             ))}
           </TabsList>

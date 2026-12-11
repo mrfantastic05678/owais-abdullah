@@ -168,7 +168,7 @@ export default function EditorialTableOfContents({
                 }`}
               />
               <span className="leading-snug">
-                {!isSub && <span className="font-mono text-[11px] opacity-70 mr-1">{idx + 1}.</span>}
+                {!isSub && <span className="text-xs tabular-nums mr-1">{idx + 1}.</span>}
                 {item.text}
               </span>
             </a>

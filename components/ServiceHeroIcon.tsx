@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "motion/react";
 import { LucideIcon, CheckCircle2, ShieldCheck, Zap } from "lucide-react";
 
 interface ServiceHeroIconProps {

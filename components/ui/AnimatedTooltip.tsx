@@ -6,7 +6,7 @@ import {
   AnimatePresence,
   useMotionValue,
   useSpring,
-} from "framer-motion";
+} from "motion/react";
 
 interface AnimatedTooltipProps {
   tooltipTitle: string;

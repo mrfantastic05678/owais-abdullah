@@ -94,9 +94,9 @@ export default function JourneyPage() {
         />
       ))}
 
-      <div className="min-h-screen pt-24 pb-20">
+      <div className="min-h-screen pb-20">
         {/* Hero Section */}
-        <section className="relative py-12 md:py-16 px-5 overflow-hidden">
+        <section className="relative pt-6 pb-12 md:pt-8 md:pb-16 px-5 overflow-hidden">
           <div
             className="absolute -top-32 left-1/2 -translate-x-1/2 w-[70%] h-64 pointer-events-none blur-[80px] opacity-35 dark:opacity-20"
             style={{
@@ -116,7 +116,7 @@ export default function JourneyPage() {
             <div className="flex justify-center mb-4">
               <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wide text-muted-foreground border border-border bg-card/60 backdrop-blur-sm">
                 <StatusDot size={7} />
-                2018 — Present · 8 Years in Software &amp; AI
+                2018 to Present · 8 Years in Software &amp; AI
               </span>
             </div>
 
@@ -136,7 +136,7 @@ export default function JourneyPage() {
               <MagneticButton>
                 <Link
                   href="/projects"
-                  className="group inline-flex items-center justify-center px-6 py-3 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-xl font-medium text-xs sm:text-sm transition-all shadow-md"
+                  className="group inline-flex items-center justify-center px-6 py-3 text-accent-foreground bg-accent hover:bg-accent-hover rounded-xl font-medium text-xs sm:text-sm transition-all shadow-md"
                 >
                   <SplitFlapLabel primary="View Shipped Projects" secondary="Explore 65+ Repos" className="min-w-[9rem]" />
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -166,7 +166,7 @@ export default function JourneyPage() {
             </p>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 text-white font-bold text-xs hover:opacity-95 transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-accent text-accent-foreground font-bold text-xs hover:bg-accent-hover transition-all shadow-sm"
             >
               <span>Get in Touch</span>
               <ArrowRight className="w-4 h-4" />

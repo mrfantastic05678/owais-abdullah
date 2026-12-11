@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import SkillCard from "../components/ui/SkillCard";
 import CharRevealHeading from "@/components/CharRevealHeading";
 import Link from "next/link";

@@ -21,3 +21,8 @@
 ## Recency as citation factor
 - LLMs prefer fresh sources. A current page with 2026 data beats a better 2023 page for citations.
 - **Rule:** Date-sensitive claims (stats, pricing, "best" lists) get a refresh SLA: review every 6–12 months.
+
+## Honest recovery timelines
+- **Site moves:** expect 1–3 months for rankings to settle (Illyes, via Search Central Live Deep Dive Barcelona recap, Oct 2026).
+- **Core-update recovery:** typically 3–6 months, and only after genuine quality improvement — not tweaks.
+- **Why this is in the pack:** set client expectations honestly at refresh/retainer pitch time. Promising "recovery in 2 weeks" after a core update is how agencies lose trust. The decay loop above finds problems fast; fixing them still takes calendar time.

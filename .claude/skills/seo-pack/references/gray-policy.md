@@ -14,6 +14,7 @@
 
 ## Hard lines
 - **Black-hat indexing is forbidden on client sites.** No exceptions, no "just this once."
+- **No fake author profiles.** Google's people-first guidance explicitly flags invented author personas as a low-quality signal (confirmed Oct 2026). Every site gets a **real author entity**: a person page with bio, photo, credentials, and `sameAs` links to verifiable profiles. Ghostwritten content is fine; a fabricated human is not.
 - Spammy "Best X for Y" output (thin, biased, undisclosed) is forbidden — the geo-citability listicle rules (neutral, competitors linked, sourced, current) are the minimum bar.
 - If an agent proposes a tactic from outside this pack, it must pass this test: *"Would we be comfortable explaining this mechanism to the client on a call?"* If no, it's out.
 

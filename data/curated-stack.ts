@@ -122,14 +122,14 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "neon-postgres",
     "stackLayer": "Database Layer",
     "tagline": "Serverless PostgreSQL with branching, scale-to-zero, and a generous free tier.",
-    "useCase": "Neon lets me spin up database branches for testing without touching prod. It scales to zero when I'm not using it, which matters for side projects. I get full Postgres with extensions—no watered-down managed version.",
+    "useCase": "Neon lets me spin up database branches for testing without touching prod. It scales to zero when I'm not using it, which matters for side projects. I get full Postgres with extensions, not a watered-down managed version.",
     "websiteUrl": "https://neon.tech/",
     "reviewUrl": "https://owaisabdullah.dev/stack/neon-postgres"
   },
   {
     "_id": "6X7ayGJgs0U64XMIw1yr88",
     "category": "infra",
-    "clientFit": "When they need dynamic content—blogs, case studies, documentation—but want more control than WordPress offers. Also when content needs to feed multiple channels (web, mobile, APIs) from one source.",
+    "clientFit": "When they need dynamic content (blogs, case studies, documentation) but want more control than WordPress offers. Also when content needs to feed multiple channels (web, mobile, APIs) from one source.",
     "dateAdded": "2025-01-15",
     "docsUrl": "https://www.sanity.io/docs",
     "featured": true,
@@ -167,7 +167,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "claude-code",
     "stackLayer": "Dev Environment",
     "tagline": "AI development environment that can run commands, edit files, and browse the web.",
-    "useCase": "Claude Code can actually touch my codebase—run tests, edit files, execute terminal commands. It's not just generating code snippets; it's participating in the development loop. I've used it to debug tests, refactor code, and even set up project scaffolding.",
+    "useCase": "Claude Code can actually touch my codebase: run tests, edit files, execute terminal commands. It's not just generating code snippets; it's participating in the development loop. I've used it to debug tests, refactor code, and even set up project scaffolding.",
     "websiteUrl": "https://claude.ai/code",
     "reviewUrl": "https://owaisabdullah.dev/stack/claude-code"
   },
@@ -211,7 +211,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "litellm",
     "stackLayer": "Router Layer",
     "tagline": "Call 100+ LLMs through a single interface without rewriting prompts or handling different API quirks.",
-    "useCase": "I switch between DeepSeek, GPT-4o, and Claude depending on what I'm building—cost, speed, or capability. LiteLLM gives me one API surface for all of them, plus it handles retries, fallbacks, and load balancing. I don't have to rewrite prompts when I change models.",
+    "useCase": "I switch between DeepSeek, GPT-4o, and Claude depending on what I'm building: cost, speed, or capability. LiteLLM gives me one API surface for all of them, plus it handles retries, fallbacks, and load balancing. I don't have to rewrite prompts when I change models.",
     "websiteUrl": "https://www.litellm.ai/",
     "reviewUrl": "https://owaisabdullah.dev/stack/litellm"
   },
@@ -232,7 +232,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "playwright",
     "stackLayer": "Testing / Automation",
     "tagline": "Browser automation for testing, scraping, and screenshot generation with cross-browser support.",
-    "useCase": "I use Playwright for end-to-end testing and taking screenshots of deployed sites. The API is consistent across Chrome, Firefox, and Safari—no rewriting scripts for different browsers. The screenshot and PDF capabilities are solid for generating visual assets. I've tried Selenium, but Playwright's auto-waiting reduces flaky tests significantly.",
+    "useCase": "I use Playwright for end-to-end testing and taking screenshots of deployed sites. The API is consistent across Chrome, Firefox, and Safari, so no rewriting scripts for different browsers. The screenshot and PDF capabilities are solid for generating visual assets. I've tried Selenium, but Playwright's auto-waiting reduces flaky tests significantly.",
     "websiteUrl": "https://playwright.dev/",
     "reviewUrl": "https://owaisabdullah.dev/stack/playwright"
   },
@@ -255,7 +255,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "openai-agents-sdk",
     "stackLayer": "Agent Orchestration",
     "tagline": "Build multi-agent systems with handoffs, memory, and tool use without writing the orchestration glue yourself.",
-    "useCase": "The SDK handles the fiddly parts of agent handoffs and function calling so I don't have to. I've built agents that can route specialized tasks—web search, code execution, database queries—without writing custom state machines. The streaming responses and memory management are solid.",
+    "useCase": "The SDK handles the fiddly parts of agent handoffs and function calling so I don't have to. I've built agents that can route specialized tasks (web search, code execution, database queries) without writing custom state machines. The streaming responses and memory management are solid.",
     "websiteUrl": "https://github.com/openai/openai-agents-sdk",
     "reviewUrl": "https://owaisabdullah.dev/stack/openai-agents-sdk"
   },
@@ -283,7 +283,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
   {
     "_id": "6X7ayGJgs0U64XMIw1ys2c",
     "category": "infra",
-    "clientFit": "When they have scheduled jobs or background processing that's becoming complex to manage. Also when they need observability into async workflows—debugging distributed systems without tools is painful.",
+    "clientFit": "When they have scheduled jobs or background processing that's becoming complex to manage. Also when they need observability into async workflows. Debugging distributed systems without tools is painful.",
     "dateAdded": "2025-01-15",
     "docsUrl": "https://www.inngest.com/docs",
     "featured": false,
@@ -318,14 +318,14 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "better-auth",
     "stackLayer": "Auth Layer",
     "tagline": "Authentication for Next.js and SvelteKit with social logins, 2FA, and session management built in.",
-    "useCase": "It handles the auth flows I'd otherwise build myself—OAuth, email verification, 2FA. The TypeScript types are solid, and it works well with Next.js App Router. I don't have to think about session cookies or CSRF tokens.",
+    "useCase": "It handles the auth flows I'd otherwise build myself: OAuth, email verification, 2FA. The TypeScript types are solid, and it works well with Next.js App Router. I don't have to think about session cookies or CSRF tokens.",
     "websiteUrl": "https://www.better-auth.com/",
     "reviewUrl": "https://owaisabdullah.dev/stack/better-auth"
   },
   {
     "_id": "7KL78M4MELqtr9Ep6x4IIM",
     "category": "memory",
-    "clientFit": "When they're building RAG applications with more than a few thousand embeddings. Also when they need metadata filtering alongside vector search—pgvector doesn't handle that as well.",
+    "clientFit": "When they're building RAG applications with more than a few thousand embeddings. Also when they need metadata filtering alongside vector search. pgvector doesn't handle that as well.",
     "dateAdded": "2025-01-15",
     "docsUrl": "https://qdrant.tech/documentation/",
     "featured": false,
@@ -388,7 +388,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
   {
     "_id": "VF6nMVzH5KBV4WFWf0PBIO",
     "category": "infra",
-    "clientFit": "When they need a complete backend quickly—auth, database, storage—without managing servers. Also when they want SQL instead of NoSQL but still need real-time features.",
+    "clientFit": "When they need a complete backend quickly (auth, database, storage) without managing servers. Also when they want SQL instead of NoSQL but still need real-time features.",
     "dateAdded": "2025-01-15",
     "docsUrl": "https://supabase.com/docs",
     "featured": false,
@@ -402,7 +402,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "supabase",
     "stackLayer": "Backend Layer",
     "tagline": "Firebase alternative with PostgreSQL, auth, storage, and real-time subscriptions.",
-    "useCase": "I've used Supabase for Agency CRM and client projects that need backend without building one. The PostgreSQL foundation means I can run raw SQL when ORMs get in the way. Real-time subscriptions work well for collaborative features. I chose it over Firebase because I prefer SQL to NoSQL—data migrations and debugging are easier.",
+    "useCase": "I've used Supabase for Agency CRM and client projects that need backend without building one. The PostgreSQL foundation means I can run raw SQL when ORMs get in the way. Real-time subscriptions work well for collaborative features. I chose it over Firebase because I prefer SQL to NoSQL: data migrations and debugging are easier.",
     "websiteUrl": "https://supabase.com/",
     "reviewUrl": "https://owaisabdullah.dev/stack/supabase"
   },
@@ -442,7 +442,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
     "slug": "prisma-orm",
     "stackLayer": "Database Layer",
     "tagline": "Type-safe database ORM with migrations, schema generation, and query building.",
-    "useCase": "I use Prisma when clients want an ORM with better tooling than Drizzle. The schema-as-code approach works well for teams that want visual schema editors. The migration system is solid—automatic rollback and schema diffs prevent mistakes. I pick it over Drizzle for larger teams where the GUI and docs help onboarding.",
+    "useCase": "I use Prisma when clients want an ORM with better tooling than Drizzle. The schema-as-code approach works well for teams that want visual schema editors. The migration system is solid: automatic rollback and schema diffs prevent mistakes. I pick it over Drizzle for larger teams where the GUI and docs help onboarding.",
     "websiteUrl": "https://www.prisma.io/",
     "reviewUrl": "https://owaisabdullah.dev/stack/prisma-orm"
   },
@@ -493,7 +493,7 @@ export const initialCuratedTools: CuratedToolItem[] = [
   {
     "_id": "pNIqEpEO0fiymjtJRpr3ld",
     "category": "dev-tool",
-    "clientFit": "When they need AI agents with transparent reasoning—users should see what the agent is doing. Also for internal tools where teams need to monitor agent behavior.",
+    "clientFit": "When they need AI agents with transparent reasoning, where users should see what the agent is doing. Also for internal tools where teams need to monitor agent behavior.",
     "dateAdded": "2025-01-15",
     "docsUrl": "https://docs.chainlit.io/",
     "featured": false,

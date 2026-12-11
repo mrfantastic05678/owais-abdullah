@@ -32,8 +32,8 @@ const existingProjects: Project[] = [
   // Top 7 — ordered by impact
   {
     title: "Octively",
-    description: "AI chatbot SaaS I founded and launched. Agencies and developers add branded AI chatbots to client sites with one embed script — each client gets their own portal for conversations, leads, and analytics.",
-    image: "/assets/projects/octively.png",
+    description: "AI chatbot SaaS I founded and launched. Agencies and developers add branded AI chatbots to client sites with one embed script, and each client gets their own portal for conversations, leads, and analytics.",
+    image: "/assets/projects/octively.webp",
     link: "https://octively.com/",
     category: "AI Tool",
     tags: ["Next.js", "AI", "RAG", "Chatbot", "SaaS", "Founder"],
@@ -42,7 +42,7 @@ const existingProjects: Project[] = [
   {
     title: "TeamFlow",
     description: "An AI-powered team management and task assignment platform designed for agencies. Features intelligent task distribution, team workload balancing, and automated project tracking.",
-    image: "/assets/projects/teamflow.png",
+    image: "/assets/projects/teamflow.webp",
     link: "https://teamflow-sigma-opal.vercel.app/",
     repoUrl: "https://github.com/MrOwaisAbdullah/Teamflow",
     slug: "teamflow",
@@ -52,8 +52,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Visati",
-    description: "Visa services SaaS that takes applicants from eligibility check to submitted application — document uploads, payments, and PDF generation built in.",
-    image: "/assets/projects/visati.png",
+    description: "Visa services SaaS that takes applicants from eligibility check to submitted application: document uploads, payments, and PDF generation built in.",
+    image: "/assets/projects/visati.webp",
     link: "https://visati-dubai.vercel.app/",
     repoUrl: "https://github.com/MrOwaisAbdullah/visati",
     slug: "visati",
@@ -63,8 +63,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Yousuf Living",
-    description: "Workshop-built furniture store in Karachi — bedroom sets, beds, wardrobes with custom sizing, WhatsApp ordering, and city-wide delivery.",
-    image: "/assets/projects/yousuf-living.png",
+    description: "Workshop-built furniture store in Karachi: bedroom sets, beds, wardrobes with custom sizing, WhatsApp ordering, and city-wide delivery.",
+    image: "/assets/projects/yousuf-living.webp",
     link: "https://yousufliving.vercel.app/",
     repoUrl: "https://github.com/MrOwaisAbdullah/Furniture-Site",
     slug: "yousuf-living",
@@ -75,7 +75,7 @@ const existingProjects: Project[] = [
   {
     title: "NextLevel Marketerz",
     description: "Marketing agency site with 3D and scroll-driven animation on a Sanity-backed Next.js stack.",
-    image: "/assets/projects/nextlevel-marketerz.png",
+    image: "/assets/projects/nextlevel-marketerz.webp",
     link: "https://www.nextlevelmarketerz.com/",
     category: "Platform",
     tags: ["Next.js", "Three.js", "GSAP", "Agency"],
@@ -84,7 +84,7 @@ const existingProjects: Project[] = [
   {
     title: "RentParlo",
     description: "A peer-to-peer marketplace for renting goods. Connects lenders with borrowers, featuring secure transactions, rental agreements, and item verification.",
-    image: "/assets/projects/rentparlo.png",
+    image: "/assets/projects/rentparlo.webp",
     link: "https://rentparlo.vercel.app/",
     repoUrl: "https://github.com/MrOwaisAbdullah/rentparlo",
     slug: "rentparlo",
@@ -94,7 +94,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Digital FTE",
-    description: "Autonomous AI employees powered by Claude Code — an Obsidian vault for memory, MCPs for tools, Python scripts the agent can execute, and tiered agents that handle email, reporting, and day-to-day operations without supervision.",
+    description: "Autonomous AI employees powered by Claude Code: an Obsidian vault for memory, MCPs for tools, Python scripts the agent can execute, and tiered agents that handle email, reporting, and day-to-day operations without supervision.",
     image: "/assets/projects/digital-fte.svg",
     link: "https://github.com/MrOwaisAbdullah/Digital-FTE",
     repoUrl: "https://github.com/MrOwaisAbdullah/Digital-FTE",
@@ -107,8 +107,8 @@ const existingProjects: Project[] = [
 
   {
     title: "ShopMate",
-    description: "A Digital FTE (full-time-equivalent AI employee) for Shopify store owners — internal operations employee that answers shoppers in English/Urdu, tracks orders, captures leads, and compiles daily digests.",
-    image: "/assets/projects/shopmate-fte.png",
+    description: "A Digital FTE (full-time-equivalent AI employee) for Shopify store owners: an internal operations employee that answers shoppers in English/Urdu, tracks orders, captures leads, and compiles daily digests.",
+    image: "/assets/projects/shopmate-fte.webp",
     link: "https://shopmate.octively.com",
     repoUrl: "https://github.com/MrOwaisAbdullah/Shopmate-fte",
     slug: "shopmate-fte",
@@ -137,7 +137,7 @@ const existingProjects: Project[] = [
   {
     title: "Personal Portfolio Website",
     description: "My personal portfolio showcasing my skills, projects, and experience, built with Next.js.",
-    image: "/assets/projects/owais-portfolio.png",
+    image: "/assets/projects/owais-portfolio.webp",
     link: "https://owaisabdullah.dev",
     repoUrl: "https://github.com/MrOwaisAbdullah/Owais-Abdullah",
     category: "Personal",
@@ -164,7 +164,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "BrainStack-Brain",
-    description: "My personal 'brain' — a Git repository full of structured markdown notes that serve as the memory source for my AI agents.",
+    description: "My personal 'brain': a Git repository full of structured markdown notes that serve as the memory source for my AI agents.",
     image: "/assets/placeholder.png",
     link: "#",
     category: "AI Tool",
@@ -174,7 +174,7 @@ const existingProjects: Project[] = [
   {
     title: "AI Humanoid Robotics Book",
     description: "AI-driven book on humanoid robotics with a RAG chatbot that answers questions from its chapters. Docusaurus front end, FastAPI and Qdrant behind it.",
-    image: "/assets/projects/ai-robotics-book.png",
+    image: "/assets/projects/ai-robotics-book.webp",
     link: "https://mrowaisabdullah.github.io/ai-humanoid-robotics/",
     repoUrl: "https://github.com/MrOwaisAbdullah/ai-humanoid-robotics",
     category: "AI Tool",
@@ -203,8 +203,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "FurnitureMart.pk",
-    description: "Online furniture marketplace with product listings, cart, and checkout — built on Next.js and Sanity CMS.",
-    image: "/assets/project-10.png",
+    description: "Online furniture marketplace with product listings, cart, and checkout: built on Next.js and Sanity CMS.",
+    image: "/assets/project-10.webp",
     link: "https://furniture-mart-pk.vercel.app/",
     repoUrl: "https://github.com/MrOwaisAbdullah/Marketplace-Technical-Foundation---FurnitureMart.pk",
     category: "Marketplace",
@@ -213,8 +213,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "AA Marketing",
-    description: "Marketing agency site with dynamic content management through Sanity CMS — services, portfolio, and contact.",
-    image: "/assets/project-20.png",
+    description: "Marketing agency site with dynamic content management through Sanity CMS: services, portfolio, and contact.",
+    image: "/assets/project-20.webp",
     link: "https://aamarktng.com/",
     category: "Platform",
     tags: ["Next.js", "Typescript", "Marketing"],
@@ -223,7 +223,7 @@ const existingProjects: Project[] = [
   {
     title: "Blog Website",
     description: "A fully functional blog with comments, categories, and dynamic content using Sanity.",
-    image: "/assets/project-12.png",
+    image: "/assets/project-12.webp",
     link: "https://blog-site-green-one.vercel.app/",
     category: "Tool",
     tags: ["Next.js", "Sanity", "Blog"],
@@ -231,7 +231,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "FurnitureMart.pk Admin Dashboard",
-    description: "Admin panel for the FurnitureMart marketplace — order management, inventory tracking, and customer data.",
+    description: "Admin panel for the FurnitureMart marketplace: order management, inventory tracking, and customer data.",
     image: "/assets/project-11.png",
     link: "https://admin.oneklickdigi.com/",
     category: "Dashboard",
@@ -240,8 +240,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Burraq Digits",
-    description: "Digital marketing agency site — service pages, portfolio, and blog managed through Sanity CMS.",
-    image: "/assets/project-21.png",
+    description: "Digital marketing agency site: service pages, portfolio, and blog managed through Sanity CMS.",
+    image: "/assets/project-21.webp",
     link: "https://burraq-digits.vercel.app/",
     category: "Platform",
     tags: ["Next.js", "Typescript", "Digital Marketing"],
@@ -249,7 +249,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Personal AI Assistant",
-    description: "AI chatbot on this portfolio — visitors can ask about my skills, projects, and experience in natural language.",
+    description: "AI chatbot on this portfolio: visitors can ask about my skills, projects, and experience in natural language.",
     image: "/assets/project-19.png",
     link: "#",
     category: "AI Tool",
@@ -258,8 +258,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "GigBillow",
-    description: "Freelance business toolkit — time tracking, invoicing, proposals, and project management in one app, with AI handling task categorization and invoice generation.",
-    image: "/assets/projects/owflex.png",
+    description: "Freelance business toolkit: time tracking, invoicing, proposals, and project management in one app, with AI handling task categorization and invoice generation.",
+    image: "/assets/projects/owflex.webp",
     link: "https://gigbillow.vercel.app/",
     category: "Tool",
     tags: ["Next.js", "AI", "Freelance", "Time Tracking", "Invoicing"],
@@ -268,7 +268,7 @@ const existingProjects: Project[] = [
   {
     title: "Voice of Holy Quran",
     description: "An interactive Quran learning platform where students can register, find qualified teachers, schedule sessions, and learn Quran online with progress tracking.",
-    image: "/assets/projects/vhq.png",
+    image: "/assets/projects/vhq.webp",
     link: "https://voiceofholyquran.com/",
     category: "Institution",
     tags: ["Next.js", "Education", "E-Learning", "Teaching Platform"],
@@ -277,7 +277,7 @@ const existingProjects: Project[] = [
   {
     title: "Art Prompts Pro",
     description: "An AI-powered art prompt generator and creative platform for artists, helping spark creativity with unique prompt suggestions.",
-    image: "/assets/projects/art-prompt.png",
+    image: "/assets/projects/art-prompt.webp",
     link: "https://artpromptspro.com/",
     category: "AI Tool",
     tags: ["Next.js", "AI", "Art", "Creativity", "Prompts"],
@@ -286,7 +286,7 @@ const existingProjects: Project[] = [
   {
     title: "Al-Rehman",
     description: "A restaurant website specializing in pulao and biryani. Features online ordering, menu display, and delivery management for authentic cuisine.",
-    image: "/assets/projects/al-rehman.png",
+    image: "/assets/projects/al-rehman.webp",
     link: "https://al-rehman.vercel.app/",
     category: "Ecommerce",
     tags: ["Next.js", "Restaurant", "Food Ordering", "Menu", "Delivery"],
@@ -294,8 +294,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Local Business Factory",
-    description: "SaaS platform that discovers high-opportunity local trade businesses, generates free production websites from real business data, and converts prospects into paying customers — all in 60 seconds with 95+ PageSpeed.",
-    image: "/assets/projects/local-business-factory.png",
+    description: "SaaS platform that discovers high-opportunity local trade businesses, generates free production websites from real business data, and converts prospects into paying customers, all in 60 seconds with 95+ PageSpeed.",
+    image: "/assets/projects/local-business-factory.webp",
     link: "https://studio.octively.com/",
     category: "Platform",
     tags: ["Next.js", "SaaS", "AI", "Local Business", "B2B", "Cloudflare"],
@@ -304,7 +304,7 @@ const existingProjects: Project[] = [
   // WordPress Projects
   {
     title: "Landscape & Gardening Website",
-    description: "Business site for a landscaping company — service portfolio, project gallery, and contact forms.",
+    description: "Business site for a landscaping company: service portfolio, project gallery, and contact forms.",
     image: "/assets/project.webp",
     link: "#",
     category: "WordPress",
@@ -313,8 +313,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Four M Enterprises",
-    description: "Roofing material supplier website — product catalog and company information.",
-    image: "/assets/project-01.png",
+    description: "Roofing material supplier website: product catalog and company information.",
+    image: "/assets/project-01.webp",
     link: "#",
     category: "WordPress",
     tags: ["WordPress", "Business", "SEO"],
@@ -322,8 +322,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "IDI Overseas HR",
-    description: "HR consultancy website — services, job listings, and client onboarding.",
-    image: "/assets/project-04.png",
+    description: "HR consultancy website: services, job listings, and client onboarding.",
+    image: "/assets/project-04.webp",
     link: "#",
     category: "WordPress",
     tags: ["WordPress", "Business", "SEO"],
@@ -331,8 +331,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Rukhsar Marriage Bureau",
-    description: "Marriage bureau site — profile listings, inquiries, and matchmaking services.",
-    image: "/assets/project-03.png",
+    description: "Marriage bureau site: profile listings, inquiries, and matchmaking services.",
+    image: "/assets/project-03.webp",
     link: "#",
     category: "WordPress",
     tags: ["WordPress", "Business", "SEO"],
@@ -340,8 +340,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Next Trip & Travels",
-    description: "Travel agency website — tour packages, booking, and destination guides.",
-    image: "/assets/project-02.png",
+    description: "Travel agency website: tour packages, booking, and destination guides.",
+    image: "/assets/project-02.webp",
     link: "#",
     category: "WordPress",
     tags: ["WordPress", "Business", "SEO"],
@@ -367,7 +367,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Coffee Cafe Website",
-    description: "Coffee shop site — menu, location, and online presence for a local cafe.",
+    description: "Coffee shop site: menu, location, and online presence for a local cafe.",
     image: "/assets/project-3.webp",
     link: "#",
     category: "WordPress",
@@ -376,7 +376,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Online Quran Academy Website",
-    description: "Quran academy site — course listings, teacher profiles, and student enrollment.",
+    description: "Quran academy site: course listings, teacher profiles, and student enrollment.",
     image: "/assets/project-4.webp",
     link: "#",
     category: "WordPress",
@@ -385,7 +385,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Home Improvement Ecommerce Website",
-    description: "Online store for home improvement tools and gadgets — WooCommerce with product categories and checkout.",
+    description: "Online store for home improvement tools and gadgets: WooCommerce with product categories and checkout.",
     image: "/assets/project-1.webp",
     link: "#",
     category: "WordPress",
@@ -395,8 +395,8 @@ const existingProjects: Project[] = [
   // Shopify Projects
   {
     title: "JustGlow",
-    description: "Premium beauty and skincare e-commerce store built on Shopify — product catalog, cart, and checkout with custom theme.",
-    image: "/assets/projects/justglow.png",
+    description: "Premium beauty and skincare e-commerce store built on Shopify: product catalog, cart, and checkout with custom theme.",
+    image: "/assets/projects/justglow.webp",
     link: "https://justglow.com.pk/",
     category: "Ecommerce",
     tags: ["Shopify", "E-commerce", "Beauty", "Skincare"],
@@ -404,8 +404,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "SweetFace",
-    description: "Beauty and skincare brand store on Shopify — product listings, promotions, and secure checkout.",
-    image: "/assets/projects/sweetface.png",
+    description: "Beauty and skincare brand store on Shopify: product listings, promotions, and secure checkout.",
+    image: "/assets/projects/sweetface.webp",
     link: "https://www.sweetface.com.pk/",
     category: "Ecommerce",
     tags: ["Shopify", "E-commerce", "Beauty", "Skincare"],
@@ -413,8 +413,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "KBloom Beauty",
-    description: "Beauty products e-commerce store on Shopify — curated collection with custom branding and responsive design.",
-    image: "/assets/projects/kbloombeauty.png",
+    description: "Beauty products e-commerce store on Shopify: curated collection with custom branding and responsive design.",
+    image: "/assets/projects/kbloombeauty.webp",
     link: "https://kbloombeauty.com/",
     category: "Ecommerce",
     tags: ["Shopify", "E-commerce", "Beauty"],
@@ -422,8 +422,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Christine",
-    description: "Fashion and beauty e-commerce store on Shopify — product catalog with custom theme and checkout flow.",
-    image: "/assets/projects/christine.png",
+    description: "Fashion and beauty e-commerce store on Shopify: product catalog with custom theme and checkout flow.",
+    image: "/assets/projects/christine.webp",
     link: "https://christine.com.pk/",
     category: "Ecommerce",
     tags: ["Shopify", "E-commerce", "Fashion", "Beauty"],
@@ -431,8 +431,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Onak Perfumes",
-    description: "Premium perfume brand e-commerce store on Shopify — fragrance catalog with product details and secure checkout.",
-    image: "/assets/projects/onakperfumes.png",
+    description: "Premium perfume brand e-commerce store on Shopify: fragrance catalog with product details and secure checkout.",
+    image: "/assets/projects/onakperfumes.webp",
     link: "https://www.onakperfumes.com/",
     category: "Ecommerce",
     tags: ["Shopify", "E-commerce", "Perfume", "Luxury"],
@@ -441,8 +441,8 @@ const existingProjects: Project[] = [
   // WordPress/WooCommerce Projects
   {
     title: "Speedline Logistic",
-    description: "Logistics and freight company website — services, tracking, and client onboarding on WordPress.",
-    image: "/assets/projects/speedlinelogistic.png",
+    description: "Logistics and freight company website: services, tracking, and client onboarding on WordPress.",
+    image: "/assets/projects/speedlinelogistic.webp",
     link: "https://speedlinelogistic.com/",
     category: "WordPress",
     tags: ["WordPress", "Logistics", "Business"],
@@ -450,8 +450,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Soneri Care",
-    description: "Healthcare and personal care brand website — product catalog and information on WordPress.",
-    image: "/assets/projects/sonericare.png",
+    description: "Healthcare and personal care brand website: product catalog and information on WordPress.",
+    image: "/assets/projects/sonericare.webp",
     link: "https://sonericare.com/",
     category: "WordPress",
     tags: ["WordPress", "Healthcare", "E-commerce"],
@@ -459,8 +459,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "Food Soneri Care",
-    description: "Health food products e-commerce store — WooCommerce with product categories and checkout.",
-    image: "/assets/projects/food-sonericare.png",
+    description: "Health food products e-commerce store: WooCommerce with product categories and checkout.",
+    image: "/assets/projects/food-sonericare.webp",
     link: "https://food.sonericare.com/",
     category: "WordPress",
     tags: ["WordPress", "WooCommerce", "Food", "Health"],
@@ -468,8 +468,8 @@ const existingProjects: Project[] = [
   },
   {
     title: "LionUp Digital",
-    description: "Digital agency website — services, portfolio, and client engagement on WordPress.",
-    image: "/assets/projects/lionupdigital.png",
+    description: "Digital agency website: services, portfolio, and client engagement on WordPress.",
+    image: "/assets/projects/lionupdigital.webp",
     link: "https://lionupdigital.com/",
     category: "WordPress",
     tags: ["WordPress", "Agency", "Digital Marketing"],
@@ -488,7 +488,7 @@ const existingProjects: Project[] = [
   // Tools & Automation
   {
     title: "AI Content Generator",
-    description: "Turns YouTube videos into social media posts — extracts key points and rewrites them for different platforms.",
+    description: "Turns YouTube videos into social media posts, extracting key points and rewriting them for different platforms.",
     image: "/assets/project-16.png",
     link: "https://agentic-socials.streamlit.app/",
     category: "AI Tool",
@@ -497,7 +497,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "AI Data Alchemist",
-    description: "Upload a CSV or Excel file — clean, filter, transform, and visualize your data with AI-powered suggestions.",
+    description: "Upload a CSV or Excel file, then clean, filter, transform, and visualize your data with AI-powered suggestions.",
     image: "/assets/project-13.png",
     link: "https://ai-data-alchemist.streamlit.app/",
     category: "AI Tool",
@@ -527,7 +527,7 @@ const existingProjects: Project[] = [
   {
     title: "Resume Builder",
     description: "A custom resume-building tool with PDF export functionality.",
-    image: "/assets/project-8.png",
+    image: "/assets/project-8.webp",
     link: "https://resume-builder-phi-olive.vercel.app/",
     category: "Tool",
     tags: ["HTML", "TypeScript"],
@@ -537,7 +537,7 @@ const existingProjects: Project[] = [
   {
     title: "Owais Content Factory",
     description: "AI-powered video production pipeline that transforms raw talking-head footage into polished YouTube videos with programmatic Remotion TSX overlays, synthetic screen recordings, voice isolation, sound design, and automated uploads.",
-    image: "/assets/projects/content-factory.png",
+    image: "/assets/projects/content-factory.webp",
     link: "https://github.com/MrOwaisAbdullah/owais-content-factory",
     repoUrl: "https://github.com/MrOwaisAbdullah/owais-content-factory",
     category: "AI Tool",
@@ -556,7 +556,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Shopify MCP Connector",
-    description: "Production-grade Model Context Protocol (MCP) server connecting AI agents to Shopify stores — multi-store OAuth 2.1, pluggable PostgreSQL token storage, and 79+ gated tools across orders, inventory, and operations.",
+    description: "Production-grade Model Context Protocol (MCP) server connecting AI agents to Shopify stores: multi-store OAuth 2.1, pluggable PostgreSQL token storage, and 79+ gated tools across orders, inventory, and operations.",
     image: "/assets/placeholder.png",
     link: "https://github.com/MrOwaisAbdullah/shopify-multistore-mcp",
     repoUrl: "https://github.com/MrOwaisAbdullah/shopify-multistore-mcp",
@@ -566,7 +566,7 @@ const existingProjects: Project[] = [
   },
   {
     title: "Octively Growth Automation",
-    description: "Automated client acquisition toolkit for Octively — discovers agency/freelancer prospects via Tavily, drafts personalized cold outreach messages, and researches trending topics with maker-checker verification.",
+    description: "Automated client acquisition toolkit for Octively that discovers agency/freelancer prospects via Tavily, drafts personalized cold outreach messages, and researches trending topics with maker-checker verification.",
     image: "/assets/placeholder.png",
     link: "#",
     category: "AI Tool",
@@ -648,7 +648,7 @@ const githubRepositories: Project[] = [
     repoUrl: "https://github.com/MrOwaisAbdullah/ContentFTE",
     slug: "contentfte",
     deployedUrl: null,
-    image: "/assets/projects/seo-blog-agent.png",
+    image: "/assets/projects/seo-blog-agent.webp",
     techStack: ["Python", "OpenAI Agents SDK", "Sanity CMS", "Cloudflare Workers AI", "Tavily API"],
     tags: ["Python", "Digital FTE", "AI Employee", "SEO", "Content Automation"],
     stars: 0,
@@ -658,12 +658,12 @@ const githubRepositories: Project[] = [
     title: "SocialFTE",
     category: "Digital FTE",
     description:
-      "Autonomous AI Social Media FTE — runs brand social accounts end to end: drafts captions in brand voice, renders Remotion video shorts, waits for Discord approvals, then publishes across Facebook, Instagram, YouTube Shorts, and TikTok.",
+      "Autonomous AI Social Media FTE that runs brand social accounts end to end: drafts captions in brand voice, renders Remotion video shorts, waits for Discord approvals, then publishes across Facebook, Instagram, YouTube Shorts, and TikTok.",
     link: "https://github.com/MrOwaisAbdullah/socialfte",
     repoUrl: "https://github.com/MrOwaisAbdullah/socialfte",
     slug: "socialfte",
     deployedUrl: null,
-    image: "/assets/projects/social-fte.png",
+    image: "/assets/projects/social-fte.webp",
     techStack: ["Next.js 16", "Python", "Remotion", "Cloudflare R2", "Discord", "FFmpeg"],
     tags: ["Next.js", "Python", "Digital FTE", "AI Employee", "Remotion", "Video Automation"],
     stars: 0,
@@ -677,7 +677,7 @@ const githubRepositories: Project[] = [
     link: "/projects/owflex-chatbot-saas",
     slug: "owflex-chatbot-saas",
     deployedUrl: null,
-    image: "/assets/projects/owflex.png",
+    image: "/assets/projects/owflex.webp",
     techStack: ["Next.js", "TypeScript", "Drizzle ORM", "Neon Postgres", "Sanity CMS", "Stripe"],
     tags: ["Next.js", "SaaS", "AI Chatbot", "RAG", "Drizzle ORM"],
     stars: 0,
@@ -692,7 +692,7 @@ const githubRepositories: Project[] = [
     repoUrl: "https://github.com/MrOwaisAbdullah/Voice-Of-Holy-Quran",
     slug: "voice-of-holy-quran",
     deployedUrl: "https://voiceofholyquran.com/",
-    image: "/assets/projects/vhq.png",
+    image: "/assets/projects/vhq.webp",
     techStack: ["Next.js 14/15", "TypeScript", "Tailwind CSS", "Audio Streaming API"],
     tags: ["Next.js", "Education", "Islamic Academy", "Online Learning"],
     stars: 0,
@@ -876,7 +876,7 @@ export const profile = {
   locationLink: "https://www.google.com/maps/place/Pakistan",
   about: "Spec-Driven Developer. AI Agent Engineer. SaaS Architect.",
   summary:
-    "I build AI-Native companies through Digital FTEs — autonomous AI employees powered by Claude Code, OpenAI Agents SDK, and MCP. I also build Next.js SaaS products, ultra-fast content-driven websites with Astro, agent orchestration systems, and automation pipelines. Core stack: TypeScript, Next.js, Astro, Python, Claude Code, OpenAI Agents SDK, PostgreSQL, pgvector, Cloudflare R2, Docker.",
+    "I build AI-Native companies through Digital FTEs: autonomous AI employees powered by Claude Code, OpenAI Agents SDK, and MCP. I also build Next.js SaaS products, ultra-fast content-driven websites with Astro, agent orchestration systems, and automation pipelines. Core stack: TypeScript, Next.js, Astro, Python, Claude Code, OpenAI Agents SDK, PostgreSQL, pgvector, Cloudflare R2, Docker.",
   personalWebsiteUrl: "https://owaisabdullah.dev/",
   githubUrl: "https://github.com/MrOwaisAbdullah",
   linkedInUrl: "https://www.linkedin.com/in/mrowaisabdullah/",

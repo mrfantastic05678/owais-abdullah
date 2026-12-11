@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect } from "react"
-import { useMotionValue, useSpring, useTransform, type MotionValue } from "framer-motion"
+import { useMotionValue, useSpring, useTransform, type MotionValue } from "motion/react"
 
 export const useAnimatedValue = (finalValue: number): [MotionValue<number>, MotionValue<number>] => {
   const motionValue = useMotionValue(0)

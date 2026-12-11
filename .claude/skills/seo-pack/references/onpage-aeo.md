@@ -27,3 +27,7 @@
 ## Length matches intent
 - Buyer-intent pages: short wins (400–500 words). Informational: as long as the gaps require — but **no 3,000-word fluff**.
 - **Rule:** Cut anything that doesn't serve a listed sub-intent or missed-SERP-gap.
+
+## PDFs as citable assets
+- PDFs with selectable text are indexed, link-followed, and citable in AI Mode (Oct 2026). Whitepapers, reports, and spec sheets in PDF form can earn citations — treat them as citable assets with the same quotable structure (stat blocks, definition sentences) as articles.
+- **Rule:** HTML first; PDF as the downloadable companion, never the only version.

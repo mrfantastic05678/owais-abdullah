@@ -50,8 +50,8 @@ export function BlogImageWithSkeleton({
               <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-slate-300/60 dark:bg-[#082226] border border-slate-300 dark:border-emerald-500/20 flex items-center justify-center shadow-xs">
                 <ImageIcon className="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground/60 animate-pulse stroke-[1.5]" />
               </div>
-              <span className="text-[10px] sm:text-[11px] font-mono tracking-widest uppercase text-muted-foreground/70 font-medium">
-                Loading Image...
+              <span className="text-xs font-medium text-muted-foreground">
+                Loading image
               </span>
             </div>
           )}

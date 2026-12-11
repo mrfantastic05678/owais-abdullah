@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "motion/react";
 import { X, ArrowRight, Code2, Sparkles } from "lucide-react";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
@@ -83,6 +83,7 @@ function buildTrackedUrl(
 }
 
 export default function OctivelyPromoToast() {
+  const [ottoSide, setOttoSide] = useState<"left" | "right">("right");
   const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
   const [variant, setVariant] = useState<VariantType>("A");
@@ -153,6 +154,12 @@ export default function OctivelyPromoToast() {
       const showToast = () => {
         if (triggered) return;
         triggered = true;
+        try {
+          const saved = JSON.parse(localStorage.getItem("otto-position") ?? "null") as { side?: string } | null;
+          if (saved?.side === "left" || saved?.side === "right") setOttoSide(saved.side);
+        } catch {
+          /* ignore malformed storage */
+        }
         setIsVisible(true);
       };
 
@@ -291,11 +298,19 @@ export default function OctivelyPromoToast() {
     ? urlFor(dataB.founderAvatar).width(80).height(80).url()
     : "/assets/owais-abdullah.webp";
 
-  const position = config?.position || "bottom-left";
+  // Keep clear of Otto: mirror away from the corner Otto is parked in, and on
+  // phones lift bottom toasts above Otto's resting zone.
+  const configured = config?.position || "bottom-left";
+  const position =
+    ottoSide === "left" && configured.endsWith("-left")
+      ? configured.replace("-left", "-right")
+      : ottoSide === "right" && configured.endsWith("-right") && configured.startsWith("bottom")
+        ? configured.replace("-right", "-left")
+        : configured;
   const positionClasses: Record<string, string> = {
-    "bottom-right": "bottom-5 right-5",
-    "bottom-left": "bottom-5 left-5",
-    "bottom-center": "bottom-5 left-1/2 -translate-x-1/2",
+    "bottom-right": "bottom-28 sm:bottom-5 right-4 sm:right-5",
+    "bottom-left": "bottom-28 sm:bottom-5 left-4 sm:left-5",
+    "bottom-center": "bottom-28 sm:bottom-5 left-1/2 -translate-x-1/2",
     "top-right": "top-24 right-5",
     "top-left": "top-24 left-5",
     "top-center": "top-24 left-1/2 -translate-x-1/2",
@@ -303,7 +318,7 @@ export default function OctivelyPromoToast() {
     "middle-left": "top-1/2 -translate-y-1/2 left-5",
     "middle-center": "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
   };
-  const activePositionClass = positionClasses[position] || "bottom-5 left-5";
+  const activePositionClass = positionClasses[position] || positionClasses["bottom-left"];
 
   // Dynamic tracked target URLs with utm_content set to current pathname
   const trackedUrlA = buildTrackedUrl(dataA?.ctaUrl, "A", config?.campaignName, pathname);
@@ -356,7 +371,7 @@ export default function OctivelyPromoToast() {
                   <div className="w-5 h-5 rounded-md bg-teal-400/20 text-teal-300 flex items-center justify-center shrink-0 border border-teal-400/30">
                     <Code2 size={12} />
                   </div>
-                  <span className="text-[10px] font-bold text-teal-300 tracking-wider uppercase font-mono flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30">
+                  <span className="text-xs font-semibold text-teal-300 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]" />
                     {dataA?.badgeText || "For Agencies & Devs · Free"}
                   </span>
@@ -402,7 +417,7 @@ export default function OctivelyPromoToast() {
                     />
                   </div>
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-teal-300 font-bold block leading-none">
+                    <span className="text-xs font-semibold text-teal-300 block leading-none">
                       {dataB?.badgeText || "Founder Note · Free for Agencies"}
                     </span>
                     {dataB?.founderName && (

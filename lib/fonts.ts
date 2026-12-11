@@ -1,5 +1,5 @@
 import localFont from "next/font/local";
-import { Newsreader } from "next/font/google";
+import { JetBrains_Mono, Newsreader } from "next/font/google";
 
 // Clash Display — display/heading font (Fontshare, ITF Free Font License)
 export const clashDisplay = localFont({
@@ -34,4 +34,12 @@ export const newsreader = Newsreader({
   variable: "--font-newsreader",
   weight: ["300", "400", "500", "600", "700"],
   style: ["normal", "italic"],
+});
+
+// JetBrains Mono — small labels, metrics and code. Without it, font-mono fell back to Courier.
+export const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-mono",
+  weight: ["400", "500", "600"],
 });

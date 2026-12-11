@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-const GLYPHS = "!<>-_\\/[]{}—=+*^?#";
+const GLYPHS = "!<>-_\\/[]{}=+*^?#";
 
 interface CharShuffleTextProps {
   text: string;

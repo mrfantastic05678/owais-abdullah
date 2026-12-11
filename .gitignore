@@ -50,4 +50,6 @@ workbox.map
 scripts/
 
 # Local router ledger
-data/
+data/
+# Third-party skill installed via skills-lock.json (npx skills add Leonxlnx/taste-skill)
+.claude/skills/design-taste-frontend/

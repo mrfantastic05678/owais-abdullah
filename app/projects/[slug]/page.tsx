@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
-  const title = `${project.title} — ${project.tagline} | Owais Abdullah`;
+  const title = `${project.title}: ${project.tagline} | Owais Abdullah`;
   const description = `${project.description.slice(0, 155)}... Free alternative to ${project.alternativeTo.slice(0, 3).join(", ")}.`;
 
   return {
@@ -142,7 +142,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
   ];
 
   return (
-    <article className="min-h-screen pt-28 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
+    <article className="min-h-screen pt-6 md:pt-8 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* JSON-LD Rich Snippet */}
       {jsonLd.map((schema, idx) => (
         <script

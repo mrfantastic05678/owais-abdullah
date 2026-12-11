@@ -13,7 +13,7 @@ import CharRevealHeading from "@/components/CharRevealHeading";
 
 const AboutPageContent = () => {
   return (
-    <div className="pt-24 pb-20">
+    <div className="pt-2 pb-20">
       {/* Personal Bio Hero */}
       <section className="relative px-5 max-w-5xl mx-auto pt-6 pb-12">
         {/* Ambient Top Glow */}
@@ -81,14 +81,14 @@ const AboutPageContent = () => {
               <Link href="https://octively.com" target="_blank" className="font-semibold text-teal-600 dark:text-teal-400 hover:underline">
                 Octively
               </Link>
-              . Over the past 8 years in tech, I&apos;ve designed and delivered 65+ web platforms, SaaS products, and intelligent automations. Today, I build production-ready <strong className="font-semibold text-foreground">Digital FTEs (autonomous AI employees)</strong> using Next.js, Python, Claude Code, and the OpenAI Agents SDK. Every engagement begins with a deterministic technical brief—delivering clean architecture, zero guesswork, and predictable results for modern founders.
+              . Over the past 8 years in tech, I&apos;ve designed and delivered 65+ web platforms, SaaS products, and intelligent automations. Today, I build production-ready <strong className="font-semibold text-foreground">Digital FTEs (autonomous AI employees)</strong> using Next.js, Python, Claude Code, and the OpenAI Agents SDK. Every engagement begins with a deterministic technical brief, delivering clean architecture, zero guesswork, and predictable results for modern founders.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
               <MagneticButton>
                 <Link
                   href="/contact"
-                  className="group inline-flex items-center justify-center px-6 py-3 text-white bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 hover:opacity-95 rounded-xl font-medium text-xs sm:text-sm transition-all shadow-md"
+                  className="group inline-flex items-center justify-center px-6 py-3 text-accent-foreground bg-accent hover:bg-accent-hover rounded-xl font-medium text-xs sm:text-sm transition-all shadow-md"
                 >
                   <SplitFlapLabel primary="Work With Me" secondary="Send Spec Brief" className="min-w-[7.5rem]" />
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -134,7 +134,7 @@ const AboutPageContent = () => {
             </CharRevealHeading>
 
             <p className="text-sm sm:text-base text-teal-100/80 leading-relaxed font-sans max-w-xl mx-auto pt-1">
-              Whether you need to deploy an autonomous Digital FTE, build a production Next.js SaaS, or automate business pipelines with zero friction—let&apos;s turn your vision into shipped code.
+              Whether you need to deploy an autonomous Digital FTE, build a production Next.js SaaS, or automate business pipelines with zero friction, let&apos;s turn your vision into shipped code.
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3.5 pt-4">

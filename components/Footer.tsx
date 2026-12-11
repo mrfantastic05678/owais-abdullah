@@ -1,27 +1,53 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  ArrowRight, 
-  ArrowUp, 
-  Copy, 
-  Check, 
-  Mail, 
-  Phone
-} from "lucide-react";
-import { 
-  FaLinkedin, 
-  FaGithub, 
-  FaWhatsapp, 
-  FaInstagram, 
-  FaFacebook 
-} from "react-icons/fa";
+import { ArrowRight, ArrowUp, ArrowUpRight, Copy, Check } from "lucide-react";
+import { FaLinkedin, FaGithub, FaWhatsapp, FaInstagram, FaFacebook } from "react-icons/fa";
 import { FaSquareXTwitter } from "react-icons/fa6";
+import type { IconType } from "react-icons";
 import { profile } from "@/data/profile";
 import { services } from "@/data/services";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
+
+const WHATSAPP_URL = "https://wa.me/923363385472";
+
+const socials: { href: string; label: string; icon: IconType }[] = [
+  { href: profile.linkedInUrl, label: "LinkedIn", icon: FaLinkedin },
+  { href: profile.githubUrl, label: "GitHub", icon: FaGithub },
+  { href: "https://twitter.com/MrOwaisAbdullah", label: "X (Twitter)", icon: FaSquareXTwitter },
+  { href: WHATSAPP_URL, label: "WhatsApp", icon: FaWhatsapp },
+  { href: "https://instagram.com/mrowaisabdullah", label: "Instagram", icon: FaInstagram },
+  { href: "https://facebook.com/mrowaisabdullah", label: "Facebook", icon: FaFacebook },
+];
+
+const exploreLinks = [
+  { href: "/#about", label: "Engineering philosophy" },
+  { href: "/services", label: "Services" },
+  { href: "/projects", label: "Projects" },
+  { href: "/stack", label: "Tech stack" },
+  { href: "/#experience", label: "Career timeline" },
+  { href: "/blog", label: "Articles" },
+  { href: "/#faq", label: "FAQ" },
+];
+
+const directoryLinks = [
+  { href: "/stores", label: "Shipped stores" },
+  { href: "/stores/submit", label: "Submit a store for audit" },
+  { href: "/stores/claim", label: "Claim a listing" },
+  { href: "/api/profile", label: "Profile API (JSON)", external: true },
+];
+
+function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <nav aria-label={title} className="space-y-4">
+      <h2 className="text-sm font-semibold text-foreground font-sans tracking-normal">{title}</h2>
+      <ul className="space-y-2.5 text-sm text-muted-foreground">{children}</ul>
+    </nav>
+  );
+}
+
+const linkClass = "hover:text-foreground transition-colors";
 
 export default function Footer() {
   const [copied, setCopied] = useState(false);
@@ -33,280 +59,141 @@ export default function Footer() {
     });
   };
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const servicesList = Object.values(services);
 
   return (
-    <footer className="relative overflow-hidden mt-24 border-t border-teal-900/60 bg-gradient-to-b from-[#03181C] via-[#021114] to-[#010A0C] text-slate-400">
-      
-      {/* Top Accent Brand Teal Gradient Separator */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-teal-400 to-transparent" />
-
-      {/* Micro-Dot Matrix Background */}
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-20"
-        style={{
-          backgroundImage: "radial-gradient(rgba(13, 148, 136, 0.45) 1px, transparent 1px)",
-          backgroundSize: "24px 24px"
-        }}
-      />
-
-      {/* Top CTA Banner */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-12 relative z-10">
-        <div className="p-8 sm:p-10 rounded-3xl border border-teal-500/30 relative overflow-hidden shadow-2xl flex flex-col md:flex-row items-center justify-between gap-6 bg-gradient-to-br from-teal-700/85 via-teal-800/90 to-teal-950/95 backdrop-blur-xl">
-          
-          <div className="relative z-10 space-y-2 text-center md:text-left">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold bg-white/20 text-white border border-white/30 backdrop-blur-xs">
-              <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
-              <span>AVAILABLE FOR PRODUCTION BUILDS</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-              Ready to build something autonomous?
-            </h3>
-            <p className="text-teal-100/90 text-sm max-w-xl leading-relaxed">
-              From spec to production — Digital FTEs, multi-agent workflows, and high-performance Next.js SaaS platforms.
-            </p>
-          </div>
-
-          <div className="relative z-10 flex flex-wrap items-center justify-center gap-3.5 shrink-0">
-            <Link 
-              href="#contact" 
-              className="group px-6 py-3.5 rounded-xl text-sm font-bold text-teal-950 bg-white hover:bg-teal-50 shadow-lg hover:-translate-y-0.5 transition-transform duration-200 flex items-center gap-2"
+    <footer className="relative mt-12 border-t border-border bg-background text-muted-foreground">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6">
+        {/* Closing statement */}
+        <div className="grid gap-8 py-16 sm:py-20 md:grid-cols-[1.4fr_1fr] md:items-end border-b border-border">
+          <p className="text-[2rem] sm:text-5xl leading-[1.05] font-semibold tracking-[-0.01em] text-foreground font-heading [text-wrap:balance]">
+            Have a workflow worth automating?{" "}
+            <span className="block text-muted-foreground">Let&apos;s write the spec.</span>
+          </p>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <Link
+              href="/#contact"
+              className="group inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
             >
-              <SplitFlapLabel primary="Start a Project" secondary="Let's Build It" />
-              <ArrowRight className="w-4 h-4 text-teal-700 group-hover:translate-x-0.5 transition-transform" />
+              Start a project
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
-            <Link 
-              href="https://wa.me/923363385472" 
-              target="_blank" 
-              className="group px-5 py-3.5 rounded-xl text-sm font-semibold text-white border border-white/30 hover:border-white/60 hover:bg-white/10 backdrop-blur-xs transition-all flex items-center gap-2"
+            <Link
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl border border-border px-5 py-3.5 text-sm font-semibold text-foreground hover:border-accent/50 hover:bg-muted transition-colors"
             >
               <FaWhatsapp className="w-4 h-4" />
-              <SplitFlapLabel primary="WhatsApp" secondary="Direct Chat" />
+              WhatsApp
             </Link>
           </div>
-
         </div>
-      </div>
 
-      {/* Main Navigation Grid */}
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 pt-14 pb-12 relative z-10 space-y-12">
-        <div className="grid grid-cols-1 md:grid-cols-[1.5fr_1fr_1fr_1fr] gap-10 sm:gap-12 pb-12 border-b border-teal-950/80">
-          
-          {/* Column 1: Brand & Bio */}
-          <div className="space-y-4">
-            <Link href="/" className="inline-flex relative items-center group">
-              <div className="absolute -inset-2 bg-teal-500/20 rounded-2xl blur-lg pointer-events-none group-hover:bg-teal-500/30 transition-all" />
+        {/* Directory */}
+        <div className="grid grid-cols-2 gap-x-8 gap-y-12 py-14 md:grid-cols-[1.5fr_1fr_1.2fr_1fr]">
+          <div className="col-span-2 md:col-span-1 space-y-5">
+            <Link href="/" className="inline-flex items-center" aria-label="Home">
               <Image
-                src="/assets/owais_logo.png"
+                src="/assets/Owais_logo_dark-160.webp"
                 alt="Owais Abdullah"
                 width={90}
                 height={40}
-                className="relative z-10 h-10 w-auto object-contain opacity-95 group-hover:opacity-100 transition-opacity"
+                className="h-10 w-auto object-contain dark:hidden"
+                unoptimized
+              />
+              <Image
+                src="/assets/owais_logo-160.webp"
+                alt="Owais Abdullah"
+                width={90}
+                height={40}
+                className="h-10 w-auto object-contain hidden dark:block"
                 unoptimized
               />
             </Link>
-
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-extrabold text-lg text-white tracking-tight">
-                  {profile.name}
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-teal-900/60 text-teal-300 border border-teal-700/60">
-                  AI AGENT ARCHITECT
-                </span>
-              </div>
-              <p className="text-xs text-teal-400/80 font-mono mt-0.5">
-                Spec-Driven Development · Next.js &amp; Digital FTEs
-              </p>
-            </div>
-
-            <p className="text-xs leading-relaxed text-slate-300 max-w-[34ch]">
-              Digital FTEs, multi-agent orchestration, and production SaaS platforms — architected spec-first, then deployed globally.
+            <p className="text-sm leading-relaxed max-w-[36ch]">
+              {profile.name} builds AI agents, Digital FTEs and production SaaS, written spec-first and shipped from Karachi to clients worldwide.
             </p>
 
-            {/* Copyable Email Card */}
-            <button 
+            <button
+              type="button"
               onClick={handleCopyEmail}
-              className="w-full sm:w-auto p-2.5 rounded-xl bg-teal-950/50 border border-teal-800/60 hover:border-teal-400 shadow-sm transition-all flex items-center justify-between gap-3 text-left group cursor-pointer"
+              className="group inline-flex items-center gap-3 text-sm font-medium text-foreground cursor-pointer"
             >
-              <div className="flex items-center gap-2">
-                <Mail className="w-4 h-4 text-teal-400" />
-                <span className="text-xs font-mono font-medium text-slate-200">
-                  {profile.contact.email}
-                </span>
-              </div>
-              <span className="text-[10px] font-mono font-bold text-teal-300 bg-teal-900/80 px-2 py-0.5 rounded border border-teal-700/60 group-hover:bg-teal-800 transition-colors flex items-center gap-1">
-                {copied ? (
-                  <>
-                    <Check className="w-3 h-3 text-emerald-400" />
-                    <span>Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3 h-3" />
-                    <span>Copy</span>
-                  </>
-                )}
+              <span className="border-b border-border group-hover:border-accent transition-colors">
+                {profile.contact.email}
+              </span>
+              <span className="inline-flex items-center gap-1 text-xs text-muted-foreground group-hover:text-accent-text transition-colors">
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Copied" : "Copy"}
               </span>
             </button>
 
-            {/* Social Matrix */}
-            <div className="flex items-center gap-2 pt-1">
-              <Link 
-                href={profile.linkedInUrl} 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="LinkedIn"
-              >
-                <FaLinkedin className="w-4 h-4" />
-              </Link>
-              <Link 
-                href={profile.githubUrl} 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="GitHub"
-              >
-                <FaGithub className="w-4 h-4" />
-              </Link>
-              <Link 
-                href="https://twitter.com/MrOwaisAbdullah" 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="X / Twitter"
-              >
-                <FaSquareXTwitter className="w-4 h-4" />
-              </Link>
-              <Link 
-                href="https://wa.me/923363385472" 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="WhatsApp"
-              >
-                <FaWhatsapp className="w-4 h-4" />
-              </Link>
-              <Link 
-                href="https://instagram.com/mrowaisabdullah" 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="Instagram"
-              >
-                <FaInstagram className="w-4 h-4" />
-              </Link>
-              <Link 
-                href="https://facebook.com/mrowaisabdullah" 
-                target="_blank" 
-                className="w-9 h-9 rounded-xl bg-teal-950/60 border border-teal-800/60 flex items-center justify-center text-slate-300 hover:text-teal-300 hover:border-teal-400 shadow-sm transition-all" 
-                title="Facebook"
-              >
-                <FaFacebook className="w-4 h-4" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Column 2: Explore */}
-          <nav className="space-y-3.5">
-            <span className="text-[11px] font-mono font-bold tracking-[0.15em] uppercase text-teal-400 block">
-              Explore
-            </span>
-            <ul className="space-y-2.5 text-xs text-slate-300">
-              <li><Link href="/#about" className="hover:text-teal-300 transition-colors">Engineering Philosophy</Link></li>
-              <li><Link href="/services" className="hover:text-teal-300 transition-colors">Autonomous Services</Link></li>
-              <li><Link href="/projects" className="hover:text-teal-300 transition-colors">Featured Builds</Link></li>
-              <li><Link href="/stack" className="hover:text-teal-300 transition-colors">Full Tech Stack</Link></li>
-              <li><Link href="/#experience" className="hover:text-teal-300 transition-colors">Career Timeline</Link></li>
-              <li><Link href="/blog" className="hover:text-teal-300 transition-colors">Articles</Link></li>
-              <li><Link href="/#faq" className="hover:text-teal-300 transition-colors">Engagement FAQ</Link></li>
-            </ul>
-          </nav>
-
-          {/* Column 3: Capabilities */}
-          <nav className="space-y-3.5">
-            <span className="text-[11px] font-mono font-bold tracking-[0.15em] uppercase text-teal-400 block">
-              Capabilities
-            </span>
-            <ul className="space-y-2.5 text-xs text-slate-300">
-              {servicesList.map((svc) => (
-                <li key={svc.slug}>
-                  <Link 
-                    href={`/services/${svc.slug}`} 
-                    className="hover:text-teal-300 transition-colors flex items-center justify-between group"
+            <ul className="flex flex-wrap items-center gap-2" aria-label="Social profiles">
+              {socials.map(({ href, label, icon: Icon }) => (
+                <li key={label}>
+                  <Link
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    title={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-muted-foreground hover:text-accent-text hover:border-accent/50 transition-colors"
                   >
-                    <span className="group-hover:translate-x-0.5 transition-transform">{svc.title}</span>
+                    <Icon className="w-4 h-4" />
                   </Link>
                 </li>
               ))}
             </ul>
-          </nav>
+          </div>
 
-          {/* Column 4: Directory & API */}
-          <nav className="space-y-3.5">
-            <span className="text-[11px] font-mono font-bold tracking-[0.15em] uppercase text-teal-400 block">
-              Directory &amp; API
-            </span>
-            <ul className="space-y-2.5 text-xs text-slate-300">
-              <li><Link href="/stores" className="hover:text-teal-300 transition-colors">Browse Shipped Stores</Link></li>
-              <li><Link href="/stores/submit" className="hover:text-teal-300 transition-colors">Submit Store for Audit</Link></li>
-              <li><Link href="/stores/claim" className="hover:text-teal-300 transition-colors">Claim Listing</Link></li>
-              <li>
-                <Link 
-                  href="/api/profile" 
-                  target="_blank" 
-                  className="hover:text-teal-300 transition-colors font-mono flex items-center justify-between group"
+          <FooterColumn title="Explore">
+            {exploreLinks.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={linkClass}>{l.label}</Link>
+              </li>
+            ))}
+          </FooterColumn>
+
+          <FooterColumn title="Services">
+            {servicesList.map((svc) => (
+              <li key={svc.slug}>
+                <Link href={`/services/${svc.slug}`} className={linkClass}>{svc.title}</Link>
+              </li>
+            ))}
+          </FooterColumn>
+
+          <FooterColumn title="Directory">
+            {directoryLinks.map((l) => (
+              <li key={l.href}>
+                <Link
+                  href={l.href}
+                  className={`${linkClass} inline-flex items-center gap-1`}
+                  {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                 >
-                  <span className="group-hover:translate-x-0.5 transition-transform">/api/profile</span>
-                  <span className="text-[9px] bg-teal-900/60 text-teal-300 px-1.5 py-0.2 rounded font-bold border border-teal-700/60">
-                    JSON 200
-                  </span>
+                  {l.label}
+                  {l.external && <ArrowUpRight className="w-3.5 h-3.5" />}
                 </Link>
               </li>
-              <li>
-                <Link 
-                  href="#contact" 
-                  className="group hover:text-teal-300 transition-colors flex items-center gap-1 text-teal-400 font-semibold mt-2"
-                >
-                  <SplitFlapLabel primary="Request Project Spec" secondary="Start Architecture" />
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </Link>
-              </li>
-            </ul>
-          </nav>
-
+            ))}
+          </FooterColumn>
         </div>
 
-        {/* Bottom Telemetry Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
-          <div>
-            © 2026 {profile.name} ·{" "}
-            <Link 
-              href={profile.linkedInUrl} 
-              target="_blank" 
-              className="text-teal-400 hover:text-teal-300 font-semibold transition-colors"
-            >
-              @MrOwaisAbdullah
-            </Link>
-            . All rights reserved.
-          </div>
-
-          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Shipping worldwide</span>
-          </div>
-
-          <button 
-            onClick={scrollToTop} 
-            className="group px-3 py-1.5 rounded-lg bg-teal-950/60 hover:bg-teal-900/60 border border-teal-800/60 text-slate-300 hover:text-teal-300 transition-all font-mono text-[11px] flex items-center gap-1.5 cursor-pointer"
+        {/* Base line */}
+        <div className="flex flex-col-reverse items-start gap-4 border-t border-border py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
+          <p suppressHydrationWarning>
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="group inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
-            <SplitFlapLabel primary="Back to top" secondary="Scroll Up" />
-            <ArrowUp className="w-3.5 h-3.5 group-hover:-translate-y-0.5 transition-transform" />
+            Back to top
+            <ArrowUp className="w-3.5 h-3.5 transition-transform group-hover:-translate-y-0.5" />
           </button>
         </div>
-
       </div>
-
     </footer>
   );
 }

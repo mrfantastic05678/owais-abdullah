@@ -187,9 +187,9 @@ export default function GooglePreferredSourceButton({
       <div className={`rounded-xl border border-border bg-gradient-to-br from-card to-secondary/30 p-4 sm:p-5 shadow-xs relative overflow-hidden ${className}`}>
         <div className="flex items-center gap-2.5 mb-2">
           <GoogleGIcon className="w-5 h-5 shrink-0" />
-          <h4 className="font-semibold text-xs sm:text-[13px] text-foreground tracking-tight">
+          <p className="font-semibold text-xs sm:text-[13px] text-foreground tracking-tight">
             Google Preferred Source
-          </h4>
+          </p>
         </div>
         <p className="text-[11.5px] text-muted-foreground leading-relaxed mb-3.5">
           Prioritize Owais Abdullah in Google Search &amp; Discover for verified engineering insights and tech breakdowns.

@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { animate, stagger as staggerDelay, useInView } from "motion/react";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+// power3.out, matching the previous GSAP ease
+const EASE_OUT_CUBIC: [number, number, number, number] = [0.215, 0.61, 0.355, 1];
+const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 interface CharRevealHeadingProps {
   children: React.ReactNode;
@@ -52,29 +52,29 @@ export default function CharRevealHeading({
     }
   });
 
-  useGSAP(
-    () => {
-      if (reduced || !headingRef.current) return;
+  // Words rise into view once the heading nears the viewport. Uses an
+  // IntersectionObserver (no ScrollTrigger refresh/layout cost on load).
+  const inView = useInView(headingRef, { once: true, margin: "0px 0px -10% 0px" });
 
-      const animatedWords = headingRef.current.querySelectorAll(".heading-word-inner");
-      if (!animatedWords.length) return;
+  useIsoLayoutEffect(() => {
+    if (reduced || !headingRef.current) return;
+    headingRef.current.querySelectorAll<HTMLElement>(".heading-word-inner").forEach((el) => {
+      el.style.transform = "translateY(100%)";
+      el.style.opacity = "0";
+    });
+  }, [reduced, text]);
 
-      gsap.from(animatedWords, {
-        yPercent: 100,
-        opacity: 0,
-        duration: 0.8,
-        stagger: 0.05,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: headingRef.current,
-          start: "top 90%",
-          toggleActions: "play none none none",
-          once: true,
-        },
-      });
-    },
-    { scope: headingRef, dependencies: [reduced, text, stagger, duration, start] }
-  );
+  useEffect(() => {
+    if (reduced || !inView || !headingRef.current) return;
+    const words = headingRef.current.querySelectorAll<HTMLElement>(".heading-word-inner");
+    if (!words.length) return;
+    const controls = animate(
+      words,
+      { y: ["100%", "0%"], opacity: [0, 1] },
+      { duration: 0.8, delay: staggerDelay(0.05), ease: EASE_OUT_CUBIC }
+    );
+    return () => controls.stop();
+  }, [inView, reduced, text]);
 
   if (!text || reduced) {
     return (
