@@ -148,7 +148,7 @@ export async function POST(request: NextRequest) {
     return new Response(
       JSON.stringify({
         token: tokenName,
-        model: "models/gemini-3.1-flash-live-preview",
+        model: process.env.LIVE_VOICE_MODEL || "models/gemini-4-live",
         voice: "Kore",
         systemInstruction: getVoicePersonaPrompt(),
       }),
