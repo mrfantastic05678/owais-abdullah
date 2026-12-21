@@ -110,6 +110,7 @@ export const metadata: Metadata = {
     google: "92FJDtkgr_fHL9xYV5k_H0WlCjrZbHdrJq5I43pw7Zk",
   },
   other: {
+    "business-profile-verification": "aSalO-F3h4FRPPsBJmuvgmigLu0MteLu_vQzmM-5tZw",
     "msapplication-TileColor": "#212428",
     "theme-color": "#212428",
     "apple-mobile-web-app-capable": "yes",

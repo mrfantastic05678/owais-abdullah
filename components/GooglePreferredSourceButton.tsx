@@ -145,14 +145,14 @@ export default function GooglePreferredSourceButton({
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-[10px] font-mono tracking-wider uppercase text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1">
                   <Star size={11} className="fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
-                  Google Preferred Source
+                  Google Favorite
                 </span>
               </div>
               <h3 className="text-base sm:text-lg font-bold font-sans text-foreground dark:text-white leading-snug">
                 Follow Owais Abdullah on Google Search & Discover
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed mt-1 max-w-xl">
-                Add this domain as a preferred source to see new AI engineering, Next.js SaaS, and Digital FTE breakdowns prioritized in your Google Top Stories, AI Overviews, and Discover feed.
+                Add this site as a Google favorite to see new AI engineering, Next.js SaaS, and Digital FTE breakdowns more often in your Top Stories, AI Overviews, and Discover feed.
               </p>
             </div>
           </div>
@@ -169,7 +169,7 @@ export default function GooglePreferredSourceButton({
               </>
             ) : (
               <>
-                <SplitFlapLabel primary="Add as Preferred Source" secondary="Prioritize in Search" />
+                <SplitFlapLabel primary="Add as a Google favorite" secondary="Shown more in Search" />
                 <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </>
             )}
@@ -188,7 +188,7 @@ export default function GooglePreferredSourceButton({
         <div className="flex items-center gap-2.5 mb-2">
           <GoogleGIcon className="w-5 h-5 shrink-0" />
           <p className="font-semibold text-xs sm:text-[13px] text-foreground tracking-tight">
-            Google Preferred Source
+            Google Favorite
           </p>
         </div>
         <p className="text-[11.5px] text-muted-foreground leading-relaxed mb-3.5">
@@ -207,7 +207,7 @@ export default function GooglePreferredSourceButton({
           ) : (
             <>
               <span className="font-bold text-accent">+</span>
-              <SplitFlapLabel primary="Add to Preferred Sources" secondary="Follow in Google" />
+              <SplitFlapLabel primary="Add as a Google favorite" secondary="Follow in Google" />
             </>
           )}
         </button>
