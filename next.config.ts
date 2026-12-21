@@ -60,6 +60,14 @@ const nextConfig: NextConfig = {
     "styled-components",
   ],
   turbopack: {},
+  async rewrites() {
+    return [
+      {
+        source: "/blog/:slug.md",
+        destination: "/blog/:slug/raw",
+      },
+    ];
+  },
   async redirects() {
     return [
       {

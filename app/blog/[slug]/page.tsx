@@ -82,7 +82,7 @@ export async function generateMetadata({
     alternates: {
       canonical: `/blog/${slug}`,
       types: {
-        "text/markdown": `/blog/${slug}/raw`,
+        "text/markdown": `/blog/${slug}.md`,
       },
     },
   };
@@ -106,6 +106,7 @@ export default async function Page({
     content,
     faqs,
     _createdAt,
+    _updatedAt,
     author->{name, image, "bio": pt::text(bio)},
     categories[]->{title}
   }[0]`;

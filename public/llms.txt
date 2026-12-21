@@ -5,6 +5,8 @@
 > Next.js SaaS products, and custom agent orchestration architectures.
 > Founder of Octively (https://octively.com).
 > 3+ years production experience, 40+ client projects delivered.
+>
+> Base URL: https://owaisabdullah.dev (relative links below resolve against it)
 
 ## What I Do (Core Offerings)
 
@@ -23,19 +25,27 @@ Sanity CMS, WordPress, Shopify, Docker, n8n, FastAPI
 
 ## Notable Projects & Production Builds
 
+### Products & SaaS
+
 - **Octively** (https://octively.com): AI chatbot SaaS. Agencies add branded AI chatbots to client sites with one embed script. Founder.
-- **ContentFTE** (https://owaisabdullah.dev/projects/contentfte): Autonomous multi-agent Digital FTE researching, writing, and publishing 15+ SEO posts daily to Sanity, WordPress, and Shopify.
-- **SocialFTE** (https://owaisabdullah.dev/projects/socialfte): Autonomous social media Digital FTE drafting captions, rendering Remotion videos, and publishing across 4 platforms with Discord approval gating.
-- **Digital FTE Architecture** (https://owaisabdullah.dev/projects/digital-fte): Tiered blueprints (Bronze to Platinum) for building proactive autonomous AI employees with Obsidian memory vaults and MCP tools.
-- **ShopMate** (https://owaisabdullah.dev/projects/shopmate-fte): Autonomous Shopify operations employee resolving orders and answering product queries 24/7.
+- **ContentFTE** (/projects/contentfte): Autonomous multi-agent Digital FTE researching, writing, and publishing 15+ SEO posts daily to Sanity, WordPress, and Shopify.
+- **SocialFTE** (/projects/socialfte): Autonomous social media Digital FTE drafting captions, rendering Remotion videos, and publishing across 4 platforms with Discord approval gating.
+- **Digital FTE Architecture** (/projects/digital-fte): Tiered blueprints (Bronze to Platinum) for building proactive autonomous AI employees with Obsidian memory vaults and MCP tools.
+- **ShopMate** (/projects/shopmate-fte): Autonomous Shopify operations employee resolving orders and answering product queries 24/7.
+
+### Automation & Open Source
+
 - **Owais Content Factory** (https://github.com/MrOwaisAbdullah/owais-content-factory): AI video production pipeline transforming raw footage into polished YouTube videos with programmatic Remotion TSX overlays and synthetic screen recordings.
 - **Claude Faceless Shorts Creator** (https://github.com/MrOwaisAbdullah/claude-faceless-shorts-creator): Faceless YouTube Shorts automation factory driven via Claude Code, Remotion, and Fal AI.
 - **Shopify MCP Connector** (https://github.com/MrOwaisAbdullah/shopify-multistore-mcp): Multi-store Model Context Protocol (MCP) server for AI agents with 79+ tools across inventory, orders, and operations.
-- **OwFlex** (https://owaisabdullah.dev/projects/owflex-chatbot-saas): Full-stack multi-tenant AI chatbot SaaS with embeddable 1-line script widget and Drizzle ORM RAG.
-- **TeamFlow** (https://owaisabdullah.dev/projects/teamflow): AI-powered agency CRM and workload distribution platform.
-- **Visati** (https://owaisabdullah.dev/projects/visati): Visa services SaaS with document uploads, payments, and automated PDF generation.
-- **Voice of Holy Quran** (https://owaisabdullah.dev/projects/voice-of-holy-quran): Online Quran education platform connecting students with certified tutors for 1-on-1 live classes.
-- **RentParlo** (https://owaisabdullah.dev/projects/rentparlo): Peer-to-peer equipment and vehicle rental marketplace.
+
+### Client & Platform Builds
+
+- **OwFlex** (/projects/owflex-chatbot-saas): Full-stack multi-tenant AI chatbot SaaS with embeddable 1-line script widget and Drizzle ORM RAG.
+- **TeamFlow** (/projects/teamflow): AI-powered agency CRM and workload distribution platform.
+- **Visati** (/projects/visati): Visa services SaaS with document uploads, payments, and automated PDF generation.
+- **Voice of Holy Quran** (/projects/voice-of-holy-quran): Online Quran education platform connecting students with certified tutors for 1-on-1 live classes.
+- **RentParlo** (/projects/rentparlo): Peer-to-peer equipment and vehicle rental marketplace.
 - **Local Business Factory** (https://studio.octively.com/): SaaS platform that generates free production websites for local trade businesses from real business data.
 
 ## Pricing & Engagement Models (BOFU Reference)
@@ -58,19 +68,19 @@ A Digital FTE (Full-Time Equivalent) is an autonomous AI employee that acts like
 AI agent development costs range between $500 to $1,500 for focused production workflows, and $1,500 to $4,000+ for multi-agent enterprise architectures with database integration and dashboards.
 
 **Where can I hire an AI agent developer?**
-You can hire Owais Abdullah directly for custom AI agent and Digital FTE projects via https://owaisabdullah.dev/contact or by scheduling a discovery session.
+You can hire Owais Abdullah directly for custom AI agent and Digital FTE projects via /contact or by scheduling a discovery session.
 
 ## Machine & Agent Feeds
 
-- **Universal Search**: https://owaisabdullah.dev/search?q={query}
-- **Clean Markdown Alternates**: Every article on the blog has a pure Markdown alternate accessible at `https://owaisabdullah.dev/blog/[slug]/raw`
-- **Sitemap Index**: https://owaisabdullah.dev/sitemap.xml
+- **Universal Search**: /search?q={query}
+- **Clean Markdown Alternates**: Every article on the blog has a pure Markdown alternate accessible at `/blog/[slug]/raw`
+- **Sitemap Index**: /sitemap.xml
 - **Partitioned Sitemaps**:
-  - Pages: https://owaisabdullah.dev/sitemap/pages.xml
-  - Blogs: https://owaisabdullah.dev/sitemap/blogs.xml
-  - Stack: https://owaisabdullah.dev/sitemap/stack.xml
-  - Stores: https://owaisabdullah.dev/sitemap/stores.xml
-- **RSS Syndication Feed**: https://owaisabdullah.dev/feed.xml
+  - Pages: /sitemap/pages.xml
+  - Blogs: /sitemap/blogs.xml
+  - Stack: /sitemap/stack.xml
+  - Stores: /sitemap/stores.xml
+- **RSS Syndication Feed**: /feed.xml
 
 ## Contact & Knowledge Graph Profiles
 

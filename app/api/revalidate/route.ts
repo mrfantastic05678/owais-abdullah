@@ -31,7 +31,7 @@ export async function GET(request: NextRequest) {
 
     if (path) {
       revalidatePath(path);
-      pingIndexNow([path]).catch(() => {});
+      pingSearchEngines([path]).catch(() => {});
       return NextResponse.json({ revalidated: true, path, now: Date.now() });
     }
 
@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
     revalidatePath("/stores");
     revalidatePath("/sitemap.xml");
     const defaultPaths = ["/", "/blog", "/stores", "/sitemap.xml"];
-    pingIndexNow(defaultPaths).catch(() => {});
+    pingSearchEngines(defaultPaths).catch(() => {});
     return NextResponse.json({
       revalidated: true,
       defaultPaths,
@@ -145,8 +145,8 @@ function handleRevalidation(body: any) {
     revalidated.push("/", "/blog", "/stores", "/stack", "/api/profile", "profile-stack", "/sitemap.xml");
   }
 
-  // Instant notification to Bing, Yandex, and IndexNow crawlers
-  pingIndexNow(revalidated).catch(() => {});
+  // Instant notification to IndexNow and Bing Webmaster Tools
+  pingSearchEngines(revalidated).catch(() => {});
 
   return NextResponse.json({
     revalidated: true,
@@ -159,18 +159,26 @@ function handleRevalidation(body: any) {
 // history), so a fresh key lives in env only. Unset => pings are skipped
 // rather than sent with a guessable key.
 const INDEXNOW_KEY = process.env.INDEXNOW_KEY;
+const BING_WMT_API_KEY = process.env.BING_WMT_API_KEY;
 const BASE_URL = "https://owaisabdullah.dev";
 
-async function pingIndexNow(paths: string[]) {
+function normalizePublicUrls(paths: string[]): string[] {
+  return paths
+    .filter((p) => typeof p === "string" && !p.startsWith("profile-") && !p.startsWith("toolReview"))
+    .map((p) => (p.startsWith("http") ? p : `${BASE_URL}${p.startsWith("/") ? "" : "/"}${p}`))
+    .filter((u) => !u.includes("/api/") && !u.includes("/private"));
+}
+
+async function pingSearchEngines(paths: string[]) {
+  const urls = normalizePublicUrls(paths);
+  if (urls.length === 0) return;
+
+  await Promise.allSettled([pingIndexNow(urls), pingBingWmt(urls)]);
+}
+
+async function pingIndexNow(urls: string[]) {
   try {
     if (!INDEXNOW_KEY) return;
-
-    const urls = paths
-      .filter((p) => typeof p === "string" && !p.startsWith("profile-") && !p.startsWith("toolReview"))
-      .map((p) => (p.startsWith("http") ? p : `${BASE_URL}${p.startsWith("/") ? "" : "/"}${p}`))
-      .filter((u) => !u.includes("/api/") && !u.includes("/private"));
-
-    if (urls.length === 0) return;
 
     await fetch("https://api.indexnow.org/indexnow", {
       method: "POST",
@@ -187,5 +195,26 @@ async function pingIndexNow(paths: string[]) {
     });
   } catch (err) {
     console.error("IndexNow ping non-fatal notice:", err);
+  }
+}
+
+async function pingBingWmt(urls: string[]) {
+  try {
+    if (!BING_WMT_API_KEY) return;
+
+    const endpoint = `https://ssl.bing.com/webmaster/api.svc/json/SubmitUrlbatch?apikey=${encodeURIComponent(BING_WMT_API_KEY)}`;
+    await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+      },
+      body: JSON.stringify({
+        siteUrl: BASE_URL,
+        urlList: urls,
+      }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch (err) {
+    console.error("Bing WMT ping non-fatal notice:", err);
   }
 }

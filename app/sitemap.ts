@@ -142,18 +142,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
         changeFrequency: "daily",
         priority: 0.9,
       },
-      {
-        url: `${baseUrl}/stores/submit`,
-        lastModified: currentDate,
-        changeFrequency: "monthly",
-        priority: 0.7,
-      },
-      {
-        url: `${baseUrl}/stores/claim`,
-        lastModified: currentDate,
-        changeFrequency: "monthly",
-        priority: 0.7,
-      },
       ...directoryCategoryUrls,
       ...directoryCityUrls,
       ...directoryStoreUrls,

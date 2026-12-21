@@ -7,6 +7,7 @@ export const metadata = {
   title: "Submit Your Store | Pakistani E-commerce Store Directory",
   description:
     "Submit your Pakistani Shopify or e-commerce store to be featured on the directory. Boost discovery and backlinks.",
+  robots: { index: false, follow: true },
 };
 
 export default function SubmitStorePage() {

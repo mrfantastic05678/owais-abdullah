@@ -28,6 +28,7 @@ export interface Post {
     };
   };
   _createdAt: string;
+  _updatedAt?: string;
   author: {
     name: string;
     image?: {

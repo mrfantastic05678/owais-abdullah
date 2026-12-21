@@ -31,7 +31,7 @@ const JsonLdBlog: React.FC<JsonLdBlogProps> = ({ blog, slug }) => {
       },
     },
     datePublished: blog._createdAt,
-    dateModified: blog._createdAt,
+    dateModified: blog._updatedAt || blog._createdAt,
     description: blog.summary,
     mainEntityOfPage: {
       "@type": "WebPage",

@@ -189,6 +189,16 @@ export default function BlogPageClient({
     day: "numeric",
     year: "numeric",
   });
+  const formattedUpdatedDate = blog._updatedAt
+    ? new Date(blog._updatedAt).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      })
+    : null;
+  const showUpdatedDate = Boolean(
+    formattedUpdatedDate && formattedUpdatedDate !== formattedDate
+  );
 
   const breadcrumbItems = [
     { label: "Home", href: "/" },
@@ -285,6 +295,15 @@ export default function BlogPageClient({
             <span>{formattedDate}</span>
           </div>
 
+          {showUpdatedDate && (
+            <>
+              <span className="text-muted-foreground/40 hidden sm:inline">·</span>
+              <div className="flex items-center gap-1.5">
+                <span>Updated {formattedUpdatedDate}</span>
+              </div>
+            </>
+          )}
+
           <span className="text-muted-foreground/40 hidden sm:inline">·</span>
 
           {/* Reading Time */}
@@ -341,6 +360,22 @@ export default function BlogPageClient({
               hasFaqs={Boolean(blog.faqs && blog.faqs.length > 0)}
               variant="mobile-bar"
             />
+
+            {/* Answer-first Summary block (rendered from blog.tldr when set) */}
+            {blog.tldr && (
+              <aside
+                aria-label="Summary"
+                className="mb-8 rounded-xl border border-accent/25 bg-accent/5 dark:bg-[#04171B] p-4 sm:p-5"
+              >
+                <div className="flex items-center gap-1.5 font-mono text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-accent mb-1.5">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Summary</span>
+                </div>
+                <p className="text-sm sm:text-[15px] text-foreground leading-relaxed">
+                  {blog.tldr}
+                </p>
+              </aside>
+            )}
 
             {/* Article Content via CustomComponent (handles code with copy, quotes, lists, headings) */}
             <div className="prose prose-lg dark:prose-invert max-w-none">

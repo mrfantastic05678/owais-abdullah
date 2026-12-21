@@ -8,6 +8,7 @@ export const metadata = {
   title: "Claim Your Store Listing | Pakistani E-commerce Directory",
   description:
     "Are you the founder or manager of a listed Pakistani e-commerce store? Claim your profile free to update information and add verified badges.",
+  robots: { index: false, follow: true },
 };
 
 interface ClaimPageProps {
