@@ -10,6 +10,8 @@ export class LiveAudioPlayer {
   private activeSources: AudioBufferSourceNode[] = [];
   private isMuted: boolean = false;
   private sampleRate: number = 24000;
+  /** Bumped on every interrupt so chunks that were already in flight are dropped. */
+  private generation = 0;
 
   constructor(sampleRate: number = 24000) {
     this.sampleRate = sampleRate;
@@ -54,8 +56,14 @@ export class LiveAudioPlayer {
   async playChunk(base64Pcm16: string) {
     if (this.isMuted) return;
 
+    const generation = this.generation;
     try {
-      await this.ensureAudioContext();
+      // Only (re)unlock when needed. Doing it for every chunk adds a stray buffer per chunk.
+      if (!this.audioCtx || this.audioCtx.state !== "running") {
+        await this.ensureAudioContext();
+      }
+      // An interrupt happened while we were awaiting: this chunk belongs to the cancelled reply.
+      if (generation !== this.generation) return;
       if (!this.audioCtx || !this.analyser) return;
 
       // Convert Base64 to ArrayBuffer
@@ -105,6 +113,7 @@ export class LiveAudioPlayer {
    * Barge-in handler: instantly stops all scheduled sources and flushes the queue
    */
   interrupt() {
+    this.generation += 1;
     for (const source of this.activeSources) {
       try {
         source.stop();
@@ -131,10 +140,14 @@ export class LiveAudioPlayer {
   }
 
   /**
-   * Check if model is currently producing audio
+   * Check if model is currently producing audio, including queued chunks and reverb decay.
    */
   get isSpeaking(): boolean {
-    return this.activeSources.length > 0;
+    if (!this.audioCtx) return false;
+    return (
+      this.activeSources.length > 0 ||
+      this.audioCtx.currentTime < this.nextStartTime + 0.25
+    );
   }
 
   /**

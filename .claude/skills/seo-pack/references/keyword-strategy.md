@@ -12,8 +12,9 @@
 - **Why:** Intent-template mismatch is the #1 reason good content underranks.
 - **ContentFTE wiring:** Brief selects template; templates versioned alongside this pack.
 
-## Cannibalization detection
+## Cannibalization detection (clustering, not competition)
 - **Tactic:** Before writing on a keyword, check the corpus for *intent overlap* — not just duplicate text, but two pages that would compete for the same query.
+- **Reframe (Nov 2026, Google):** "cannibalization" is a misconception — Google clusters near-duplicate pages and picks one canonical. The real check is a **clustering/canonical guard**: make sure the page you intend is the one Google selects as canonical for the query.
 - **Rule:** Similarity + intent-overlap check → decision: **write / merge / differentiate**. Never publish two pages targeting one intent.
 - **ContentFTE wiring:** JEV triage lane runs this check on every new brief.
 

@@ -1,11 +1,11 @@
 ---
 name: gemini-live-voice-agent
 description: >-
-  Build and integrate ultra-low-latency real-time bidirectional multimodal voice agents using
-  Google Gemini Live API (gemini-2.0-flash / gemini-2.5-flash / gemini-3.1-flash-live-preview)
-  via WebSockets and WebRTC. Includes ephemeral session token minting, AudioWorklet 16kHz PCM downsampling,
-  gapless 24kHz audio playback with interruption barge-in, Voice Activity Detection (VAD), acoustic echo gating,
-  session resumption, and live visualizers.
+  Build and integrate low-latency real-time bidirectional voice agents with the Google Gemini Live API
+  (gemini-4-live, gemini-3.8-live, gemini-2.5-flash-native-audio) over a browser WebSocket with ephemeral tokens.
+  Covers AudioWorklet 16kHz capture, gapless 24kHz playback, server VAD tuning, a noise-robust mic gate with
+  sustained-voice barge-in, one-voice/one-language prompting, name pronunciation, tool-first form opening,
+  session resumption, model choice by free-tier limits, and a scripted end-to-end test harness.
 ---
 
 # Gemini Live Voice Agent Architecture & Integration
@@ -46,7 +46,7 @@ The architecture uses direct client-to-Google WebSocket streaming secured by sho
                │──────────────────────────────────────────────────────────────────────────────▶│
                │                                                                               │
                │  7. Mic Audio Stream: AudioWorklet 16kHz Mono PCM16 chunks (base64)           │
-               │     (Protected by Acoustic Echo Gate to prevent self-interruption)            │
+               │     (Protected by MicGate: noise floor + sustained barge-in)                  │
                │──────────────────────────────────────────────────────────────────────────────▶│
                │                                                                               │
                │  8. Model Audio Stream: 24kHz PCM16 chunks -> Gapless AudioContext playback   │
@@ -98,7 +98,10 @@ const res = await fetch("https://generativelanguage.googleapis.com/v1beta/auth_t
 const data = await res.json();
 return Response.json({
   token: data.name, // "auth_tokens/xxxx..."
-  model: "models/gemini-3.1-flash-live-preview", // or models/gemini-2.5-flash
+  // Default to the newest Live model, overridable without a deploy.
+  // Verified: gemini-4-live, gemini-3.8-live, gemini-2.5-flash-native-audio-latest.
+  // gemini-3.1-flash-live-preview is legacy.
+  model: process.env.LIVE_VOICE_MODEL || "models/gemini-4-live",
   voice: "Kore", // Voices: Puck, Charon, Kore, Fenrir, Aoede
   systemInstruction: getVoicePersonaPrompt(),
 });
@@ -153,26 +156,46 @@ registerProcessor("pcm-processor", AudioProcessor);
 
 ---
 
-## 4. Preventing Acoustic Feedback & Self-Interruption Loops
+## 4. Noise, Echo and Turn-Taking (the part that breaks in real rooms)
 
-When visitors use device speakers (laptops or phones without headphones), the microphone captures the assistant's own voice coming from the speakers. Without suppression, Gemini hears its own voice, thinks the user is speaking, and interrupts itself repeatedly.
+Three separate failures looked like one bug ("it interrupts by itself because of noise"). Fix all three.
 
-### The Acoustic Echo Gate & Speech Cadence Solution
-In `hooks/useLiveVoice.ts`:
-1. Track whether the assistant is currently playing audio (`audioPlayerRef.current?.isSpeaking`).
-2. Compute real-time Root-Mean-Square (RMS) amplitude on captured microphone chunks with high-sensitivity scaling: `normMic = Math.min(rms / 2500, 1)`.
-3. If the assistant is speaking and mic amplitude is below intentional barge-in volume (`normMic < 0.22`), **suppress the audio packet** to prevent laptop speaker bleed from triggering self-interruption:
-   ```typescript
-   const isAssistantSpeaking = audioPlayerRef.current?.isSpeaking ?? false;
-   if (isAssistantSpeaking && normMic < 0.22) {
-     setIsUserSpeaking(false);
-     return; // Echo gate: suppress speaker bleed
-   }
-   ```
-4. **Speech Cadence for Slower Speakers**:
-   When the user is speaking (`normMic > 0.030`), immediately set `isUserSpeaking = true`. When they pause, wait 900ms before sending `{ clientContent: { turnComplete: true } }`. This gives slow and thoughtful speakers breathing room between words without premature cutoffs, while ensuring Gemini receives a prompt turn-completion signal once they finish their sentence.
-5. **Clean Voice UI with Preserved Chat Transcripts**:
-   Enable `inputAudioTranscription: {}` and `outputAudioTranscription: {}` in `setupMessage`. Collect dialogue turns into memory without rendering distracting subtitle cards over the voice visualizer modal. When the voice call concludes, push the full dialogue history into the text chat stream and persist to the database.
+### 4.1 Never send `clientContent: { turnComplete: true }` with realtime audio
+On 3.x Live models it **unconditionally interrupts generation**. A client-side "user paused, send turnComplete" timer cuts the assistant off mid-sentence and fires on noise. Delete it. Let the server decide turn ends.
+
+### 4.2 Configure server VAD explicitly (the defaults are very sensitive)
+Put this in `setup.realtimeInputConfig`:
+```json
+"realtimeInputConfig": {
+  "automaticActivityDetection": {
+    "disabled": false,
+    "startOfSpeechSensitivity": "START_SENSITIVITY_LOW",
+    "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
+    "prefixPaddingMs": 120,
+    "silenceDurationMs": 700
+  }
+}
+```
+LOW start sensitivity ignores clicks and hiss, LOW end sensitivity tolerates short pauses, 500-800 ms of silence ends a turn. Keep `inputAudioTranscription` and `outputAudioTranscription` enabled for history.
+
+### 4.3 Send silence, never gaps
+If the client drops frames while gated, the server's VAD sees a discontinuity and misbehaves. When a frame is gated, **send an all-zero frame of the same size** instead. Cache one base64 zero frame.
+
+### 4.4 `MicGate`: adaptive noise floor + sustained-voice barge-in
+Use `templates/mic-gate.ts` (pure class, unit-testable, no browser APIs). Per 32 ms frame it returns `{ frames, silent, voiced, level }`:
+- **Noise floor** = 10th percentile of the last 64 frame levels (rises slowly, falls fast; clamped). A steady loud room is learned and ignored. (A tracker that only learns from already-quiet frames fails here: steady loud noise keeps the gate open.)
+- **Idle:** gate opens after 2 speech frames above `min(0.22, max(0.07, floor*3))`, with a 6-frame pre-roll so the first syllable is not clipped, and a 16-frame hangover.
+- **Assistant speaking:** echo and noise are blocked. Only **6 consecutive frames** above `max(0.30, floor*8)` open the gate (real barge-in). A cough or door slam (1-3 frames) cannot interrupt. Buffered loud frames are flushed when it opens.
+- Call it as `gate.process(new Int16Array(e.data), audioPlayer.isSpeaking)` in the worklet message handler and send either silence or `res.frames`.
+- Do **not** call a local `interrupt()` on a loud frame. Rely on the server's `serverContent.interrupted` event.
+
+### 4.5 One session, no stale audio
+- **Re-entrancy guard:** a `startingRef` so `startSession` runs once. Clicking "Live" while a call is connecting otherwise opens a second WebSocket and a **second voice**.
+- **Release everything** (`releaseAudio()`: worklet, mic tracks, AudioContext) on `stop`, `ws.onerror`, `ws.onclose` and the catch block, and reset the guard.
+- **Drop stale chunks:** the player keeps a `generation` counter bumped in `interrupt()`. `playChunk` captures it before its first `await` and discards the chunk if it changed. Otherwise in-flight chunks from a cancelled reply play over the next reply.
+
+### 4.6 Clean voice UI
+Collect transcripts into memory, do not render subtitle cards over the visualizer, and push the dialogue into the text chat and DB when the call ends.
 
 ---
 
@@ -196,7 +219,7 @@ Gemini streams audio chunks back as **24kHz signed 16-bit linear PCM**. Playing 
    The client **immediately stops all active source nodes** and resets `nextStartTime = audioCtx.currentTime`.
 
 ```typescript
-// lib/voice/audio-player.ts
+// lib/voice/audio-player.ts (see templates/audio-player.ts for the generation counter)
 public interrupt(): void {
   for (const node of this.activeSourceNodes) {
     try {
@@ -250,14 +273,58 @@ Mobile connections and WiFi handoffs can cause brief packet drops. Gemini Live p
 
 ---
 
-## 8. File Directory Reference
+## 8. One Voice, One Language, Correct Names (prompt rules)
+
+- **Native-audio Live models cannot be language-pinned by a setting.** Pin it in the system prompt, or the voice drifts between English, Urdu, Hindi and Spanish and sounds like several people. Use: *"Speak ONLY English for the whole call, same voice, accent and pace from first word to last. If the caller speaks another language, understand it but answer in simple English; you may say once: I'll keep this call in English so it stays clear."* Tell the client up front this trades multilingual replies for a single consistent voice.
+- **Noise rule in the prompt too:** treat static, typing, music, TV, distant voices and fragments as silence; if clearly addressed but unclear, ask once "Sorry, could you say that again?"; if interrupted, stop and never resume the old answer.
+- **Pronunciation of names:** models mispronounce non-English names ("Owais Aabdullah", spelling it out). Add a "Saying names (CRITICAL)" block with a syllable respelling, stress and a never-say list, e.g. *Owais = "oo-WAYS" (short oo as in book, WAYS rhymes with ways, stress on WAYS); Abdullah = "ab-dul-LAH" (short a as in cup, stress on LAH); say the full name smoothly.* **Research the spelling and confirm it with the owner**; the owner's preference wins over a dictionary. The transcript cannot prove the audio, so listen on a real call.
+- **Tool-first for visible actions:** the model will say "I've opened the form" **without calling the tool**. Rule: *call `open_lead_drawer` FIRST, in the same turn, then speak; never mention the form unless the tool was called this turn.* Backstop in the hook: keep a per-turn `leadOpenedThisTurnRef`; if the streaming assistant transcript matches /intake form|form on your screen|opened the form/ and the tool was not called, call it yourself. Reset the flag on `turnComplete`. Also make sure the tool handler switches the UI to the tab that shows the form.
+
+---
+
+## 9. Model Choice and Free-Tier Limits
+
+Check `GET /v1beta/models` (filter `bidiGenerateContent`) for what the key can use, and the AI Studio rate-limit table for the plan. Tested with the production setup (VAD, transcription, tools):
+
+| Model | Verdict |
+| :--- | :--- |
+| `gemini-4-live` | **Default.** Unlimited requests on free tier, first audio about 0.7 s, passes all scenarios below. |
+| `gemini-3.8-live` | Same limits, passes the same tests. First fallback. Does not accept `thinkingLevel`. |
+| `gemini-2.5-flash-native-audio-latest` | Works, 1M TPM, slower first audio (about 4 s in text tests). Second fallback. |
+| `gemini-3.1-flash-live-preview` | Legacy. |
+| `...-extended-thinking` | Extra thinking adds latency; not tested for voice. |
+| Live 1 / Live Duplex 1 (5-20 requests per day), Flash TTS (about 10 per day) | Too limited for a public site. |
+| Transcribe-Live / Live-Translate | Not needed (Live models already return `inputAudioTranscription`) or not conversational. |
+
+Make the model an env var (`LIVE_VOICE_MODEL`). Each retry on a fallback costs one of the per-IP token mints, so prefer an env switch over automatic retry.
+
+---
+
+## 10. Test It Without a Microphone
+
+Build a throwaway Node harness (outside the repo) that opens a **direct-key** v1beta WebSocket with the app's exact setup and the real prompt and tool declarations, then streams audio in real time (32 ms frames) through the compiled `MicGate`. Generate caller clips with a second model/voice (e.g. `gemini-4-live` voice Puck, 24 kHz PCM, resample to 16 kHz). Scenarios that must pass:
+
+1. Noise only, raw and gated: no reply, no phantom transcription.
+2. Speech over noise: transcript matches, expected tool fires (`navigate` on "show me projects").
+3. Non-English caller: reply stays English, one voice, no non-Latin letters.
+4. Cough (1-3 loud frames) while the assistant talks: 0 interruptions.
+5. Sustained loud voice while it talks: at least 1 `interrupted`, audio stops.
+6. "I want to hire him": `open_lead_drawer` is called.
+7. Also run once through the real ephemeral-token path (mint via `auth_tokens`, connect to `...BidiGenerateContentConstrained?access_token=`), because it differs from the direct-key endpoint.
+
+Caution: a caller clip phrased like an instruction ("wait, stop...") gets read back by the generator; phrase it as a question. Unit-test `MicGate` with synthetic levels (steady noise, loud room, spike, sustained voice, quiet speech) before any live test.
+
+---
+
+## 11. File Directory Reference
 
 When integrating into a codebase, organize files as follows:
 
 | Path | Purpose |
 | :--- | :--- |
 | `app/api/live-token/route.ts` | Server route handler minting short-lived session tokens with Turnstile gating |
-| `hooks/useLiveVoice.ts` | React custom hook managing WebSocket, mic stream, echo gate, and tool execution |
+| `hooks/useLiveVoice.ts` | React custom hook managing WebSocket, mic stream, MicGate, VAD setup, one-session guard, and tool execution |
+| `lib/voice/mic-gate.ts` | Adaptive noise floor, speech gate, pre-roll/hangover, sustained-voice barge-in (pure, testable) |
 | `lib/voice/audio-player.ts` | Gapless 24kHz PCM audio queue and barge-in flusher |
 | `public/worklets/pcm-processor.js` | AudioWorklet downsampler (native -> 16kHz PCM16) |
 | `components/ui/VoiceVisualizer.tsx` | Frequency waveform or circular audio pulse UI component |

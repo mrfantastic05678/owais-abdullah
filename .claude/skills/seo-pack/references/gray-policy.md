@@ -20,3 +20,7 @@
 
 ## Why this policy exists
 Gray mechanisms often work. Naming them in product/docs creates liability, erodes trust, and trains the team to reach for shortcuts. The mechanism without the name keeps the upside and drops the risk.
+
+## Watching: Facebook Answers (Nov 2026)
+- Meta's `fb-answers/` directory — ~6M AI-generated topic summaries from Facebook posts since July 2026 — is indexed and ranking across 10-blue-links, AI Overviews, and AI Mode (Westbrook + Glenn Gabe).
+- **Rule:** a live scaled-content-abuse test case. Do **not** cite it as a tactic. Watch for Google action; if it gets deindexed, it confirms the scaled-AI-content line.

@@ -19,3 +19,7 @@
 ## Cheap local SERP checks
 - Track local pack positions via API (DataForSEO/OpenSEO) on a schedule — don't rely on manual checks.
 - **Why:** Local SERPs vary by location; automated grid checks catch what a single manual search misses.
+
+## Ask Maps agentic booking (Nov 2026)
+- Google's **Ask Maps** finds appointments and **calls local businesses** (beauty, pet care, auto, home repair; US-first, expanding to 30 European countries, Nov 16, 2026).
+- **Rule:** keep the GBP "Bookings and inquiries from customers" toggle explicit (on or off, deliberately), and keep live availability/online-booking feeds current — an agent that can't see availability will call, or skip you.

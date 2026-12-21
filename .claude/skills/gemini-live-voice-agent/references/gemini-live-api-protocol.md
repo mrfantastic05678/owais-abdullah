@@ -16,7 +16,7 @@ The client sends this immediately upon establishing the WebSocket connection:
 ```json
 {
   "setup": {
-    "model": "models/gemini-2.5-flash",
+    "model": "models/gemini-4-live",
     "generationConfig": {
       "responseModalities": ["AUDIO"],
       "speechConfig": {
@@ -27,6 +27,17 @@ The client sends this immediately upon establishing the WebSocket connection:
         }
       }
     },
+    "realtimeInputConfig": {
+      "automaticActivityDetection": {
+        "disabled": false,
+        "startOfSpeechSensitivity": "START_SENSITIVITY_LOW",
+        "endOfSpeechSensitivity": "END_SENSITIVITY_LOW",
+        "prefixPaddingMs": 120,
+        "silenceDurationMs": 700
+      }
+    },
+    "inputAudioTranscription": {},
+    "outputAudioTranscription": {},
     "systemInstruction": {
       "parts": [
         {
@@ -54,6 +65,10 @@ The client sends this immediately upon establishing the WebSocket connection:
   }
 }
 ```
+
+---
+
+> Do not send `clientContent: { turnComplete: true }` alongside realtime audio: on 3.x Live models it unconditionally interrupts generation. When gating audio client-side, send zero-filled frames, never skip frames.
 
 ---
 

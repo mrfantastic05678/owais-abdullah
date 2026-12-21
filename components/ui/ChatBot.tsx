@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, KeyboardEvent, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { AnimatePresence, motion, useMotionValue } from "motion/react";
+import { AnimatePresence, motion, useDragControls, useMotionValue } from "motion/react";
 import {
   X,
   ArrowUp,
@@ -285,6 +285,22 @@ export default function ChatBot({
     onOpenChange(false);
   }, [mode, stopVoiceSession, onOpenChange]);
 
+  // Phone bottom sheet: drag the handle or header down to dismiss.
+  const sheetDrag = useDragControls();
+  const [isSheet, setIsSheet] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const sync = () => setIsSheet(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const startSheetDrag = (e: React.PointerEvent) => {
+    if (!isSheet) return;
+    if ((e.target as HTMLElement).closest("button, input, textarea, a")) return;
+    sheetDrag.start(e);
+  };
+
   // Escape closes the window
   useEffect(() => {
     if (!isOpen) return;
@@ -401,6 +417,14 @@ export default function ChatBot({
             onWheel={(e) => e.stopPropagation()}
             className={`fixed inset-x-0 bottom-0 sm:bottom-[112px] sm:inset-x-auto z-[5000] w-full sm:w-[400px] font-sans overscroll-contain ${side === "left" ? "sm:left-5" : "sm:right-5"}`}
             style={{ transformOrigin: side === "left" ? "bottom left" : "bottom right" }}
+            drag={isSheet ? "y" : false}
+            dragControls={sheetDrag}
+            dragListener={false}
+            dragConstraints={{ top: 0, bottom: 0 }}
+            dragElastic={{ top: 0, bottom: 0.7 }}
+            onDragEnd={(_, info) => {
+              if (info.offset.y > 110 || info.velocity.y > 600) closeChat();
+            }}
             initial={{ opacity: 0, y: 16, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 16, scale: 0.96 }}
@@ -412,13 +436,20 @@ export default function ChatBot({
               className="h-[80dvh] sm:h-[580px] max-h-[85dvh] sm:max-h-[calc(100dvh-220px)] flex flex-col rounded-t-[24px] sm:rounded-2xl border-t sm:border border-border bg-card shadow-2xl overflow-hidden font-sans overscroll-contain"
             >
               {/* Mobile Sheet Handle */}
-              <div className="w-full pt-2 pb-1 flex justify-center sm:hidden select-none bg-card/95">
-                <div className="w-9 h-1 bg-slate-300 dark:bg-teal-900/60 rounded-full" />
+              <div
+                onPointerDown={startSheetDrag}
+                className="w-full pt-3 pb-2 flex justify-center sm:hidden select-none bg-card/95 touch-none cursor-grab active:cursor-grabbing"
+                aria-hidden
+              >
+                <div className="w-10 h-1.5 bg-slate-300 dark:bg-teal-900/60 rounded-full" />
               </div>
               {/* Hallmark-Crafted Header: Unified segmented control, restrained typography, zero button zoo */}
-              <div className="px-3.5 py-2.5 border-b border-border bg-card/95 backdrop-blur-sm flex items-center justify-between shrink-0 select-none">
+              <div
+                onPointerDown={startSheetDrag}
+                className="px-3.5 py-2.5 border-b border-border bg-card/95 backdrop-blur-sm flex items-center justify-between gap-2 shrink-0 select-none touch-pan-x sm:touch-auto"
+              >
                 {/* Brand & Identity */}
-                <div className="flex items-center gap-2 min-w-0">
+                <div className="flex items-center gap-2 shrink-0">
                   <div className="relative w-9 h-9 shrink-0">
                     <OttoFace
                       mood={mode === "voice" ? (voiceStatus === "speaking" ? "speaking" : "listening") : isLoading ? "thinking" : "happy"}
@@ -439,7 +470,7 @@ export default function ChatBot({
                 </div>
 
                 {/* Unified Navigation & Controls */}
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
                   {/* Single Unified 3-Mode Segmented Control */}
                   <div className="flex items-center bg-muted rounded-lg p-0.5 border border-border">
                     <button
@@ -449,7 +480,7 @@ export default function ChatBot({
                         setMode("text");
                       }}
                       title="Text Chat"
-                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium inline-flex items-center transition-all cursor-pointer ${
+                      className={`h-9 px-2.5 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium inline-flex items-center transition-all cursor-pointer ${
                         mode === "text" && !showLeadForm
                           ? "bg-background text-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -460,7 +491,7 @@ export default function ChatBot({
                     <button
                       onClick={handleSwitchToVoice}
                       title="Live Voice"
-                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-9 px-2.5 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         mode === "voice"
                           ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -476,7 +507,7 @@ export default function ChatBot({
                         setShowLeadForm(true);
                       }}
                       title="Project Spec Intake"
-                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-9 px-2.5 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         showLeadForm
                           ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -488,7 +519,7 @@ export default function ChatBot({
                   </div>
 
                   {/* Subtle Hairline Divider */}
-                  <div className="w-px h-3.5 bg-slate-200 dark:bg-teal-900/60 mx-0.5" />
+                  <div className="hidden sm:block w-px h-3.5 bg-slate-200 dark:bg-teal-900/60 mx-0.5" />
 
                   {/* Actions (Reset & Close) */}
                   <div className="flex items-center gap-0.5">
@@ -497,7 +528,7 @@ export default function ChatBot({
                         onClick={clearChat}
                         title="Reset conversation"
                         aria-label="Reset conversation"
-                        className="w-9 h-9 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        className="w-8 h-8 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
@@ -507,7 +538,7 @@ export default function ChatBot({
                       onClick={closeChat}
                       title="Close"
                       aria-label="Close"
-                      className="w-9 h-9 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                      className="w-8 h-8 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     </button>

@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ConditionalUI } from "@/components/ConditionalUI";
 import { WebMCPProvider } from "@/components/WebMCPProvider";
+import ScrollProgress from "@/components/ScrollProgress";
 
 /**
  * Wraps Header, Footer, Chatbot, and WebMCP tool registration.
@@ -19,6 +20,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {!isIsolated && <WebMCPProvider />}
+      {!isIsolated && <ScrollProgress />}
       {!isIsolated && <Header />}
       <ConditionalUI />
       <main className={isIsolated ? "" : "pt-24"}>{children}</main>

@@ -1,7 +1,9 @@
+// @ts-nocheck: template. Imports use the project "@/" alias, which resolves once copied into the app.
 "use client";
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import { LiveAudioPlayer } from "@/lib/voice/audio-player";
+import { MicGate } from "@/lib/voice/mic-gate";
 
 export type LiveVoiceStatus =
   | "idle"
@@ -34,8 +36,11 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
   const currentUserTranscriptRef = useRef("");
   const currentAssistantTranscriptRef = useRef("");
   const transcriptHistoryRef = useRef<Array<{ role: "user" | "assistant"; text: string }>>([]);
-  const hasUserSpokenRef = useRef(false);
-  const silenceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  // The mic gate decides whether Gemini hears the caller or digital silence.
+  const gateRef = useRef<MicGate>(new MicGate());
+  const wasVoicedRef = useRef(false);
+  // True from the moment a call starts until it ends or fails: one call at a time.
+  const startingRef = useRef(false);
 
   const wsRef = useRef<WebSocket | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -60,19 +65,15 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     return window.btoa(binary);
   };
 
-  // Stop session and release audio hardware
-  const stopSession = useCallback(() => {
-    if (silenceTimerRef.current) {
-      clearTimeout(silenceTimerRef.current);
-      silenceTimerRef.current = null;
-    }
-
+  // Release the mic, the audio contexts, the player and the socket (no UI state changes).
+  const releaseAudio = useCallback(() => {
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current);
       animFrameRef.current = null;
     }
 
     if (workletNodeRef.current) {
+      workletNodeRef.current.port.onmessage = null;
       workletNodeRef.current.disconnect();
       workletNodeRef.current = null;
     }
@@ -93,13 +94,23 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     }
 
     if (wsRef.current) {
+      const ws = wsRef.current;
+      wsRef.current = null;
+      ws.onmessage = null;
+      ws.onerror = null;
+      ws.onclose = null;
       try {
-        wsRef.current.close(1000, "User ended voice session");
+        ws.close(1000, "User ended voice session");
       } catch {
         // Ignore close error
       }
-      wsRef.current = null;
     }
+  }, []);
+
+  // Stop session and release audio hardware
+  const stopSession = useCallback(() => {
+    releaseAudio();
+    startingRef.current = false;
 
     // Flush any pending uncommitted speech
     const pendingUser = currentUserTranscriptRef.current.trim();
@@ -115,7 +126,8 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     currentUserTranscriptRef.current = "";
     currentAssistantTranscriptRef.current = "";
     transcriptHistoryRef.current = [];
-    hasUserSpokenRef.current = false;
+    gateRef.current.reset();
+    wasVoicedRef.current = false;
 
     setStatus("ended");
     setVolumeLevel(0);
@@ -129,6 +141,10 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     }
   }, []);
 
+  // The assistant sometimes says it opened the form without calling the tool.
+  // Track the call per turn so we can open it ourselves when the speech claims it.
+  const leadOpenedThisTurnRef = useRef(false);
+
   // Client Tool Execution (Agent capabilities)
   const executeClientTool = useCallback((name: string, args: Record<string, unknown>) => {
     if (name === "navigate_to_section") {
@@ -141,6 +157,7 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     }
 
     if (name === "open_lead_drawer") {
+      leadOpenedThisTurnRef.current = true;
       if (optionsRef.current.onOpenLeadDrawer) {
         optionsRef.current.onOpenLeadDrawer();
       }
@@ -152,17 +169,18 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
 
   // Start Voice Session
   const startSession = useCallback(async () => {
+    // One call at a time. A second session would play a second voice over the first.
+    if (startingRef.current) return;
+    startingRef.current = true;
+
     try {
       setErrorMessage(null);
       setStatus("requesting-mic");
       currentUserTranscriptRef.current = "";
       currentAssistantTranscriptRef.current = "";
       transcriptHistoryRef.current = [];
-      hasUserSpokenRef.current = false;
-      if (silenceTimerRef.current) {
-        clearTimeout(silenceTimerRef.current);
-        silenceTimerRef.current = null;
-      }
+      gateRef.current.reset();
+      wasVoicedRef.current = false;
 
       // 1. Initialize Player and resume audio pipeline
       const player = new LiveAudioPlayer(24000);
@@ -203,7 +221,7 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
         // Send initial Session Setup configuration with native transcription enabled
         const setupMessage: Record<string, unknown> = {
           setup: {
-            model: model || "models/gemini-3.1-flash-live-preview",
+            model: model || "models/gemini-4-live",
             generationConfig: {
               responseModalities: ["AUDIO"],
               speechConfig: {
@@ -212,6 +230,20 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
                     voiceName: "Kore",
                   },
                 },
+              },
+            },
+            // Server-side voice activity detection, tuned for a noisy room:
+            // LOW start sensitivity ignores clicks and hiss, LOW end sensitivity
+            // tolerates short pauses, and 700 ms of silence ends the turn.
+            // (Do not also send clientContent.turnComplete: on this model it
+            // unconditionally interrupts the reply that is being generated.)
+            realtimeInputConfig: {
+              automaticActivityDetection: {
+                disabled: false,
+                startOfSpeechSensitivity: "START_SENSITIVITY_LOW",
+                endOfSpeechSensitivity: "END_SENSITIVITY_LOW",
+                prefixPaddingMs: 120,
+                silenceDurationMs: 700,
               },
             },
             inputAudioTranscription: {},
@@ -245,74 +277,35 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
         const workletNode = new AudioWorkletNode(micAudioCtx, "pcm-processor");
         workletNodeRef.current = workletNode;
 
+        const gate = gateRef.current;
+        let silentB64 = "";
+        const sendAudio = (b64: string) => {
+          ws.send(
+            JSON.stringify({
+              realtimeInput: { audio: { mimeType: "audio/pcm;rate=16000", data: b64 } },
+            })
+          );
+        };
+
         workletNode.port.onmessage = (e) => {
-          if (ws.readyState === WebSocket.OPEN) {
-            const pcmInt16Buffer = e.data as ArrayBuffer;
-            const base64Data = arrayBufferToBase64(pcmInt16Buffer);
+          if (ws.readyState !== WebSocket.OPEN) return;
 
-            // Compute mic amplitude for visualizer and echo-gate
-            const int16Array = new Int16Array(pcmInt16Buffer);
-            let sumSq = 0;
-            for (let i = 0; i < int16Array.length; i++) {
-              sumSq += int16Array[i] * int16Array[i];
-            }
-            const rms = Math.sqrt(sumSq / int16Array.length);
-            // Scaled for high sensitivity so calm / slower speaking is immediately recognized
-            const normMic = Math.min(rms / 2500, 1);
-            userVolumeRef.current = normMic;
+          const frame = new Int16Array(e.data as ArrayBuffer);
+          const result = gate.process(frame, audioPlayerRef.current?.isSpeaking ?? false);
 
-            // Acoustic Echo Gate:
-            // If the assistant is actively talking through the device speakers,
-            // suppress speaker bleed unless user speaks with intentional volume (barge-in >= 0.22)
-            const isAssistantSpeaking = audioPlayerRef.current?.isSpeaking ?? false;
-            if (isAssistantSpeaking && normMic < 0.22) {
-              setIsUserSpeaking(false);
-              return;
-            }
+          userVolumeRef.current = result.level;
+          if (result.voiced !== wasVoicedRef.current) {
+            wasVoicedRef.current = result.voiced;
+            setIsUserSpeaking(result.voiced);
+          }
 
-            const speakingNow = normMic > 0.030;
-            setIsUserSpeaking(speakingNow);
-
-            // Speech cadence and turn completion handler for slower speakers
-            if (speakingNow && !isAssistantSpeaking) {
-              hasUserSpokenRef.current = true;
-              if (silenceTimerRef.current) {
-                clearTimeout(silenceTimerRef.current);
-                silenceTimerRef.current = null;
-              }
-            } else if (hasUserSpokenRef.current && !isAssistantSpeaking) {
-              // User was speaking and paused.
-              // 900ms allows calm/slow speakers breathing room between words,
-              // and prompts Gemini once they have finished their sentence.
-              if (!silenceTimerRef.current) {
-                silenceTimerRef.current = setTimeout(() => {
-                  if (ws.readyState === WebSocket.OPEN && hasUserSpokenRef.current) {
-                    ws.send(
-                      JSON.stringify({
-                        clientContent: {
-                          turnComplete: true,
-                        },
-                      })
-                    );
-                    hasUserSpokenRef.current = false;
-                    silenceTimerRef.current = null;
-                    setIsUserSpeaking(false);
-                  }
-                }, 900);
-              }
-            }
-
-            // Stream real-time audio chunk to Gemini Live
-            ws.send(
-              JSON.stringify({
-                realtimeInput: {
-                  audio: {
-                    mimeType: "audio/pcm;rate=16000",
-                    data: base64Data,
-                  },
-                },
-              })
-            );
+          // Always keep the stream continuous. Noise, echo and the gap before the
+          // caller speaks go out as digital silence, never as missing frames.
+          if (result.silent) {
+            if (!silentB64) silentB64 = arrayBufferToBase64(new Int16Array(frame.length).buffer);
+            sendAudio(silentB64);
+          } else {
+            for (const f of result.frames) sendAudio(arrayBufferToBase64(f.buffer as ArrayBuffer));
           }
         };
 
@@ -382,6 +375,14 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
           if (data.serverContent?.outputTranscription?.text) {
             const assistantChunk = data.serverContent.outputTranscription.text;
             currentAssistantTranscriptRef.current += assistantChunk;
+            if (
+              !leadOpenedThisTurnRef.current &&
+              /\b(intake form|project form|(the |a )?form (is |right )?(open|on your screen)|opened (the |a )?(project )?(intake )?form|fill (in|out) the form)\b/i.test(
+                currentAssistantTranscriptRef.current
+              )
+            ) {
+              executeClientTool("open_lead_drawer", {});
+            }
             setAssistantTranscript((prev) => prev + assistantChunk);
           }
 
@@ -414,6 +415,7 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
               transcriptHistoryRef.current.push({ role: "assistant", text: assistantSpeech });
             }
 
+            leadOpenedThisTurnRef.current = false;
             currentUserTranscriptRef.current = "";
             currentAssistantTranscriptRef.current = "";
             setTranscriptHistory([...transcriptHistoryRef.current]);
@@ -468,26 +470,33 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
 
       ws.onerror = (e) => {
         console.error("[useLiveVoice] WebSocket connection issue:", e);
+        releaseAudio();
+        startingRef.current = false;
         setErrorMessage("Live voice connection encountered an issue.");
         setStatus("error");
       };
 
       ws.onclose = (event) => {
+        // Only reached when the SERVER ended the socket (our own stop detaches this handler).
+        releaseAudio();
+        startingRef.current = false;
         if (event.code !== 1000) {
           console.warn("[useLiveVoice] WebSocket closed:", event.code, event.reason);
-          if (status !== "ended") {
-            setErrorMessage("Voice session disconnected.");
-            setStatus("error");
-          }
+          setErrorMessage("Voice session disconnected.");
+          setStatus("error");
+        } else {
+          setStatus("ended");
         }
       };
     } catch (err: unknown) {
       console.error("[useLiveVoice] Initialization failed:", err);
+      releaseAudio();
+      startingRef.current = false;
       const message = err instanceof Error ? err.message : "Could not connect to microphone or voice service.";
       setErrorMessage(message);
       setStatus("error");
     }
-  }, [executeClientTool, status]);
+  }, [executeClientTool, releaseAudio]);
 
   // Toggle mic mute
   const toggleMute = useCallback(() => {

@@ -1,3 +1,4 @@
+// @ts-nocheck: template. Imports use the project "@/" alias, which resolves once copied into the app.
 "use client";
 
 import React from "react";

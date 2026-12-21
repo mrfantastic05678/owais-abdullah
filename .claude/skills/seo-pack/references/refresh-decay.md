@@ -26,3 +26,8 @@
 - **Site moves:** expect 1–3 months for rankings to settle (Illyes, via Search Central Live Deep Dive Barcelona recap, Oct 2026).
 - **Core-update recovery:** typically 3–6 months, and only after genuine quality improvement — not tweaks.
 - **Why this is in the pack:** set client expectations honestly at refresh/retainer pitch time. Promising "recovery in 2 weeks" after a core update is how agencies lose trust. The decay loop above finds problems fast; fixing them still takes calendar time.
+
+## Core-update freeze rule (Nov 2026)
+- The November 2026 core update began Nov 10 (third of 2026; Mar 27–Apr 8, May 21–Jun 2), rolling up to 2 weeks (~Nov 24). Google calls it a "regular update" with no stated systems changed.
+- **Rule:** freeze refresh/decay decisions during a core-update rollout **and for at least 1 full week after completion** before judging impact. Reacting mid-rollout misreads rollout noise as signal — and the GSC Generative AI logging bug Nov 9–11 makes that window's data doubly unreliable.
+- **Why:** a refresh triggered by rollout noise burns revision budget on pages that were never actually losing.

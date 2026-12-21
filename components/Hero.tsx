@@ -36,10 +36,10 @@ export default function Hero() {
         }}
       />
 
-      <div className="max-w-6xl mx-auto px-5 sm:px-6 grid lg:grid-cols-12 gap-12 lg:gap-8 items-center relative z-10 w-full">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center relative z-10 w-full">
         
         {/* Left Column: Headlines & CTAs */}
-        <div className="lg:col-span-7 space-y-6 text-left">
+        <div className="min-w-0 lg:col-span-7 space-y-6 text-left">
           
           {/* Availability Status Eyebrow */}
           <div className="hero-rise inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full text-[13px] font-medium border border-accent/25 bg-accent-soft text-accent-text" style={{ ["--rise-delay" as string]: "0ms" }}>
@@ -52,7 +52,7 @@ export default function Hero() {
 
           {/* Master Headline: Large, Bold, Immediate 5-second clarity */}
           <div className="space-y-5">
-            <h1 style={{ ["--rise-delay" as string]: "80ms" }} className="hero-rise text-[2.4rem] sm:text-5xl md:text-[3.4rem] xl:text-[3.75rem] font-semibold leading-[1.04] text-foreground [text-wrap:initial]">
+            <h1 style={{ ["--rise-delay" as string]: "80ms" }} className="hero-rise text-[clamp(1.85rem,9vw,2.4rem)] sm:text-5xl md:text-[3.4rem] xl:text-[3.75rem] font-semibold leading-[1.04] text-foreground [text-wrap:initial]">
               I build{" "}
               <span className="text-accent-text">
                 AI agents
@@ -144,7 +144,7 @@ export default function Hero() {
         </div>
 
         {/* Right Column: Profile Portrait Card with Stacked Cards, Neural Links & Neon Shadow */}
-        <div className="lg:col-span-5 flex justify-center lg:justify-end">
+        <div className="min-w-0 lg:col-span-5 flex justify-center lg:justify-end">
           <TiltCard className="relative w-full max-w-[350px] sm:max-w-[390px] group" maxTilt={10} layerDrift={14}>
             
             {/* Ambient Neon Shadow / Halo - Low Opacity, Gentle Breathe Animation */}
