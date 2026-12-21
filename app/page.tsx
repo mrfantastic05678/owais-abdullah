@@ -13,6 +13,7 @@ import StatsBand from "@/components/StatsBand";
 import IndustriesStrip from "@/components/IndustriesStrip";
 import HomeFaq from "@/components/HomeFaq";
 import DotRail from "@/components/DotRail";
+import OffscreenPause from "@/components/OffscreenPause";
 import { projectsByCategory, allProjects } from "@/data/profile";
 
 // ISR: prerendered HTML (projects + blog posts crawlable), refreshed every 24h
@@ -83,6 +84,7 @@ export default function Home() {
     <>
       <JsonLdSchema type="home" pageUrl="https://owaisabdullah.dev" />
       <DotRail />
+      <OffscreenPause />
       <Hero />
       <SkillSlider />
       <AboutSection />

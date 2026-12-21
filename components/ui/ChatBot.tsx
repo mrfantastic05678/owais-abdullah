@@ -429,7 +429,7 @@ export default function ChatBot({
                     <h3 className="font-semibold text-sm text-foreground tracking-tight leading-none font-sans">
                       Otto
                     </h3>
-                    <div className="flex items-center gap-1.5 mt-1">
+                    <div className="hidden sm:flex items-center gap-1.5 mt-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500/80" />
                       <span className="text-[11px] text-muted-foreground font-sans font-medium leading-none whitespace-nowrap">
                         {mode === "voice" ? "Live voice" : showLeadForm ? "Project brief" : "AI assistant"}
@@ -449,7 +449,7 @@ export default function ChatBot({
                         setMode("text");
                       }}
                       title="Text Chat"
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-all cursor-pointer ${
+                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium inline-flex items-center transition-all cursor-pointer ${
                         mode === "text" && !showLeadForm
                           ? "bg-background text-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
@@ -460,13 +460,13 @@ export default function ChatBot({
                     <button
                       onClick={handleSwitchToVoice}
                       title="Live Voice"
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         mode === "voice"
                           ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <Mic className="w-2.5 h-2.5" />
+                      <Mic className="w-3.5 h-3.5 sm:w-2.5 sm:h-2.5" />
                       <span>Live</span>
                     </button>
                     <button
@@ -476,13 +476,13 @@ export default function ChatBot({
                         setShowLeadForm(true);
                       }}
                       title="Project Spec Intake"
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-medium flex items-center gap-1 transition-all cursor-pointer ${
+                      className={`h-9 px-3 text-[13px] sm:h-auto sm:px-2.5 sm:py-1 sm:text-[11px] rounded-md font-medium flex items-center gap-1 transition-all cursor-pointer ${
                         showLeadForm
                           ? "bg-accent text-accent-foreground font-semibold shadow-xs"
                           : "text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      <Mail className="w-2.5 h-2.5" />
+                      <Mail className="w-3.5 h-3.5 sm:w-2.5 sm:h-2.5" />
                       <span>Spec</span>
                     </button>
                   </div>
@@ -497,7 +497,7 @@ export default function ChatBot({
                         onClick={clearChat}
                         title="Reset conversation"
                         aria-label="Reset conversation"
-                        className="w-6 h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        className="w-9 h-9 sm:w-6 sm:h-6 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                       </button>
@@ -507,7 +507,7 @@ export default function ChatBot({
                       onClick={closeChat}
                       title="Close"
                       aria-label="Close"
-                      className="w-7 h-7 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                      className="w-9 h-9 sm:w-6 sm:h-6 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
                     >
                       <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                     </button>

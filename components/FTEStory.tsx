@@ -43,12 +43,8 @@ export default function FTEStory() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const framesRef = useRef<ImageBitmap[]>([]);
   const currentFrameRef = useRef(0);
-  const [currentFrame, setCurrentFrame] = useState(0);
+  const [activeStage, setActiveStage] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
-
-  // Active stage based on frame
-  const activeStage =
-    currentFrame <= 35 ? 0 : currentFrame <= 70 ? 1 : 2;
 
   // Render a specific frame onto canvas
   const renderFrame = useCallback((frameIdx: number) => {
@@ -120,10 +116,34 @@ export default function FTEStory() {
       }
     }
 
-    loadAllFrames();
+    // Do not fetch and decode 100 frames (5 MB) at page load: wait until the
+    // section is about to scroll into view.
+    const target = wrapperRef.current;
+    let started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      loadAllFrames();
+    };
+    let io: IntersectionObserver | null = null;
+    if (target && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            start();
+            io?.disconnect();
+          }
+        },
+        { rootMargin: "1200px 0px" }
+      );
+      io.observe(target);
+    } else {
+      start();
+    }
 
     return () => {
       canceled = true;
+      io?.disconnect();
     };
   }, [renderFrame]);
 
@@ -148,7 +168,8 @@ export default function FTEStory() {
             );
             if (frameIndex !== currentFrameRef.current) {
               currentFrameRef.current = frameIndex;
-              setCurrentFrame(frameIndex);
+              // Re-render only when the stage changes, not on every frame.
+              setActiveStage(frameIndex <= 35 ? 0 : frameIndex <= 70 ? 1 : 2);
               renderFrame(frameIndex);
             }
           }

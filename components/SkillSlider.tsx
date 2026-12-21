@@ -83,7 +83,7 @@ const SkillSlider = () => {
   ];
 
   return (
-    <div className="relative w-full overflow-hidden py-6 sm:py-8">
+    <div data-pause-offscreen className="relative w-full overflow-hidden py-6 sm:py-8">
       <SkillIconSprite icons={skills.map((s) => ({ id: iconId(s.name), icon: s.icon }))} />
 
       {/* Fade overlays */}

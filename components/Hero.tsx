@@ -24,6 +24,7 @@ export default function Hero() {
   return (
     <section 
       id="hero" 
+      data-pause-offscreen
       className="relative flex items-center min-h-[85vh] pt-20 sm:pt-24 pb-14 overflow-hidden"
     >
       {/* Background Micro-Dot Lattice */}

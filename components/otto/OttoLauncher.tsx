@@ -78,8 +78,12 @@ export function OttoLauncher({
   });
   const lean = useSpring(leanRaw, { stiffness: 140, damping: 16 });
 
-  const restY = useCallback(
-    (h: number, s: number) => h - s - MARGIN,
+  // Otto is anchored to the BOTTOM of the screen (CSS bottom) and y is how far
+  // he has been lifted above his corner (0 = corner, negative = up). Anchoring
+  // to the top with an absolute y made him slide whenever a phone's address bar
+  // collapsed and changed the viewport height while scrolling.
+  const liftRange = useCallback(
+    (h: number, s: number) => Math.max(0, h - s - MARGIN - TOP_SAFE),
     []
   );
   const sideX = useCallback(
@@ -105,10 +109,8 @@ export function OttoLauncher({
     } catch {
       /* ignore corrupt storage */
     }
-    const minY = TOP_SAFE;
-    const maxY = restY(h, s);
     x.set(sideX(savedSide, w, s));
-    y.set(minY + (maxY - minY) * ratio);
+    y.set(-(1 - ratio) * liftRange(h, s));
     setSide(savedSide);
     onSideChange(savedSide);
     setViewport({ w, h });
@@ -124,13 +126,15 @@ export function OttoLauncher({
       const w = window.innerWidth;
       const h = window.innerHeight;
       const s = sizeFor(w);
-      setViewport({ w, h });
+      // Ignore the small height changes of a mobile address bar: no re-render
+      // and no movement while the visitor scrolls.
+      setViewport((v) => (v.w === w && Math.abs(v.h - h) < 120 ? v : { w, h }));
       x.set(sideX(side, w, s));
-      y.set(Math.min(Math.max(y.get(), TOP_SAFE), restY(h, s)));
+      y.set(Math.min(0, Math.max(y.get(), -liftRange(h, s))));
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
-  }, [side, sideX, restY, x, y]);
+  }, [side, sideX, liftRange, x, y]);
 
   // Opening the chat: glide back to the corner under the window.
   useEffect(() => {
@@ -138,9 +142,9 @@ export function OttoLauncher({
     const opts = reduce
       ? { duration: 0 }
       : { type: "spring" as const, stiffness: 320, damping: 30 };
-    animate(y, restY(viewport.h, size), opts);
+    animate(y, 0, opts);
     animate(x, sideX(side, viewport.w, size), opts);
-  }, [open, viewport, size, side, reduce, restY, sideX, x, y]);
+  }, [open, viewport, size, side, reduce, sideX, x, y]);
 
   // Eyes follow the pointer; any activity wakes Otto up.
   useEffect(() => {
@@ -152,7 +156,7 @@ export function OttoLauncher({
     };
     const onPointer = (e: PointerEvent) => {
       const cx = x.get() + size / 2;
-      const cy = y.get() + size / 2;
+      const cy = window.innerHeight - MARGIN - size + y.get() + size / 2;
       lookXRaw.set(Math.max(-1, Math.min(1, (e.clientX - cx) / 320)));
       lookYRaw.set(Math.max(-1, Math.min(1, (e.clientY - cy) / 320)));
       wake();
@@ -195,9 +199,15 @@ export function OttoLauncher({
       setWave(true);
       setTimeout(() => setWave(false), 1800);
     };
+    let pending = false;
     const onScroll = () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      if (max > 0 && window.scrollY / max > 0.35) nudge();
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max > 0 && window.scrollY / max > 0.35) nudge();
+      });
     };
     timers.push(setTimeout(nudge, 20_000));
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -217,17 +227,17 @@ export function OttoLauncher({
     const h = viewport.h;
     const center = x.get() + size / 2;
     const next: OttoSide = center < w / 2 ? "left" : "right";
-    const targetY = Math.min(Math.max(y.get(), TOP_SAFE), restY(h, size));
+    const range = liftRange(h, size);
+    const targetY = Math.min(0, Math.max(y.get(), -range));
     const spring = { type: "spring" as const, stiffness: 420, damping: 32 };
     animate(x, sideX(next, w, size), spring);
     animate(y, targetY, spring);
     setSide(next);
     onSideChange(next);
     try {
-      const range = restY(h, size) - TOP_SAFE;
       localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ side: next, yRatio: range > 0 ? (targetY - TOP_SAFE) / range : 1 })
+        JSON.stringify({ side: next, yRatio: range > 0 ? 1 + targetY / range : 1 })
       );
     } catch {
       /* storage unavailable */
@@ -252,7 +262,7 @@ export function OttoLauncher({
 
   return (
     <motion.div
-      className="fixed left-0 top-0 z-[5001] print:hidden"
+      className="fixed bottom-5 left-0 z-[5001] print:hidden"
       style={{ x, y, width: size, height: size, visibility: viewport.w ? "visible" : "hidden" }}
       drag={!open}
       dragMomentum={false}
@@ -260,8 +270,8 @@ export function OttoLauncher({
       dragConstraints={{
         left: MARGIN,
         right: Math.max(MARGIN, viewport.w - size - MARGIN),
-        top: TOP_SAFE,
-        bottom: Math.max(TOP_SAFE, viewport.h - size - MARGIN),
+        top: -liftRange(viewport.h, size),
+        bottom: 0,
       }}
       onDragStart={() => {
         dragMoved.current = true;
@@ -376,7 +386,7 @@ export function OttoLauncher({
             {/* Float + lean */}
             <motion.span
               className="absolute inset-0 block"
-              style={{ rotate: reduce ? 0 : lean }}
+              style={{ rotate: reduce || isMobile ? 0 : lean }}
               animate={reduce || dragging ? { y: 0 } : { y: [0, -6, 0] }}
               transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
             >

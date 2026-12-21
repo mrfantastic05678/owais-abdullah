@@ -4,10 +4,11 @@ import { usePathname } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { ConditionalUI } from "@/components/ConditionalUI";
+import { WebMCPProvider } from "@/components/WebMCPProvider";
 
 /**
- * Wraps Header, Footer, and Chatbot.
- * Hides all three on /studio routes (Sanity CMS).
+ * Wraps Header, Footer, Chatbot, and WebMCP tool registration.
+ * Hides all of them on /studio and /admin routes.
  */
 export function LayoutShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -17,6 +18,7 @@ export function LayoutShell({ children }: { children: React.ReactNode }) {
 
   return (
     <>
+      {!isIsolated && <WebMCPProvider />}
       {!isIsolated && <Header />}
       <ConditionalUI />
       <main className={isIsolated ? "" : "pt-24"}>{children}</main>

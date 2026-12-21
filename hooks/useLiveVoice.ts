@@ -140,6 +140,10 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     }
   }, []);
 
+  // The assistant sometimes says it opened the form without calling the tool.
+  // Track the call per turn so we can open it ourselves when the speech claims it.
+  const leadOpenedThisTurnRef = useRef(false);
+
   // Client Tool Execution (Agent capabilities)
   const executeClientTool = useCallback((name: string, args: Record<string, unknown>) => {
     if (name === "navigate_to_section") {
@@ -152,6 +156,7 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
     }
 
     if (name === "open_lead_drawer") {
+      leadOpenedThisTurnRef.current = true;
       if (optionsRef.current.onOpenLeadDrawer) {
         optionsRef.current.onOpenLeadDrawer();
       }
@@ -369,6 +374,14 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
           if (data.serverContent?.outputTranscription?.text) {
             const assistantChunk = data.serverContent.outputTranscription.text;
             currentAssistantTranscriptRef.current += assistantChunk;
+            if (
+              !leadOpenedThisTurnRef.current &&
+              /\b(intake form|project form|(the |a )?form (is |right )?(open|on your screen)|opened (the |a )?(project )?(intake )?form|fill (in|out) the form)\b/i.test(
+                currentAssistantTranscriptRef.current
+              )
+            ) {
+              executeClientTool("open_lead_drawer", {});
+            }
             setAssistantTranscript((prev) => prev + assistantChunk);
           }
 
@@ -401,6 +414,7 @@ export function useLiveVoice(options: LiveVoiceHookOptions = {}) {
               transcriptHistoryRef.current.push({ role: "assistant", text: assistantSpeech });
             }
 
+            leadOpenedThisTurnRef.current = false;
             currentUserTranscriptRef.current = "";
             currentAssistantTranscriptRef.current = "";
             setTranscriptHistory([...transcriptHistoryRef.current]);

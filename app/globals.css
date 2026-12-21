@@ -914,3 +914,27 @@ main > section:is(#projects, #contact):first-of-type {
     padding-top: 2rem;
   }
 }
+
+/* ── Scroll performance ─────────────────────────────── */
+/* Decorative infinite loops stop while their section is off screen. */
+[data-pause-offscreen].is-offscreen *,
+[data-pause-offscreen].is-offscreen {
+  animation-play-state: paused !important;
+}
+/* SVG nodes do not need their own compositor layer each. */
+.animate-hero-node {
+  will-change: auto;
+}
+/* Skip rendering work for home sections that are far below the viewport.
+   "auto" remembers the real height once a section has been shown. */
+main > section:not(:first-of-type):is(#about, #services, #experience, #projects, #faq, #contact) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
+}
+/* Phones: drop the paint-heavy dash animation on the hero network lines. */
+@media (max-width: 767px) {
+  .animate-hero-stream,
+  .animate-hero-network-flow {
+    animation: none;
+  }
+}
