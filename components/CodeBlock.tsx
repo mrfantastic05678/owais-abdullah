@@ -23,7 +23,7 @@ export default function CodeBlock({ code, className = "" }: CodeBlockProps) {
 
   return (
     <div className={`relative group ${className}`}>
-      <pre className="bg-muted/70 border border-border/60 p-3 pr-12 rounded-lg overflow-x-auto text-xs font-mono text-foreground">
+      <pre tabIndex={0} className="bg-muted/70 border border-border/60 p-3 pr-12 rounded-lg overflow-x-auto text-xs font-mono text-foreground">
         <code>{code}</code>
       </pre>
       <button

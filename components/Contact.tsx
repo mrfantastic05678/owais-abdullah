@@ -6,11 +6,19 @@ import { Send, CheckCircle2, AlertCircle, Loader2, MapPin, ShieldCheck, Bot } fr
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 import { FaXTwitter } from "react-icons/fa6";
 import { profile } from "@/data/profile";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import { Reveal } from "@/components/ui/Reveal";
 
 type Status = "idle" | "loading" | "success" | "error";
 type FieldErrors = Partial<Record<"name" | "email" | "subject" | "message", string>>;
+
+function FieldError({ field, message }: { field: keyof FieldErrors; message?: string }) {
+  if (!message) return null;
+  return (
+    <span id={`${field}-error`} role="alert" className="text-xs text-destructive mt-1.5 block">
+      {message}
+    </span>
+  );
+}
 
 export default function Contact() {
   const [status, setStatus] = useState<Status>("idle");
@@ -37,6 +45,11 @@ export default function Contact() {
     const id = setInterval(tick, 30_000);
     return () => clearInterval(id);
   }, []);
+
+  const errorProps = (field: keyof FieldErrors) => ({
+    "aria-invalid": Boolean(fieldErrors[field]),
+    "aria-describedby": fieldErrors[field] ? `${field}-error` : undefined,
+  });
 
   const clearFieldError = (field: keyof FieldErrors) =>
     setFieldErrors((prev) => ({ ...prev, [field]: undefined }));
@@ -65,6 +78,8 @@ export default function Contact() {
         if (!errors[field]) errors[field] = issue.message;
       }
       setFieldErrors(errors);
+      const firstInvalid = Object.keys(errors)[0];
+      (form.elements.namedItem(firstInvalid) as HTMLElement | null)?.focus();
       return;
     }
     setFieldErrors({});
@@ -91,13 +106,13 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="max-w-7xl mx-auto px-5 py-24 sm:py-32 space-y-12">
+    <section id="contact" className="max-w-7xl mx-auto px-5 py-16 sm:py-24 space-y-10 sm:space-y-12">
       {/* Header */}
       <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
         <div>
           <span className="text-sm font-medium text-accent-text">Start a project</span>
           <h2 className="text-4xl sm:text-5xl lg:text-6xl leading-[1.02] text-foreground mt-3">
-            Let&apos;s build it.
+            Let&apos;s Build It.
           </h2>
           <p className="text-base text-muted-foreground max-w-xl mt-4 leading-relaxed">
             Have a project in mind, need a Digital FTE architecture, or want to discuss engineering contracts? Every build starts with a written spec.
@@ -112,7 +127,7 @@ export default function Contact() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
         
         {/* Left: open column, no card. Direct lines first, Otto second. */}
-        <aside className="lg:col-span-5 flex flex-col gap-10 lg:pr-6">
+        <div className="lg:col-span-5 flex flex-col gap-10 lg:pr-6">
           <div>
             <p className="text-sm text-muted-foreground">Email</p>
             <a
@@ -153,7 +168,7 @@ export default function Contact() {
                 <Bot className="w-6 h-6 text-accent-text" />
               </span>
               <span>
-                <span className="block text-base font-semibold text-foreground">Rather talk it through?</span>
+                <span className="block text-base font-semibold text-foreground">Rather Talk It Through?</span>
                 <span className="block text-sm text-muted-foreground mt-0.5">
                   Otto, my AI assistant, can scope your project now.
                 </span>
@@ -175,14 +190,14 @@ export default function Contact() {
               <MapPin className="w-4 h-4" /> Karachi, Pakistan
             </span>
           </div>
-        </aside>
+        </div>
 
         {/* Right Panel (7 Cols): Clean Connect Form */}
         <div className="lg:col-span-7 rounded-3xl border border-border bg-card shadow-chat p-6 sm:p-10 relative flex flex-col">
           
           <div className="mb-6">
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-              Send a direct message
+              Send A Direct Message
             </h3>
             <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
               Tell me what you want to build. I read every message myself.
@@ -191,7 +206,7 @@ export default function Contact() {
 
           {/* Success Panel */}
           {status === "success" && (
-            <div className="mb-6 p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-center space-y-3 animate-in fade-in duration-300">
+            <div role="status" className="mb-6 p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-center space-y-3 animate-in fade-in duration-300">
               <div className="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mx-auto text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
@@ -213,7 +228,7 @@ export default function Contact() {
 
           {/* Server Error Alert */}
           {serverError && (
-            <div className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
+            <div role="alert" className="mb-4 p-3 rounded-xl border border-red-500/30 bg-red-500/10 flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
               <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{serverError}</span>
             </div>
@@ -239,19 +254,16 @@ export default function Contact() {
                   name="name"
                   autoComplete="name"
                   required
+                  {...errorProps("name")}
                   onChange={() => clearFieldError("name")}
                   placeholder="Alexander Wright"
                   className={`w-full rounded-xl border bg-background px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 transition-all ${
                     fieldErrors.name
                       ? "border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 dark:border-teal-900/60 focus:border-teal-500 focus:ring-teal-500/20"
+                      : "border-border focus:border-teal-500 focus:ring-teal-500/20"
                   }`}
                 />
-                {fieldErrors.name && (
-                  <span className="text-xs text-destructive mt-1.5 block">
-                    {fieldErrors.name}
-                  </span>
-                )}
+                <FieldError field="name" message={fieldErrors.name} />
               </div>
 
               <div>
@@ -264,19 +276,16 @@ export default function Contact() {
                   name="email"
                   autoComplete="email"
                   required
+                  {...errorProps("email")}
                   onChange={() => clearFieldError("email")}
                   placeholder="alex@company.com"
                   className={`w-full rounded-xl border bg-background px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 transition-all ${
                     fieldErrors.email
                       ? "border-red-500 focus:ring-red-500/20"
-                      : "border-slate-200 dark:border-teal-900/60 focus:border-teal-500 focus:ring-teal-500/20"
+                      : "border-border focus:border-teal-500 focus:ring-teal-500/20"
                   }`}
                 />
-                {fieldErrors.email && (
-                  <span className="text-xs text-destructive mt-1.5 block">
-                    {fieldErrors.email}
-                  </span>
-                )}
+                <FieldError field="email" message={fieldErrors.email} />
               </div>
             </div>
 
@@ -290,19 +299,16 @@ export default function Contact() {
                 id="subject"
                 name="subject"
                 required
+                {...errorProps("subject")}
                 onChange={() => clearFieldError("subject")}
                 placeholder="e.g. Digital FTE Architecture for E-commerce Operations"
                 className={`w-full rounded-xl border bg-background px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 transition-all ${
                   fieldErrors.subject
                     ? "border-red-500 focus:ring-red-500/20"
-                    : "border-slate-200 dark:border-teal-900/60 focus:border-teal-500 focus:ring-teal-500/20"
+                    : "border-border focus:border-teal-500 focus:ring-teal-500/20"
                 }`}
               />
-              {fieldErrors.subject && (
-                <span className="text-xs text-destructive mt-1.5 block">
-                  {fieldErrors.subject}
-                </span>
-              )}
+              <FieldError field="subject" message={fieldErrors.subject} />
             </div>
 
             {/* Message */}
@@ -315,19 +321,16 @@ export default function Contact() {
                 name="message"
                 rows={4}
                 required
+                {...errorProps("message")}
                 onChange={() => clearFieldError("message")}
                 placeholder="Tell me about your workflows, timeline, and what you're looking to build..."
                 className={`w-full flex-1 min-h-[140px] rounded-xl border bg-background px-4 py-3 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 resize-y transition-all ${
                   fieldErrors.message
                     ? "border-red-500 focus:ring-red-500/20"
-                    : "border-slate-200 dark:border-teal-900/60 focus:border-teal-500 focus:ring-teal-500/20"
+                    : "border-border focus:border-teal-500 focus:ring-teal-500/20"
                 }`}
               />
-              {fieldErrors.message && (
-                <span className="text-xs text-destructive mt-1.5 block">
-                  {fieldErrors.message}
-                </span>
-              )}
+              <FieldError field="message" message={fieldErrors.message} />
             </div>
 
             {/* Submit */}
@@ -354,6 +357,13 @@ export default function Contact() {
                 <ShieldCheck className="w-3.5 h-3.5 text-accent-text" />
                 <span>Direct engineer review · No sales spam · NDA on request</span>
               </div>
+              <p className="text-center text-xs text-muted-foreground">
+                Your details are only used to reply. See the{" "}
+                <Link href="/privacy" className="underline hover:text-foreground">
+                  privacy policy
+                </Link>
+                .
+              </p>
             </div>
 
           </form>

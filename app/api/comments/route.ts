@@ -1,102 +1,112 @@
 import { db } from "@/lib/db";
-import * as schema from "@/schema/directory";
-import { eq, and, desc, asc, isNull } from "drizzle-orm";
+import { blogComments } from "@/schema/directory";
+import { and, asc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { toPublicHttpUrl } from "@/lib/safe-url";
 
 export const dynamic = "force-dynamic";
 
-// GET: Fetch approved comments for a post
+/** Never add authorEmail: this response is public. */
+const publicColumns = {
+  id: blogComments.id,
+  parentId: blogComments.parentId,
+  authorName: blogComments.authorName,
+  authorWebsite: blogComments.authorWebsite,
+  content: blogComments.content,
+  isAdmin: blogComments.isAdmin,
+  createdAt: blogComments.createdAt,
+};
+
+const CommentSchema = z.object({
+  postSlug: z.string().trim().min(1).max(255),
+  parentId: z.number().int().positive().nullish(),
+  authorName: z.string().trim().min(1, "Please enter your name.").max(80, "Please shorten your name."),
+  authorEmail: z.email("Please enter a valid email address.").max(254),
+  authorWebsite: z.string().trim().max(500).optional(),
+  content: z
+    .string()
+    .trim()
+    .min(2, "Please write a comment.")
+    .max(3000, "Please keep your comment under 3,000 characters."),
+});
+
+// GET: approved comments for a post, with replies nested under their parent
 export async function GET(req: NextRequest) {
+  const slug = req.nextUrl.searchParams.get("slug");
+  if (!slug) {
+    return NextResponse.json({ error: "Missing slug parameter" }, { status: 400 });
+  }
+  if (!db) return NextResponse.json({ comments: [], totalCount: 0 });
+
   try {
-    const slug = req.nextUrl.searchParams.get("slug");
-    if (!slug) {
-      return NextResponse.json({ error: "Missing slug parameter" }, { status: 400 });
-    }
-
-    if (!db) {
-      return NextResponse.json({ comments: [] });
-    }
-
-    // Fetch all approved comments for this slug
     const all = await db
-      .select()
-      .from(schema.blogComments)
-      .where(
-        and(
-          eq(schema.blogComments.postSlug, slug),
-          eq(schema.blogComments.status, "approved")
-        )
-      )
-      .orderBy(asc(schema.blogComments.createdAt));
+      .select(publicColumns)
+      .from(blogComments)
+      .where(and(eq(blogComments.postSlug, slug), eq(blogComments.status, "approved")))
+      .orderBy(asc(blogComments.createdAt));
 
-    // Structure into parents and nested replies
-    const parentComments = all.filter((c) => !c.parentId);
-    const replies = all.filter((c) => c.parentId);
+    const comments = all
+      .filter((c) => !c.parentId)
+      .map((parent) => ({ ...parent, replies: all.filter((r) => r.parentId === parent.id) }));
 
-    const commentsWithReplies = parentComments.map((parent) => ({
-      ...parent,
-      replies: replies.filter((r) => r.parentId === parent.id),
-    }));
-
-    return NextResponse.json({
-      comments: commentsWithReplies,
-      totalCount: all.length,
-    });
-  } catch (error: any) {
-    console.error("Error fetching comments:", error);
-    return NextResponse.json({ error: error.message || "Failed to fetch comments" }, { status: 500 });
+    return NextResponse.json({ comments, totalCount: all.length });
+  } catch (error) {
+    console.error("[comments] Could not load comments:", error);
+    return NextResponse.json({ error: "Failed to load comments" }, { status: 500 });
   }
 }
 
-// POST: Public submission of a new comment
+// POST: a visitor's comment. It waits for approval in /admin/comments.
 export async function POST(req: NextRequest) {
+  if (checkRateLimit(`comment:${getClientIp(req.headers)}`, 4, 10 * 60_000)) {
+    return NextResponse.json(
+      { error: "You're commenting very quickly. Please try again in a few minutes." },
+      { status: 429 }
+    );
+  }
+
+  const body = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (body?._honeypot) return NextResponse.json({ success: true });
+
+  const parsed = CommentSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: parsed.error.issues[0]?.message ?? "Please check your comment." },
+      { status: 422 }
+    );
+  }
+  if (!db) {
+    return NextResponse.json({ error: "Comments are unavailable right now." }, { status: 503 });
+  }
+
+  const { postSlug, parentId, authorName, authorEmail, authorWebsite, content } = parsed.data;
+  const website = authorWebsite ? toPublicHttpUrl(authorWebsite) : null;
+  if (authorWebsite && !website) {
+    return NextResponse.json(
+      { error: "Please enter a full website link, starting with https://" },
+      { status: 422 }
+    );
+  }
+
   try {
-    const body = await req.json();
-    const { postSlug, parentId, authorName, authorEmail, authorWebsite, content, _honeypot } = body;
-
-    // Bot honeypot
-    if (_honeypot) {
-      return NextResponse.json({ success: true, message: "Comment received." });
-    }
-
-    if (!postSlug || !authorName?.trim() || !authorEmail?.trim() || !content?.trim()) {
-      return NextResponse.json(
-        { error: "Please provide your Name, Email, and Comment." },
-        { status: 400 }
-      );
-    }
-
-    // Basic email validation
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(authorEmail.trim())) {
-      return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
-    }
-
-    if (!db) {
-      return NextResponse.json({ error: "Database not available" }, { status: 500 });
-    }
-
-    const [newComment] = await db
-      .insert(schema.blogComments)
-      .values({
-        postSlug: postSlug.trim(),
-        parentId: parentId ? Number(parentId) : null,
-        authorName: authorName.trim(),
-        authorEmail: authorEmail.trim(),
-        authorWebsite: authorWebsite?.trim() || null,
-        content: content.trim(),
-        isAdmin: false,
-        status: "approved", // Auto-approved by default, with admin hide/reject controls
-      })
-      .returning();
-
+    await db.insert(blogComments).values({
+      postSlug,
+      parentId: parentId ?? null,
+      authorName,
+      authorEmail,
+      authorWebsite: website,
+      content,
+      isAdmin: false,
+      status: "pending",
+    });
     return NextResponse.json({
       success: true,
-      message: "Your comment has been posted!",
-      comment: newComment,
+      message: "Thank you! Your comment will appear here once it's approved.",
     });
-  } catch (error: any) {
-    console.error("Error saving comment:", error);
-    return NextResponse.json({ error: error.message || "Failed to post comment" }, { status: 500 });
+  } catch (error) {
+    console.error("[comments] Could not save comment:", error);
+    return NextResponse.json({ error: "Failed to save your comment" }, { status: 500 });
   }
 }

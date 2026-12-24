@@ -1,13 +1,12 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { MessageSquare, Send, Reply, User, CheckCircle2, AlertCircle, Shield, CornerDownRight } from "lucide-react";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
+import { MessageSquare, Send, Reply, CheckCircle2, AlertCircle, Shield, CornerDownRight } from "lucide-react";
+import Link from "next/link";
 
 interface CommentItem {
   id: number;
   authorName: string;
-  authorEmail: string;
   authorWebsite?: string | null;
   content: string;
   isAdmin: boolean;
@@ -71,10 +70,9 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
 
       const data = await res.json();
       if (res.ok && data.success) {
-        setNotification({ text: "Thank you! Your comment has been posted." });
+        setNotification({ text: data.message });
         setContent("");
         setReplyingTo(null);
-        fetchComments();
       } else {
         setNotification({ text: data.error || "Failed to post comment.", isError: true });
       }
@@ -97,7 +95,7 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
             <p className="text-xs text-muted-foreground">Join the conversation with your perspective</p>
           </div>
         </div>
-        <span className="px-2.5 py-1 rounded-full bg-muted text-xs font-mono text-muted-foreground border border-border">
+        <span className="px-2.5 py-1 rounded-full bg-muted text-xs text-muted-foreground border border-border">
           {totalCount} {totalCount === 1 ? "Comment" : "Comments"}
         </span>
       </div>
@@ -105,10 +103,11 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
       {/* Notification banner */}
       {notification && (
         <div
+          role={notification.isError ? "alert" : "status"}
           className={`p-4 rounded-xl mb-6 text-xs flex items-center gap-2.5 ${
             notification.isError
               ? "bg-destructive/10 border border-destructive/30 text-destructive"
-              : "bg-emerald-500/10 border border-emerald-500/30 text-emerald-500"
+              : "bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-400"
           }`}
         >
           {notification.isError ? <AlertCircle size={15} /> : <CheckCircle2 size={15} />}
@@ -117,9 +116,9 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
       )}
 
       {/* Comment Form */}
-      <form onSubmit={handleSubmit} className="p-5 sm:p-6 rounded-xl bg-[#031215] dark:bg-[#031215] bg-[#EEF4F2] border border-[#143B42] dark:border-[#143B42] border-slate-300/80 shadow-xs space-y-4 mb-10">
+      <form onSubmit={handleSubmit} className="p-5 sm:p-6 rounded-xl bg-muted/50 border border-border space-y-4 mb-10">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-semibold text-foreground uppercase tracking-wider font-mono">
+          <span className="text-sm font-medium text-foreground">
             {replyingTo ? "Leave a Reply" : "Leave a Comment"}
           </span>
           {replyingTo && (
@@ -135,71 +134,87 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor="comment-name" className="block text-xs font-medium text-foreground mb-1">
               Your Name <span className="text-destructive">*</span>
             </label>
             <input
+              id="comment-name"
               type="text"
+              autoComplete="name"
+              maxLength={80}
               required
               placeholder="e.g. Bilal Khan"
               value={authorName}
               onChange={(e) => setAuthorName(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#081B1E] dark:bg-[#081B1E] bg-white border border-[#18464E] dark:border-[#18464E] border-slate-300 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-accent"
+              className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent"
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-foreground mb-1">
+            <label htmlFor="comment-email" className="block text-xs font-medium text-foreground mb-1">
               Your Email <span className="text-destructive">*</span>
             </label>
             <input
+              id="comment-email"
               type="email"
+              autoComplete="email"
               required
               placeholder="e.g. bilal@example.com"
               value={authorEmail}
               onChange={(e) => setAuthorEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#081B1E] dark:bg-[#081B1E] bg-white border border-[#18464E] dark:border-[#18464E] border-slate-300 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-accent"
+              className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent"
             />
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">
+          <label htmlFor="comment-website" className="block text-xs font-medium text-foreground mb-1">
             Website or LinkedIn <span className="text-muted-foreground text-[10px]">(Optional)</span>
           </label>
           <input
+            id="comment-website"
             type="url"
+            autoComplete="url"
             placeholder="https://yourbrand.com or linkedin.com/in/you"
             value={authorWebsite}
             onChange={(e) => setAuthorWebsite(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#081B1E] dark:bg-[#081B1E] bg-white border border-[#18464E] dark:border-[#18464E] border-slate-300 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-accent"
+            className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-medium text-foreground mb-1">
+          <label htmlFor="comment-body" className="block text-xs font-medium text-foreground mb-1">
             Your Comment <span className="text-destructive">*</span>
           </label>
           <textarea
+            id="comment-body"
+            maxLength={3000}
             required
             rows={4}
             placeholder="Write your constructive thoughts, critique, or questions here..."
             value={content}
             onChange={(e) => setContent(e.target.value)}
-            className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-[#081B1E] dark:bg-[#081B1E] bg-white border border-[#18464E] dark:border-[#18464E] border-slate-300 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-accent leading-relaxed resize-none"
+            className="w-full px-3.5 py-2.5 text-xs rounded-lg bg-card border border-border text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-accent leading-relaxed resize-none"
           />
         </div>
 
-        <div className="flex justify-end pt-1">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-xs text-muted-foreground">
+            Your email is never shown. See the{" "}
+            <Link href="/privacy" className="underline hover:text-foreground">
+              privacy policy
+            </Link>
+            .
+          </p>
           <button
             type="submit"
             disabled={submitting}
-            className="group px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground font-semibold text-xs transition-all shadow-xs flex items-center gap-1.5 disabled:opacity-50"
+            className="group px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground font-semibold text-xs transition-all flex items-center gap-1.5 disabled:opacity-50"
           >
             <Send size={13} className="group-hover:translate-x-0.5 transition-transform" />
             {submitting ? (
               <span>Posting...</span>
             ) : (
-              <SplitFlapLabel primary="Post Comment" secondary="Submit Thoughts" />
+              <span>Post Comment</span>
             )}
           </button>
         </div>
@@ -208,16 +223,16 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
       {/* Comments List */}
       <div className="space-y-4">
         {loading ? (
-          <div className="text-center py-8 text-xs text-muted-foreground font-mono">
+          <div className="text-center py-8 text-xs text-muted-foreground">
             Loading discussion...
           </div>
         ) : comments.length === 0 ? (
-          <div className="p-8 text-center rounded-xl border border-dashed border-[#143B42] dark:border-[#143B42] border-slate-300 text-xs text-muted-foreground bg-[#031215]/50 dark:bg-[#031215]/50 bg-[#EEF4F2]/50">
+          <div className="p-8 text-center rounded-xl border border-dashed border-border text-xs text-muted-foreground bg-muted/30">
             No comments yet. Be the first to share your thoughts!
           </div>
         ) : (
           comments.map((comment) => (
-            <div key={comment.id} className="p-5 rounded-xl bg-[#031215] dark:bg-[#031215] bg-[#EEF4F2] border border-[#143B42] dark:border-[#143B42] border-slate-300/80 space-y-3 shadow-xs">
+            <div key={comment.id} className="p-5 rounded-xl bg-muted/50 border border-border space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold ${
@@ -239,14 +254,14 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
                         <a
                           href={comment.authorWebsite}
                           target="_blank"
-                          rel="noopener noreferrer"
+                          rel="nofollow ugc noopener noreferrer"
                           className="text-[10px] text-muted-foreground hover:text-accent transition-colors underline"
                         >
                           Website
                         </a>
                       )}
                     </div>
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground">
                       {new Date(comment.createdAt).toLocaleDateString("en-US", {
                         month: "short",
                         day: "numeric",
@@ -273,7 +288,7 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
               {comment.replies && comment.replies.length > 0 && (
                 <div className="pl-6 pt-2 space-y-3 border-l-2 border-accent/30 ml-3">
                   {comment.replies.map((reply) => (
-                    <div key={reply.id} className="p-3.5 rounded-lg bg-[#05171B] dark:bg-[#05171B] bg-white border border-[#18464E] dark:border-[#18464E] border-slate-300 space-y-1.5">
+                    <div key={reply.id} className="p-3.5 rounded-lg bg-card border border-border space-y-1.5">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-1.5">
                           <CornerDownRight size={12} className="text-accent" />
@@ -286,7 +301,7 @@ export default function BlogCommentsSection({ postSlug }: { postSlug: string }) 
                             </span>
                           )}
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-mono">
+                        <span className="text-xs text-muted-foreground">
                           {new Date(reply.createdAt).toLocaleDateString()}
                         </span>
                       </div>

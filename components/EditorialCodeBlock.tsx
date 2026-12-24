@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import { Copy, Check, Terminal } from "lucide-react";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 
 interface EditorialCodeBlockProps {
   code: string;

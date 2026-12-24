@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { RefreshCw, CheckCircle2, AlertCircle, Zap, Globe, FileText, ShoppingBag, Layers } from "lucide-react";
+import { RefreshCw, CheckCircle2, AlertCircle, Zap, Globe, FileText, ShoppingBag } from "lucide-react";
 
-import { getAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 
 export default function CacheAdminClient() {
   const [loading, setLoading] = useState(false);
@@ -13,27 +13,11 @@ export default function CacheAdminClient() {
     setLoading(true);
     setResult(null);
 
-    const pass = getAdminAuthToken();
-    if (!pass) {
-      setResult({
-        success: false,
-        message: "Not signed in — sign in to the admin panel first, then purge.",
-      });
-      setLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch("/api/revalidate", {
+      const res = await adminFetch("/api/revalidate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-webhook-secret": pass,
-        },
-        body: JSON.stringify({
-          secret: pass,
-          path: customPath || undefined,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: customPath || undefined }),
       });
 
       const data = await res.json();

@@ -1,37 +1,9 @@
 import { NextRequest } from "next/server";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getVoicePersonaPrompt } from "@/lib/canonical-context";
 
-// In-memory rate limiting map (IP -> timestamps array)
-const mintRateLimitMap = new Map<string, number[]>();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
-const MAX_MINTS_PER_WINDOW = 6; // Max 6 voice sessions per 10 mins per IP
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const timestamps = mintRateLimitMap.get(ip) || [];
-
-  // Filter out expired timestamps
-  const activeTimestamps = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-
-  if (activeTimestamps.length >= MAX_MINTS_PER_WINDOW) {
-    mintRateLimitMap.set(ip, activeTimestamps);
-    return true;
-  }
-
-  activeTimestamps.push(now);
-  mintRateLimitMap.set(ip, activeTimestamps);
-
-  // Periodically clean up old keys if map exceeds 500 entries
-  if (mintRateLimitMap.size > 500) {
-    for (const [key, times] of mintRateLimitMap.entries()) {
-      const valid = times.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
-      if (valid.length === 0) mintRateLimitMap.delete(key);
-      else mintRateLimitMap.set(key, valid);
-    }
-  }
-
-  return false;
-}
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const MAX_MINTS_PER_WINDOW = 6; // voice sessions per IP per window
 
 // Verify Cloudflare Turnstile token if secret key is present in environment
 async function verifyTurnstile(token: string | null, ip: string): Promise<boolean> {
@@ -80,12 +52,9 @@ export async function POST(request: NextRequest) {
     }
 
     // 2. IP extraction & Rate limiting
-    const ip =
-      request.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-      request.headers.get("x-real-ip") ||
-      "unknown-client";
+    const ip = getClientIp(request.headers);
 
-    if (isRateLimited(ip)) {
+    if (checkRateLimit(`voice:${ip}`, MAX_MINTS_PER_WINDOW, RATE_LIMIT_WINDOW_MS)) {
       return new Response(
         JSON.stringify({
           error: "Voice session rate limit reached. Please wait a few minutes before starting a new voice call or continue via text chat.",

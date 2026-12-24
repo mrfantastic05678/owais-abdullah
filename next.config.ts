@@ -27,7 +27,9 @@ const withPWA = withPWAInit({
         },
       },
       {
-        urlPattern: /\/api\/.*/i,
+        // Never cache admin responses in the browser: they hold visitors' details.
+        urlPattern: ({ url, sameOrigin }) =>
+          sameOrigin && url.pathname.startsWith("/api/") && !url.pathname.startsWith("/api/admin/") && url.pathname !== "/api/analytics",
         handler: "NetworkFirst",
         options: {
           cacheName: "api",
@@ -39,7 +41,15 @@ const withPWA = withPWAInit({
   },
 });
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // The microphone stays available to this site for Otto's voice calls.
+  { key: "Permissions-Policy", value: "camera=(), geolocation=(), payment=(), microphone=(self)" },
+];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     unoptimized: true,
     remotePatterns: [
@@ -84,6 +94,15 @@ const nextConfig: NextConfig = {
   },
   async headers() {
     return [
+      { source: "/:path*", headers: securityHeaders },
+      {
+        // Sanity Studio is left out because its preview tools use frames.
+        source: "/((?!studio).*)",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
       {
         source: "/admin/:path*",
         headers: [

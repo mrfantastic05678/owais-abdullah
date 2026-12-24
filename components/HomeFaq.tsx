@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { titleCase } from "@/lib/title-case";
 import { JsonLdFaq } from "@/components/JsonLdFaq";
 import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 
@@ -42,15 +43,15 @@ const HOME_FAQS = [
 
 export default function HomeFaq() {
   return (
-    <section id="faq" className="max-w-6xl mx-auto px-5 sm:px-6 py-24 sm:py-32 scroll-mt-24">
+    <section id="faq" className="max-w-6xl mx-auto px-5 sm:px-6 py-16 sm:py-24 scroll-mt-24">
       <JsonLdFaq faqs={HOME_FAQS} />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
         <Reveal className="lg:sticky lg:top-32 lg:self-start">
           <span className="text-sm font-medium text-accent-text">FAQ</span>
           <h2 className="mt-3 text-[2.25rem] sm:text-5xl leading-[1.04] text-foreground">
-            Questions, answered.
+            Questions, Answered.
             <br />
-            <span className="text-muted-foreground">Before you ask.</span>
+            <span className="text-muted-foreground">Before You Ask.</span>
           </h2>
           <p className="mt-5 max-w-sm text-base leading-relaxed text-muted-foreground">
             Something else on your mind?{" "}
@@ -65,8 +66,8 @@ export default function HomeFaq() {
           {HOME_FAQS.map((faq, i) => (
             <RevealItem as="li" key={faq.question} className="border-b border-border">
               <details name="home-faq" open={i === 0} className="group/faq">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-6 text-left text-lg font-semibold text-foreground transition-colors hover:text-accent-text [&::-webkit-details-marker]:hidden">
-                  {faq.question}
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 sm:py-6 text-left text-lg font-semibold text-foreground transition-colors hover:text-accent-text [&::-webkit-details-marker]:hidden">
+                  {titleCase(faq.question)}
                   <Plus
                     className="mt-1 h-5 w-5 shrink-0 text-muted-foreground transition-transform duration-300 group-open/faq:rotate-45 group-open/faq:text-accent-text"
                     aria-hidden="true"

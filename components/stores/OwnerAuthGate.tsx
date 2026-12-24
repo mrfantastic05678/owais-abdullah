@@ -36,7 +36,7 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
   return (
     <div className="max-w-md mx-auto space-y-6">
       <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-sm space-y-6 text-center">
-        <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto text-primary shadow-xs">
+        <div className="w-14 h-14 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto text-primary">
           <Lock className="h-7 w-7" />
         </div>
 
@@ -60,7 +60,7 @@ export const OwnerAuthGate: React.FC<OwnerAuthGateProps> = ({
           <div className="space-y-2">
             <label
               htmlFor="tokenInput"
-              className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5"
+              className="text-sm font-semibold text-foreground flex items-center gap-1.5"
             >
               <KeyRound className="h-3.5 w-3.5 text-primary" />
               Owner Verification Token

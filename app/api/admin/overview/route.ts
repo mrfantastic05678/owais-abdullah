@@ -1,29 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-session";
 import * as schema from "@/schema/directory";
 import { desc, eq, sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(req: NextRequest, bodyPassword?: string): boolean {
-  // No hardcoded default (previous one is in git history); unset env denies.
-  const serverPassword =
-    process.env.ADMIN_PASSWORD ??
-    process.env.ANALYTICS_PASSWORD;
-
-  const cookieToken = req.cookies.get("admin_auth_session")?.value;
-  const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
-  const urlPassword = req.nextUrl.searchParams.get("token") || "";
-
-  const password = bodyPassword || authHeader || cookieToken || urlPassword;
-  return Boolean(password && password === serverPassword);
-}
-
 export async function GET(req: NextRequest) {
   try {
-    if (!checkAuth(req)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });

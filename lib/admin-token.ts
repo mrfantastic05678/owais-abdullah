@@ -2,168 +2,105 @@ import crypto from "crypto";
 import { getDb } from "@/lib/db";
 import { adminSettings } from "@/schema/directory";
 import { eq } from "drizzle-orm";
-import fs from "fs";
-import path from "path";
+import { hashPassword, MIN_ADMIN_PASSWORD_LENGTH } from "@/lib/admin-password";
+
+type TokenPurpose = "session" | "reset";
+
+interface TokenPayload {
+  purpose: TokenPurpose;
+  exp: number;
+  nonce: string;
+}
+
+const PASSWORD_KEY = "admin_password";
 
 export function getAdminEmail(): string | undefined {
-  const envEmail = process.env.ADMIN_EMAIL?.toLowerCase().trim();
-  return envEmail || undefined;
-}
-
-function getSigningSecret(): string {
-  return (
-    process.env.SANITY_REVALIDATE_SECRET ||
-    process.env.ADMIN_PASSWORD ||
-    process.env.RESEND_API_KEY ||
-    "owais-vault-fallback-secret-2026"
-  );
+  return process.env.ADMIN_EMAIL?.toLowerCase().trim() || undefined;
 }
 
 /**
- * Generates a signed, time-limited reset/login token (valid for 30 minutes).
+ * The credential to check sign-ins against: the one saved in Neon if there is
+ * one, otherwise the ADMIN_PASSWORD env var. A database error is thrown, not
+ * swallowed, so an outage can never bring an old password back to life.
  */
-export function generateAdminResetToken(email?: string): string {
-  const targetEmail = (email || getAdminEmail() || "").toLowerCase().trim();
-  if (!targetEmail) {
-    throw new Error("ADMIN_EMAIL is not configured in environment variables.");
+export async function getStoredCredential(): Promise<string> {
+  const db = getDb();
+  if (db) {
+    const [record] = await db
+      .select({ value: adminSettings.value })
+      .from(adminSettings)
+      .where(eq(adminSettings.key, PASSWORD_KEY))
+      .limit(1);
+    const saved = record?.value?.trim();
+    if (saved) return saved;
   }
-
-  const expiresAt = Date.now() + 1000 * 60 * 30; // 30 minutes
-  const nonce = crypto.randomBytes(8).toString("hex");
-
-  const payload = JSON.stringify({ email: targetEmail, exp: expiresAt, nonce });
-  const payloadBase64 = Buffer.from(payload).toString("base64url");
-
-  const secret = getSigningSecret();
-  const signature = crypto
-    .createHmac("sha256", secret)
-    .update(payloadBase64)
-    .digest("base64url");
-
-  return `${payloadBase64}.${signature}`;
-}
-
-/**
- * Verifies a reset/login token and returns payload if valid.
- */
-export function verifyAdminResetToken(
-  token: string
-): { valid: boolean; email?: string; error?: string } {
-  if (!token || !token.includes(".")) {
-    return { valid: false, error: "Malformed authentication token" };
-  }
-
-  const [payloadBase64, signature] = token.split(".");
-  if (!payloadBase64 || !signature) {
-    return { valid: false, error: "Invalid token segments" };
-  }
-
-  const secret = getSigningSecret();
-  const expectedSignature = crypto
-    .createHmac("sha256", secret)
-    .update(payloadBase64)
-    .digest("base64url");
-
-  // Constant-time comparison
-  const sigBuffer = Buffer.from(signature);
-  const expBuffer = Buffer.from(expectedSignature);
-  if (sigBuffer.length !== expBuffer.length || !crypto.timingSafeEqual(sigBuffer, expBuffer)) {
-    return { valid: false, error: "Invalid token signature" };
-  }
-
-  try {
-    const raw = Buffer.from(payloadBase64, "base64url").toString("utf-8");
-    const payload = JSON.parse(raw);
-
-    if (Date.now() > payload.exp) {
-      return { valid: false, error: "Authentication token has expired. Please request a new link." };
-    }
-
-    const expectedEmail = getAdminEmail();
-    if (expectedEmail && payload.email !== expectedEmail) {
-      return { valid: false, error: "Unauthorized email address." };
-    }
-
-    return { valid: true, email: payload.email };
-  } catch {
-    return { valid: false, error: "Failed to decode authentication token" };
-  }
-}
-
-/**
- * Gets the active admin password, checking Neon DB first, then falling back to process.env.ADMIN_PASSWORD.
- */
-export async function getActiveAdminPassword(): Promise<string> {
-  try {
-    const db = getDb();
-    if (db) {
-      const records = await db
-        .select()
-        .from(adminSettings)
-        .where(eq(adminSettings.key, "admin_password"))
-        .limit(1);
-
-      if (records.length > 0 && records[0].value) {
-        return records[0].value.trim();
-      }
-    }
-  } catch (err) {
-    console.warn("Could not query admin_settings from database, falling back to env:", err);
-  }
-
   return (process.env.ADMIN_PASSWORD || process.env.ANALYTICS_PASSWORD || "").trim();
 }
 
+/** Saves a new admin password (hashed). Signs out every existing session. */
+export async function setStoredAdminPassword(newPassword: string): Promise<void> {
+  if (newPassword.length < MIN_ADMIN_PASSWORD_LENGTH) {
+    throw new Error(`Password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters long.`);
+  }
+  const db = getDb();
+  if (!db) {
+    throw new Error("No database is connected. Change ADMIN_PASSWORD in the environment instead.");
+  }
+  const value = hashPassword(newPassword);
+  await db
+    .insert(adminSettings)
+    .values({ key: PASSWORD_KEY, value, updatedAt: new Date() })
+    .onConflictDoUpdate({
+      target: adminSettings.key,
+      set: { value, updatedAt: new Date() },
+    });
+}
+
 /**
- * Sets a new administrative password in both Neon DB and .env.local (if local dev).
+ * The signing key mixes a server secret with the current credential, so
+ * changing the password invalidates every session and unused reset link.
  */
-export async function setStoredAdminPassword(newPassword: string): Promise<boolean> {
-  const trimmed = newPassword.trim();
-  if (!trimmed || trimmed.length < 4) {
-    throw new Error("Password must be at least 4 characters long.");
+function signingKey(purpose: TokenPurpose, credential: string): Buffer {
+  const secret =
+    process.env.ADMIN_SESSION_SECRET ||
+    process.env.SANITY_REVALIDATE_SECRET ||
+    process.env.RESEND_API_KEY;
+  if (!secret) {
+    throw new Error("Set ADMIN_SESSION_SECRET to enable admin sign-in.");
   }
+  return crypto.createHmac("sha256", secret).update(`${purpose}:${credential}`).digest();
+}
 
-  // 1. Persist to Neon Postgres
+function sign(body: string, key: Buffer): Buffer {
+  return crypto.createHmac("sha256", key).update(body).digest();
+}
+
+export async function createAdminToken(purpose: TokenPurpose, ttlMs: number): Promise<string> {
+  const payload: TokenPayload = {
+    purpose,
+    exp: Date.now() + ttlMs,
+    nonce: crypto.randomBytes(8).toString("hex"),
+  };
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const key = signingKey(purpose, await getStoredCredential());
+  return `${body}.${sign(body, key).toString("base64url")}`;
+}
+
+export async function verifyAdminToken(purpose: TokenPurpose, token: string): Promise<boolean> {
+  const [body, signature] = token.split(".");
+  if (!body || !signature) return false;
+
+  const credential = await getStoredCredential();
+  if (!credential) return false;
+
+  const actual = Buffer.from(signature, "base64url");
+  const expected = sign(body, signingKey(purpose, credential));
+  if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) return false;
+
   try {
-    const db = getDb();
-    if (db) {
-      await db
-        .insert(adminSettings)
-        .values({
-          key: "admin_password",
-          value: trimmed,
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({
-          target: adminSettings.key,
-          set: {
-            value: trimmed,
-            updatedAt: new Date(),
-          },
-        });
-    }
-  } catch (dbErr) {
-    console.error("Failed to persist password to database:", dbErr);
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf-8")) as TokenPayload;
+    return payload.purpose === purpose && Date.now() < payload.exp;
+  } catch {
+    return false;
   }
-
-  // 2. Update runtime memory
-  process.env.ADMIN_PASSWORD = trimmed;
-
-  // 3. Update .env.local if running in local environment
-  try {
-    const envPath = path.join(process.cwd(), ".env.local");
-    if (fs.existsSync(envPath)) {
-      let content = fs.readFileSync(envPath, "utf-8");
-      if (/ADMIN_PASSWORD=/.test(content)) {
-        content = content.replace(/ADMIN_PASSWORD=.*(?:\r?\n|$)/, `ADMIN_PASSWORD=${trimmed}\n`);
-      } else {
-        content += `\nADMIN_PASSWORD=${trimmed}\n`;
-      }
-      fs.writeFileSync(envPath, content, "utf-8");
-    }
-  } catch (fsErr) {
-    console.warn("Could not write password to .env.local:", fsErr);
-  }
-
-  return true;
 }

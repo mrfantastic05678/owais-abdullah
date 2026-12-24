@@ -15,7 +15,7 @@ export default function IndustriesStrip() {
     <section className="border-b border-border">
       <div className="max-w-7xl mx-auto px-5 py-12 text-center">
         <span className="text-sm font-medium text-accent-text mb-5 block">
-          Industries shipped for
+          Industries Shipped For
         </span>
         <ul className="flex flex-wrap justify-center gap-3">
           {INDUSTRIES.map((name) => (

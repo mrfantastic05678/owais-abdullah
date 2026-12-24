@@ -1,3 +1,5 @@
+import { workingLink } from "@/lib/offline-links";
+
 export interface PainPoint {
   problem: string;
   solution: string;
@@ -1171,7 +1173,9 @@ export const showcaseProjects: ShowcaseProject[] = [
 ];
 
 export function getShowcaseProject(slug: string): ShowcaseProject | undefined {
-  return showcaseProjects.find((p) => p.slug === slug);
+  const project = showcaseProjects.find((p) => p.slug === slug);
+  if (!project) return undefined;
+  return { ...project, githubUrl: workingLink(project.githubUrl), liveUrl: workingLink(project.liveUrl) };
 }
 
 export function getAllShowcaseSlugs(): string[] {

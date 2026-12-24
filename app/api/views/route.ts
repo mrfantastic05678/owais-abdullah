@@ -1,49 +1,40 @@
 import { db } from "@/lib/db";
 import * as schema from "@/schema/directory";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { parseTelemetry } from "@/lib/analytics-parser";
+import { BlogSlugSchema } from "@/lib/blog-slug";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (checkRateLimit(`view:${getClientIp(req.headers)}`, 40, 60_000)) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+  }
+
   try {
     const body = await req.json();
-    const { slug } = body;
-
-    if (!slug) {
-      return NextResponse.json({ error: "Missing slug" }, { status: 400 });
+    const parsedSlug = BlogSlugSchema.safeParse(body?.slug);
+    if (!parsedSlug.success) {
+      return NextResponse.json({ error: "Invalid slug" }, { status: 400 });
     }
+    const slug = parsedSlug.data;
 
     const telemetry = parseTelemetry(req, body);
 
     // If Neon DB is available, perform atomic update in Neon
     if (db) {
-      // 1. Get or create post metrics in Neon
-      const [existing] = await db
-        .select()
-        .from(schema.blogPostMetrics)
-        .where(eq(schema.blogPostMetrics.slug, slug))
-        .limit(1);
-
-      let currentViews = 1;
-      if (existing) {
-        currentViews = existing.views + 1;
-        await db
-          .update(schema.blogPostMetrics)
-          .set({
-            views: currentViews,
-            updatedAt: new Date(),
-          })
-          .where(eq(schema.blogPostMetrics.slug, slug));
-      } else {
-        await db.insert(schema.blogPostMetrics).values({
-          slug,
-          views: 1,
-          likes: 0,
-          dislikes: 0,
-        });
-      }
+      // 1. Count the view in one statement, so simultaneous views are not lost
+      const [metrics] = await db
+        .insert(schema.blogPostMetrics)
+        .values({ slug, views: 1, likes: 0, dislikes: 0 })
+        .onConflictDoUpdate({
+          target: schema.blogPostMetrics.slug,
+          set: { views: sql`${schema.blogPostMetrics.views} + 1`, updatedAt: new Date() },
+        })
+        .returning({ views: schema.blogPostMetrics.views });
+      const currentViews = metrics.views;
 
       // 2. Insert high-speed telemetry event into Neon
       await db.insert(schema.siteAnalyticsEvents).values({

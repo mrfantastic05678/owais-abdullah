@@ -3,11 +3,16 @@
 import React, { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { X, ArrowRight, Code2, Sparkles } from "lucide-react";
+import { X, ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { urlFor } from "@/sanity/lib/image";
+import { titleCase } from "@/lib/title-case";
+import { canShowNotice, holdNotice, onNoticeFree, releaseNotice } from "@/lib/notice-slot";
 
 type VariantType = "A" | "B";
+
+/** On phones the card would sit on the hero buttons, so wait until they are scrolled away. */
+const isClearOfHero = () => window.innerWidth >= 640 || window.scrollY > window.innerHeight * 0.8;
 
 interface SanityImageRef {
   _type: string;
@@ -93,6 +98,9 @@ export default function OctivelyPromoToast() {
   const autoCloseTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
+    let stopTriggers: (() => void) | undefined;
+    let unmounted = false;
+
     // Fetch live config from Sanity
     async function initPromo() {
       try {
@@ -113,6 +121,7 @@ export default function OctivelyPromoToast() {
     }
 
     function setupTrigger(liveConfig: PromoConfig | null) {
+      if (unmounted) return;
       // 1. Check dismissal cooldown (Session or Timed in localStorage)
       const sessionDismissed = sessionStorage.getItem("octively_toast_session_dismissed");
       if (sessionDismissed === "true") {
@@ -151,9 +160,13 @@ export default function OctivelyPromoToast() {
       const scrollPercentThreshold = (liveConfig?.scrollTriggerPercent ?? 30) / 100;
 
       let triggered = false;
+      let due = false;
       const showToast = () => {
-        if (triggered) return;
+        due = true;
+        if (triggered || !isClearOfHero() || !canShowNotice("promo")) return;
         triggered = true;
+        holdNotice("promo");
+        window.removeEventListener("scroll", handleScroll);
         try {
           const saved = JSON.parse(localStorage.getItem("otto-position") ?? "null") as { side?: string } | null;
           if (saved?.side === "left" || saved?.side === "right") setOttoSide(saved.side);
@@ -170,22 +183,40 @@ export default function OctivelyPromoToast() {
       const handleScroll = () => {
         const scrollY = window.scrollY;
         const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-        if (docHeight > 0 && scrollY / docHeight >= scrollPercentThreshold) {
+        if (due || (docHeight > 0 && scrollY / docHeight >= scrollPercentThreshold)) {
           showToast();
-          window.removeEventListener("scroll", handleScroll);
         }
       };
 
       window.addEventListener("scroll", handleScroll, { passive: true });
 
-      return () => {
+      // If Otto was talking when the card came due, show it once his bubble has
+      // finished fading out.
+      let pause: ReturnType<typeof setTimeout> | undefined;
+      const stopWaiting = onNoticeFree(() => {
+        clearTimeout(pause);
+        if (due) pause = setTimeout(showToast, 1000);
+      });
+
+      stopTriggers = () => {
         clearTimeout(timer);
+        clearTimeout(pause);
+        stopWaiting();
         window.removeEventListener("scroll", handleScroll);
       };
     }
 
     initPromo();
+    return () => {
+      unmounted = true;
+      stopTriggers?.();
+      releaseNotice("promo");
+    };
   }, []);
+
+  useEffect(() => {
+    if (!isVisible) releaseNotice("promo");
+  }, [isVisible]);
 
   // Log impression when toast becomes visible and mark last seen
   useEffect(() => {
@@ -308,9 +339,9 @@ export default function OctivelyPromoToast() {
         ? configured.replace("-right", "-left")
         : configured;
   const positionClasses: Record<string, string> = {
-    "bottom-right": "bottom-28 sm:bottom-5 right-4 sm:right-5",
-    "bottom-left": "bottom-28 sm:bottom-5 left-4 sm:left-5",
-    "bottom-center": "bottom-28 sm:bottom-5 left-1/2 -translate-x-1/2",
+    "bottom-right": "bottom-24 sm:bottom-5 right-4 sm:right-5",
+    "bottom-left": "bottom-24 sm:bottom-5 left-4 sm:left-5",
+    "bottom-center": "bottom-24 sm:bottom-5 left-1/2 -translate-x-1/2",
     "top-right": "top-24 right-5",
     "top-left": "top-24 left-5",
     "top-center": "top-24 left-1/2 -translate-x-1/2",
@@ -339,74 +370,51 @@ export default function OctivelyPromoToast() {
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
         >
-          {/* Eye-Catchy Luxury Dark Teal Card with Glowing Holographic Border */}
-          <div className="relative overflow-hidden rounded-2xl border border-teal-400/40 bg-gradient-to-br from-[#062429] via-[#031518] to-[#01090B] text-white shadow-[0_22px_60px_rgba(0,0,0,0.85),0_0_35px_rgba(20,184,166,0.22)] p-4 sm:p-5 backdrop-blur-2xl ring-1 ring-teal-300/20">
-            {/* Ambient Background Grid Pattern */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-20"
-              style={{
-                backgroundImage: "radial-gradient(#2dd4bf 1px, transparent 1px)",
-                backgroundSize: "16px 16px"
-              }}
-            />
-
-            {/* Ambient Corner Flare */}
-            <div className="absolute -top-12 -right-12 w-32 h-32 bg-teal-400/25 rounded-full blur-2xl pointer-events-none" />
-            <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl pointer-events-none" />
-
+          <div className="relative rounded-2xl border border-border bg-card text-card-foreground p-5 shadow-chat">
             {/* Dismiss Button */}
             <button
               onClick={handleDismiss}
               aria-label="Close promotion"
-              className="absolute top-3 right-3 w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 text-teal-200 hover:text-white flex items-center justify-center transition-all z-20 hover:scale-110 active:scale-95"
+              className="absolute top-2 right-2 w-8 h-8 rounded-full text-muted-foreground hover:bg-muted hover:text-foreground flex items-center justify-center transition-colors z-20"
             >
-              <X size={13} />
+              <X size={15} />
             </button>
 
             {variant === "A" ? (
-              /* ================= VARIANT A: VISUAL / LEAD MAGNET TEAL GRADIENT TOAST ================= */
+              /* Variant A: product offer */
               <div className="relative z-10 flex flex-col gap-2.5">
-                {/* Header Tag */}
-                <div className="flex items-center gap-1.5 pr-6">
-                  <div className="w-5 h-5 rounded-md bg-teal-400/20 text-teal-300 flex items-center justify-center shrink-0 border border-teal-400/30">
-                    <Code2 size={12} />
-                  </div>
-                  <span className="text-xs font-semibold text-teal-300 flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-teal-500/15 border border-teal-500/30">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shadow-[0_0_6px_#34d399]" />
-                    {dataA?.badgeText || "For Agencies & Devs · Free"}
-                  </span>
-                </div>
+                <p className="pr-8 text-[13px] font-medium text-accent-text">
+                  {dataA?.badgeText || "For agencies and developers · Free"}
+                </p>
 
                 {/* Hooking Headline */}
-                <h4 className="text-[14px] font-extrabold text-white leading-snug font-sans tracking-tight">
-                  {dataA?.headline || "Ship Branded AI Chatbots to Clients in 2 Minutes"}
+                <h4 className="text-base font-semibold text-foreground leading-snug tracking-tight">
+                  {titleCase(dataA?.headline || "Ship Branded AI Chatbots To Clients In 2 Minutes")}
                 </h4>
 
                 {/* Minimal Subtext */}
-                <p className="text-[11.5px] text-teal-100/80 leading-relaxed font-sans">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                   {dataA?.description ||
                     "1-line embed, white-label client portals, zero maintenance. Monetize AI chatbots for your clients today."}
                 </p>
 
-                {/* Highlighted Glowing CTA with Dynamic UTM tracking & Shimmer */}
                 <a
                   href={trackedUrlA}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleCtaClick}
-                  className="group relative overflow-hidden mt-1 flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-400 via-emerald-400 to-teal-300 hover:brightness-110 text-[#021316] font-extrabold text-xs transition-all duration-200 shadow-lg shadow-teal-500/30 active:scale-[0.98]"
+                  className="group mt-1.5 flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-accent text-accent-foreground hover:bg-accent-hover text-sm font-semibold transition-colors"
                 >
-                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                  <span className="relative z-10">{dataA?.ctaText || "Claim Free AI Chatbot"}</span>
-                  <ArrowRight size={13} className="relative z-10 group-hover:translate-x-1 transition-transform duration-200" />
+                  <span>{dataA?.ctaText || "Claim Free AI Chatbot"}</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-200" />
                 </a>
               </div>
             ) : (
-              /* ================= VARIANT B: PERSONAL NOTE / EDITORIAL PITCH ================= */
+              /* Variant B: note from the founder */
               <div className="relative z-10 flex flex-col gap-2.5">
                 {/* Founder Header */}
                 <div className="flex items-center gap-2.5 pr-6">
-                  <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-teal-400/70 shadow-[0_0_12px_rgba(20,184,166,0.45)] shrink-0 bg-[#031518]">
+                  <div className="relative w-8 h-8 rounded-full overflow-hidden shrink-0 bg-muted">
                     <Image
                       src={founderAvatarB}
                       alt={dataB?.founderName || "Owais Abdullah"}
@@ -417,11 +425,11 @@ export default function OctivelyPromoToast() {
                     />
                   </div>
                   <div>
-                    <span className="text-xs font-semibold text-teal-300 block leading-none">
+                    <span className="text-[13px] font-medium text-accent-text block leading-tight">
                       {dataB?.badgeText || "Founder Note · Free for Agencies"}
                     </span>
                     {dataB?.founderName && (
-                      <span className="text-[10px] text-teal-100/70 font-sans block leading-none mt-1">
+                      <span className="text-xs text-muted-foreground block leading-tight mt-0.5">
                         {dataB.founderName} {dataB.founderTitle ? `· ${dataB.founderTitle}` : ""}
                       </span>
                     )}
@@ -429,29 +437,25 @@ export default function OctivelyPromoToast() {
                 </div>
 
                 {/* Hooking Headline */}
-                <h4 className="text-[14px] font-extrabold text-white leading-snug font-sans tracking-tight">
-                  {dataB?.headline || "Monetize Custom AI Chatbots for Your Web Clients"}
+                <h4 className="text-base font-semibold text-foreground leading-snug tracking-tight">
+                  {titleCase(dataB?.headline || "Monetize Custom AI Chatbots For Your Web Clients")}
                 </h4>
 
                 {/* Editorial Quote Box */}
-                <div className="relative pl-3 border-l-2 border-teal-500/40 my-0.5">
-                  <p className="text-[11.5px] text-teal-100/90 leading-relaxed italic font-serif">
+                <p className="text-[13px] text-muted-foreground leading-relaxed">
                     &ldquo;{dataB?.note ||
                       "I built Octively so developers and agency owners can deploy custom trained AI chatbots to clients with zero backend code."}&rdquo;
-                  </p>
-                </div>
+                </p>
 
-                {/* Highlighted Glowing CTA with Dynamic UTM tracking & Shimmer */}
                 <a
                   href={trackedUrlB}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={handleCtaClick}
-                  className="group relative overflow-hidden mt-1 flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-teal-400 via-emerald-400 to-teal-300 hover:brightness-110 text-[#021316] font-extrabold text-xs transition-all duration-200 shadow-lg shadow-teal-500/30 active:scale-[0.98]"
+                  className="group mt-1.5 flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-xl bg-accent text-accent-foreground hover:bg-accent-hover text-sm font-semibold transition-colors"
                 >
-                  <span className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-                  <span className="relative z-10">{dataB?.ctaText || "Claim Free AI Chatbot"}</span>
-                  <ArrowRight size={13} className="relative z-10 group-hover:translate-x-1 transition-transform duration-200" />
+                  <span>{dataB?.ctaText || "Claim Free AI Chatbot"}</span>
+                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform duration-200" />
                 </a>
               </div>
             )}

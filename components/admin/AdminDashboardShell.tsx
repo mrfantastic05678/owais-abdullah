@@ -22,10 +22,11 @@ import {
 } from "lucide-react";
 
 import {
-  getAdminAuthToken,
-  setAdminAuthToken,
-  clearAdminAuthToken,
-  verifyAdminPassword,
+  ADMIN_AUTH_EVENT,
+  checkAdminSession,
+  purgeLegacyAdminSecrets,
+  signInAdmin,
+  signOutAdmin,
 } from "@/lib/admin-auth";
 import { motion } from "motion/react";
 import {
@@ -47,7 +48,7 @@ export default function AdminDashboardShell({ children }: AdminLayoutProps) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const [checked, setChecked] = useState(false);
 
   // Login Gate State
   const [emailInput, setEmailInput] = useState("");
@@ -57,18 +58,23 @@ export default function AdminDashboardShell({ children }: AdminLayoutProps) {
   const [loginError, setLoginError] = useState("");
   const [resetSent, setResetSent] = useState("");
 
+  // The reset page has to open for someone who cannot sign in yet.
+  const isResetPage = pathname === "/admin/reset";
+
   useEffect(() => {
-    setMounted(true);
-    const checkAuth = () => {
-      const token = getAdminAuthToken();
-      setIsLoggedIn(Boolean(token));
+    purgeLegacyAdminSecrets();
+    let active = true;
+    const recheck = async () => {
+      const signedIn = await checkAdminSession();
+      if (!active) return;
+      setIsLoggedIn(signedIn);
+      setChecked(true);
     };
-    checkAuth();
-    window.addEventListener("storage", checkAuth);
-    window.addEventListener("admin_auth_change", checkAuth);
+    recheck();
+    window.addEventListener(ADMIN_AUTH_EVENT, recheck);
     return () => {
-      window.removeEventListener("storage", checkAuth);
-      window.removeEventListener("admin_auth_change", checkAuth);
+      active = false;
+      window.removeEventListener(ADMIN_AUTH_EVENT, recheck);
     };
   }, []);
 
@@ -80,9 +86,8 @@ export default function AdminDashboardShell({ children }: AdminLayoutProps) {
     setLoginError("");
     setResetSent("");
 
-    const result = await verifyAdminPassword(passwordInput.trim(), emailInput.trim() || undefined);
+    const result = await signInAdmin({ email: emailInput.trim(), password: passwordInput.trim() });
     if (result.success) {
-      setAdminAuthToken(passwordInput.trim());
       setIsLoggedIn(true);
       setPasswordInput("");
     } else {
@@ -118,13 +123,15 @@ export default function AdminDashboardShell({ children }: AdminLayoutProps) {
     }
   };
 
-  const handleLogout = () => {
-    clearAdminAuthToken();
+  const handleLogout = async () => {
+    await signOutAdmin();
     setIsLoggedIn(false);
   };
 
-  // 1. Initial mounting skeleton to prevent content flash
-  if (!mounted) {
+  if (isResetPage) return <>{children}</>;
+
+  // 1. Hold the screen until the server has confirmed the session
+  if (!checked) {
     return (
       <div className="min-h-screen bg-background text-foreground flex items-center justify-center p-4">
         <div className="flex flex-col items-center gap-3">
@@ -486,9 +493,9 @@ export default function AdminDashboardShell({ children }: AdminLayoutProps) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+      <div className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
         {children}
-      </main>
+      </div>
     </div>
   );
 }

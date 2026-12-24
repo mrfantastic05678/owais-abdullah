@@ -3,22 +3,19 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { 
-  ArrowRight, 
+import {
+  ArrowRight,
   ArrowUpRight,
-  Bot, 
-  Code2, 
+  Bot,
   GraduationCap,
-  Linkedin, 
-  Github, 
-  Mail, 
+  Linkedin,
+  Github,
+  Mail,
   ChevronDown,
   Mic,
-  Sparkles
 } from "lucide-react";
 import { profile } from "@/data/profile";
 import TiltCard from "@/components/ui/TiltCard";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 
 export default function Hero() {
   return (
@@ -53,15 +50,15 @@ export default function Hero() {
           {/* Master Headline: Large, Bold, Immediate 5-second clarity */}
           <div className="space-y-5">
             <h1 style={{ ["--rise-delay" as string]: "80ms" }} className="hero-rise text-[clamp(1.85rem,9vw,2.4rem)] sm:text-5xl md:text-[3.4rem] xl:text-[3.75rem] font-semibold leading-[1.04] text-foreground [text-wrap:initial]">
-              I build{" "}
+              I Build{" "}
               <span className="text-accent-text">
-                AI agents
+                AI Agents
               </span>
               <br className="hidden sm:block" />
-              {" "}&amp; production&#8209;ready{" "}
+              {" "}&amp; Production&#8209;Ready{" "}
               <br className="hidden sm:block" />
               <span className="text-accent-text">
-                web apps
+                Web Apps
               </span>
               .
             </h1>
@@ -78,14 +75,14 @@ export default function Hero() {
                 href="#contact"
                 className="col-span-2 sm:col-span-1 justify-center px-7 py-3.5 rounded-xl text-[15px] sm:text-sm font-semibold bg-accent text-accent-foreground hover:bg-accent-hover shadow-lg shadow-accent/20 hover:-translate-y-0.5 transition-[transform,background-color] duration-300 ease-out-expo flex items-center gap-2 group"
               >
-                <SplitFlapLabel primary="Start a Project" secondary="Let's Build It" />
+                <span>Start a project</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </Link>
               <Link
                 href="#projects"
                 className="justify-center px-4 sm:px-7 py-3.5 rounded-xl text-sm font-semibold text-foreground bg-card hover:bg-muted border border-border hover:border-accent/50 hover:-translate-y-0.5 transition-all duration-300 ease-out-expo flex items-center gap-2 group"
               >
-                <SplitFlapLabel primary="View Projects" secondary="Explore Builds" />
+                <span>View Projects</span>
                 <ArrowUpRight className="w-4 h-4 text-muted-foreground group-hover:text-accent-text transition-colors" />
               </Link>
               <button
@@ -103,7 +100,7 @@ export default function Hero() {
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
                 <Mic className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                <SplitFlapLabel primary="Talk to My AI" secondary="Live Voice" />
+                <span>Talk to My AI</span>
               </button>
             </div>
           </div>

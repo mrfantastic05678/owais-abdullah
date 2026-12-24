@@ -1,4 +1,6 @@
 // app/stack/[slug]/page.tsx
+import { JsonLd } from "@/components/JsonLd";
+import { DEFAULT_OG_IMAGE, metaDescription, pageTitle } from "@/lib/seo";
 import { client } from '@/sanity/lib/client'
 import { toolReviewBySlugQuery, allToolSlugsQuery } from '@/lib/sanity/queries'
 import { ToolReview } from '@/types/stack'
@@ -7,7 +9,6 @@ import { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
 import { notFound } from 'next/navigation'
-import SplitFlapLabel from '@/components/ui/SplitFlapLabel'
 
 interface Props {
   params: Promise<{ slug: string }>
@@ -27,8 +28,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   if (!tool) return {}
 
-  const title = `${tool.name} Review: Why I Use It in Production | Owais Abdullah`
-  const description = tool.useCase.slice(0, 160)
+  const title = pageTitle(`${tool.name} Review: Why I Use It in Production`, `${tool.name} Review`)
+  const description = metaDescription(tool.useCase)
 
   return {
     title,
@@ -40,6 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url: `https://owaisabdullah.dev/stack/${tool.slug.current}`,
       siteName: 'Owais Abdullah',
       locale: 'en_US',
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: 'summary_large_image',
@@ -122,14 +124,8 @@ export default async function ToolReviewPage({ params }: Props) {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
+      <JsonLd data={breadcrumbJsonLd} />
 
       <div className="max-w-3xl mx-auto px-6 pt-6 pb-20 md:pt-8">
         {/* Breadcrumb */}
@@ -150,7 +146,7 @@ export default async function ToolReviewPage({ params }: Props) {
                 alt={`${tool.name} logo`}
                 width={64}
                 height={64}
-                className="rounded-xl border border-border bg-card p-1 shadow-xs"
+                className="rounded-xl border border-border bg-card p-1"
               />
             )}
             <div>
@@ -160,16 +156,16 @@ export default async function ToolReviewPage({ params }: Props) {
           </div>
 
           <div className="flex flex-wrap gap-3 text-sm">
-            <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border text-xs font-mono font-medium">
+            <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border text-xs font-medium">
               {tool.stackLayer}
             </span>
-            <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border text-xs font-mono font-medium">
+            <span className="px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border text-xs font-medium">
               Rating: {tool.myRating}/5
             </span>
             {tool.projectsUsingIt?.map((project) => (
               <span
                 key={project}
-                className="px-3 py-1 rounded-full bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20 text-xs font-mono font-medium"
+                className="px-3 py-1 rounded-full bg-accent-soft text-accent-text border border-accent/25 text-xs font-medium"
               >
                 {project}
               </span>
@@ -180,7 +176,7 @@ export default async function ToolReviewPage({ params }: Props) {
         {/* Review Body */}
         <article className="space-y-10">
           {/* Why I Use It */}
-          <section className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-sm">
+          <section className="p-6 rounded-2xl border border-border bg-card shadow-sm">
             <h2 className="text-lg font-semibold mb-3 text-foreground">
               Why I Use It
             </h2>
@@ -189,9 +185,9 @@ export default async function ToolReviewPage({ params }: Props) {
 
           {/* Client Fit */}
           {tool.clientFit && (
-            <section className="p-6 rounded-2xl border border-teal-500/30 bg-teal-500/5 dark:bg-[#071F22] shadow-sm">
-              <h2 className="text-lg font-semibold mb-3 text-teal-700 dark:text-teal-400">
-                When I Recommend It to a Client
+            <section className="p-6 rounded-2xl border border-accent/25 bg-accent-soft shadow-sm">
+              <h2 className="text-lg font-semibold mb-3 text-accent-text">
+                When I Recommend It To A Client
               </h2>
               <p className="text-muted-foreground leading-relaxed">{tool.clientFit}</p>
             </section>
@@ -199,7 +195,7 @@ export default async function ToolReviewPage({ params }: Props) {
 
           {/* Full Review */}
           {tool.body && tool.body.length > 0 && (
-            <section className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-sm">
+            <section className="p-6 rounded-2xl border border-border bg-card shadow-sm">
               <h2 className="text-lg font-semibold mb-3 text-foreground">
                 Full Review
               </h2>
@@ -217,16 +213,16 @@ export default async function ToolReviewPage({ params }: Props) {
               rel="noopener noreferrer"
               className="group px-5 py-2.5 rounded-xl bg-accent hover:bg-accent-hover text-accent-foreground font-medium transition shadow-sm"
             >
-              <SplitFlapLabel primary="Visit Website" secondary="Open Official Site" />
+              <span>Visit Website</span>
             </a>
             {tool.githubUrl && (
               <a
                 href={tool.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#10343A] bg-white dark:bg-[#081B1E] hover:bg-slate-100 dark:hover:bg-muted text-foreground transition"
+                className="group px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition"
               >
-                <SplitFlapLabel primary="GitHub" secondary="View Source" />
+                <span>GitHub</span>
               </a>
             )}
             {tool.docsUrl && (
@@ -234,9 +230,9 @@ export default async function ToolReviewPage({ params }: Props) {
                 href={tool.docsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group px-5 py-2.5 rounded-xl border border-slate-200 dark:border-[#10343A] bg-white dark:bg-[#081B1E] hover:bg-slate-100 dark:hover:bg-muted text-foreground transition"
+                className="group px-5 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground transition"
               >
-                <SplitFlapLabel primary="Documentation" secondary="Read Docs" />
+                <span>Documentation</span>
               </a>
             )}
           </section>
@@ -251,7 +247,7 @@ export default async function ToolReviewPage({ params }: Props) {
             href="/contact"
             className="group inline-flex items-center gap-2 px-6 py-3 bg-accent hover:bg-accent-hover text-accent-foreground rounded-xl font-medium transition shadow-md"
           >
-            <SplitFlapLabel primary="Let's Talk" secondary="Build With This" />
+            <span>Let&apos;s Talk</span>
           </Link>
         </section>
 
@@ -260,18 +256,18 @@ export default async function ToolReviewPage({ params }: Props) {
           <h2 className="text-lg font-semibold mb-4 text-foreground">
             Technical Details
           </h2>
-          <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-sm">
+          <div className="p-6 rounded-2xl border border-border bg-card shadow-sm">
             <dl className="grid md:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-muted-foreground text-xs uppercase font-mono">Category</dt>
+                <dt className="text-muted-foreground text-sm">Category</dt>
                 <dd className="text-foreground font-medium mt-0.5">{tool.stackLayer}</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-xs uppercase font-mono">Rating</dt>
+                <dt className="text-muted-foreground text-sm">Rating</dt>
                 <dd className="text-foreground font-medium mt-0.5">{tool.myRating}/5</dd>
               </div>
               <div>
-                <dt className="text-muted-foreground text-xs uppercase font-mono">Last Updated</dt>
+                <dt className="text-muted-foreground text-sm">Last Updated</dt>
                 <dd className="text-foreground font-medium mt-0.5">
                   {new Date(tool.dateAdded).toLocaleDateString('en-US', {
                     year: 'numeric',
@@ -282,7 +278,7 @@ export default async function ToolReviewPage({ params }: Props) {
               </div>
               {tool.projectsUsingIt && tool.projectsUsingIt.length > 0 && (
                 <div>
-                  <dt className="text-muted-foreground text-xs uppercase font-mono">Used In</dt>
+                  <dt className="text-muted-foreground text-sm">Used In</dt>
                   <dd className="text-foreground font-medium mt-0.5">
                     {tool.projectsUsingIt.join(', ')}
                   </dd>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { JsonLd } from "@/components/JsonLd";
 import { services } from '@/data/services';
 
 interface JsonLdSchemaProps {
@@ -303,11 +304,7 @@ const JsonLdSchema: React.FC<JsonLdSchemaProps> = ({ type, pageUrl, faqs }) => {
   return (
     <>
       {schemas.map((schema, index) => (
-        <script
-          key={index}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
+        <JsonLd key={index} data={schema} />
       ))}
     </>
   );

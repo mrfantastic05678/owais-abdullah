@@ -4,10 +4,10 @@ import { getResend, FROM_ADDRESS, TO_ADDRESS } from "@/lib/email/clients";
 import { contactEmailHtml, contactEmailText } from "@/lib/email/contact-template";
 import {
   ChatRequestSchema,
-  checkRateLimit,
   detectPromptInjection,
   sanitizeUserMessage,
 } from "@/lib/chat-security";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getCanonicalAgentInstructions } from "@/lib/canonical-context";
 import {
   AGENT_FUNCTION_DECLARATIONS,
@@ -129,13 +129,10 @@ async function callDirectGoogleGenAI(
 }
 
 export async function POST(request: NextRequest) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    request.headers.get("x-real-ip") ??
-    "127.0.0.1";
+  const ip = getClientIp(request.headers);
 
   // 1. Rate Limiting Protection (Max 15 chat turns per IP per minute)
-  if (checkRateLimit(ip, 15, 60_000)) {
+  if (checkRateLimit(`chat:${ip}`, 15, 60_000)) {
     return NextResponse.json(
       { error: "Too many messages in a short time. Please wait a minute and try again." },
       { status: 429 }

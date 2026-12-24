@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { FaArrowRight } from "react-icons/fa";
 import OverlappingSlider from "./OverlappingSlider";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 
 
 
@@ -47,16 +46,12 @@ const BlogSectionContent = ({ blogs, showViewAll = false }: { blogs: PostCard[];
             transition={{ duration: 0.6, delay: 0.3 }}
             className="flex justify-center mt-12"
           >
-            <Link href="/blog">
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="group inline-flex items-center gap-2 px-8 py-3 text-foreground bg-card border-2 border-border hover:border-signal-500 rounded-md font-medium transition-colors duration-300 shadow-lg"
-              >
-                <SplitFlapLabel primary="View All Posts" secondary="See every article" className="min-w-[9.5rem]" />
+            <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+              <Link href="/blog" className="group inline-flex items-center gap-2 px-8 py-3 text-foreground bg-card border-2 border-border hover:border-signal-500 rounded-md font-medium transition-colors duration-300 shadow-lg">
+                <span>View All Posts</span>
                 <FaArrowRight />
-              </motion.button>
-            </Link>
+              </Link>
+            </motion.div>
           </motion.div>}
         </>
       )}

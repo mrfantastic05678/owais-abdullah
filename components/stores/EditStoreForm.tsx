@@ -2,7 +2,7 @@
 
 import React, { useState, useActionState } from "react";
 import { updateStoreAction, ActionResult } from "@/app/actions/directory";
-import { DirectoryStore } from "@/schema/directory";
+import type { PublicStore } from "@/lib/directory/public-store";
 import {
   CheckCircle,
   AlertCircle,
@@ -12,8 +12,7 @@ import {
   ExternalLink,
   Sparkles,
   Palette,
-  Image as ImageIcon,
-  Layers,
+  Image as   Layers,
   Tag,
   Info,
   Smartphone,
@@ -27,8 +26,8 @@ import Link from "next/link";
 import Image from "next/image";
 
 interface EditStoreFormProps {
-  store: DirectoryStore;
-  providedToken?: string;
+  store: PublicStore;
+  providedToken: string;
 }
 
 const PRESET_COLORS = [
@@ -48,7 +47,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
     null
   );
 
-  const activeToken = providedToken || store.editToken || "";
+  const activeToken = providedToken;
   const [tokenCopied, setTokenCopied] = useState(false);
 
   // Live state for interactive preview
@@ -107,7 +106,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
       {/* Secret Edit Token Access Verification (Copy-Only) */}
       <div className="rounded-2xl border border-border bg-muted/40 p-4 sm:p-5 space-y-2.5 shadow-xs">
         <div className="flex items-center justify-between">
-          <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+          <label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
             <Lock className="h-3.5 w-3.5 text-primary" />
             Owner Verification Token
           </label>
@@ -333,7 +332,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
         <div className="pt-4 border-t border-border space-y-4">
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-sm font-semibold text-foreground">
                 Live Store Page Preview
               </span>
               <p className="text-[11px] text-muted-foreground">
@@ -514,7 +513,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
                         {/* Tagline */}
                         {tagline && (
                           <p className="text-sm font-medium text-foreground/90 italic pt-0.5">
-                            "{tagline}"
+                            &quot;{tagline}&quot;
                           </p>
                         )}
 
@@ -740,7 +739,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
                           {/* Tagline */}
                           {tagline && (
                             <p className="text-xs font-medium text-foreground/90 italic line-clamp-2">
-                              "{tagline}"
+                              &quot;{tagline}&quot;
                             </p>
                           )}
                         </div>
@@ -795,7 +794,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
 
                     {/* Mobile About & Details Cards */}
                     <div className="rounded-2xl border border-border bg-card p-3.5 space-y-2 text-xs">
-                      <h5 className="font-bold text-foreground">About the Brand</h5>
+                      <h5 className="font-bold text-foreground">About The Brand</h5>
                       <p className="text-muted-foreground leading-relaxed line-clamp-3 text-[11px]">
                         {store.description}
                       </p>
@@ -806,7 +805,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
                       className="rounded-2xl border bg-muted/30 p-3.5 space-y-2 text-[11px]"
                       style={{ borderColor: `${themeColor}25` }}
                     >
-                      <h5 className="font-bold text-foreground uppercase tracking-wider text-[10px] text-muted-foreground">
+                      <h5 className="font-semibold text-foreground text-xs">
                         Store Details
                       </h5>
                       <div className="flex items-center justify-between border-b border-border/50 pb-1.5">
@@ -894,7 +893,7 @@ export const EditStoreForm: React.FC<EditStoreFormProps> = ({ store, providedTok
 
         {/* Social Links */}
         <div className="space-y-3">
-          <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h3 className="text-sm font-semibold text-foreground">
             Official Social Media Links
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

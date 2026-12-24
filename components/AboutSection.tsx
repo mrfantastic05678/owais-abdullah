@@ -8,21 +8,21 @@ import { Reveal, RevealGroup, RevealItem } from "@/components/ui/Reveal";
 const PILLARS = [
   {
     number: "01",
-    title: "Spec-first engineering",
+    title: "Spec-First Engineering",
     description:
       "Before writing code, we define database schemas, agent loops, failure modes, and tool parameters. Zero improvisation.",
     icon: Zap,
   },
   {
     number: "02",
-    title: "Digital FTEs in production",
+    title: "Digital FTEs In Production",
     description:
       "Autonomous AI employees backed by Claude Code, OpenAI Agents SDK, and MCP tools that run business workflows 24/7.",
     icon: Bot,
   },
   {
     number: "03",
-    title: "Full-stack SaaS architecture",
+    title: "Full-Stack SaaS Architecture",
     description:
       "High-performance Next.js platforms with serverless Postgres, BetterAuth, Stripe payments, and Inngest queues.",
     icon: Layers,
@@ -40,15 +40,15 @@ const COMPARISON = [
 
 export default function AboutSection() {
   return (
-    <section id="about" className="relative max-w-6xl mx-auto px-5 sm:px-6 py-24 sm:py-32 space-y-20 sm:space-y-24">
+    <section id="about" className="relative max-w-6xl mx-auto px-5 sm:px-6 py-16 sm:py-24 space-y-12 sm:space-y-20">
       {/* Statement */}
       <RevealGroup className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-end" gap={0.12}>
         <RevealItem className="lg:col-span-8">
-          <span className="text-sm font-medium text-accent-text">Engineering philosophy</span>
+          <span className="text-sm font-medium text-accent-text">Engineering Philosophy</span>
           <h2 className="mt-3 text-4xl sm:text-5xl lg:text-[3.5rem] leading-[1.05] text-foreground">
-            Spec-driven developer.
+            Spec-Driven Developer.
             <br />
-            <span className="text-muted-foreground">AI agent engineer.</span>
+            <span className="text-muted-foreground">AI Agent Engineer.</span>
           </h2>
         </RevealItem>
         <RevealItem as="div" className="lg:col-span-4">
@@ -60,14 +60,14 @@ export default function AboutSection() {
       </RevealGroup>
 
       {/* Pillars: open editorial row, hairline above each */}
-      <RevealGroup className="grid md:grid-cols-3 gap-10 md:gap-8 lg:gap-12" gap={0.1}>
+      <RevealGroup className="grid md:grid-cols-3 gap-8 lg:gap-12" gap={0.1}>
         {PILLARS.map(({ number, title, description, icon: Icon }) => (
           <RevealItem key={title} className="group border-t border-border pt-6">
             <div className="flex items-center justify-between">
-              <span className="font-mono text-sm text-accent-text">{number}</span>
+              <span className="text-sm font-medium tabular-nums text-accent-text">{number}</span>
               <Icon className="w-5 h-5 text-muted-foreground transition-colors duration-300 group-hover:text-accent-text" />
             </div>
-            <h3 className="mt-6 text-xl font-semibold tracking-tight text-foreground">{title}</h3>
+            <h3 className="mt-3 sm:mt-6 text-xl font-semibold tracking-tight text-foreground">{title}</h3>
             <p className="mt-3 text-[15px] text-muted-foreground leading-relaxed">{description}</p>
           </RevealItem>
         ))}
@@ -78,7 +78,7 @@ export default function AboutSection() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-              Human employee vs Digital FTE
+              Human Employee Vs Digital FTE
             </h3>
             <p className="mt-2 text-sm text-muted-foreground max-w-lg leading-relaxed">
               Why founders and operations teams hand repetitive manual workflows to spec-driven agents.
@@ -93,10 +93,10 @@ export default function AboutSection() {
         {/* Phones: one stacked row per metric, the agent's answer highlighted */}
         <dl className="mt-8 divide-y divide-border/60 sm:hidden">
           {COMPARISON.map(({ label, human, fte }) => (
-            <div key={label} className="py-4 first:pt-0">
-              <dt className="text-xs font-medium uppercase tracking-[0.12em] text-muted-foreground">{label}</dt>
-              <dd className="mt-2 text-sm text-muted-foreground line-through decoration-muted-foreground/40">{human}</dd>
-              <dd className="mt-1.5 flex items-start gap-2 text-[15px] font-medium text-foreground">
+            <div key={label} className="py-3 first:pt-0">
+              <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground line-through decoration-muted-foreground/40">{human}</dd>
+              <dd className="mt-1 flex items-start gap-2 text-[15px] font-medium text-foreground">
                 <Check className="w-4 h-4 mt-0.5 text-accent-text shrink-0" strokeWidth={2.5} />
                 {fte}
               </dd>

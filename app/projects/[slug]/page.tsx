@@ -1,15 +1,15 @@
+import { JsonLd } from "@/components/JsonLd";
+import { titleCase } from "@/lib/title-case";
+import { metaDescription, pageTitle } from "@/lib/seo";
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
-  showcaseProjects,
   getShowcaseProject,
   getAllShowcaseSlugs
 } from "@/data/showcaseProjects";
 import CodeBlock from "@/components/CodeBlock";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import {
   FaArrowLeft,
   FaLock,
@@ -39,16 +39,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!project) {
     return {
-      title: "Project Not Found | Owais Abdullah",
+      title: "Project Not Found",
       description: "The requested project could not be found."
     };
   }
 
   const title = `${project.title}: ${project.tagline} | Owais Abdullah`;
-  const description = `${project.description.slice(0, 155)}... Free alternative to ${project.alternativeTo.slice(0, 3).join(", ")}.`;
+  const description = metaDescription(project.description);
 
   return {
-    title,
+    title: pageTitle(`${project.title}: ${project.tagline}`, project.title),
     description,
     keywords: [
       ...project.keywords,
@@ -67,7 +67,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       type: "article",
       images: [
         {
-          url: project.image || "/assets/owais-abdullah-og.png",
+          url: project.image || "/assets/owais-abdullah-og.jpg",
           width: 1200,
           height: 630,
           alt: project.title
@@ -78,7 +78,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       card: "summary_large_image",
       title,
       description,
-      images: [project.image || "/assets/owais-abdullah-og.png"]
+      images: [project.image || "/assets/owais-abdullah-og.jpg"]
     },
     alternates: {
       canonical: `https://owaisabdullah.dev/projects/${project.slug}`,
@@ -145,11 +145,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
     <article className="min-h-screen pt-6 md:pt-8 pb-20 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto">
       {/* JSON-LD Rich Snippet */}
       {jsonLd.map((schema, idx) => (
-        <script
-          key={idx}
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-        />
+        <JsonLd key={idx} data={schema} />
       ))}
 
       {/* Breadcrumb Navigation */}
@@ -172,16 +168,16 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       {/* Hero Header */}
       <header className="border border-border/80 bg-card/60 backdrop-blur-md rounded-2xl p-6 sm:p-10 shadow-xl mb-12">
         <div className="flex flex-wrap items-center gap-2 mb-4">
-          <span className="bg-accent/10 border border-accent/30 text-accent text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
+          <span className="bg-accent/10 border border-accent/30 text-accent text-xs font-semibold px-3 py-1 rounded-full">
             {project.category}
           </span>
           {project.isPrivateRepo ? (
-            <span className="bg-amber-500/10 border border-amber-500/30 text-amber-600 dark:text-amber-400 text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
+            <span className="bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5">
               <FaLock className="w-3 h-3" />
               Private Core / Client Architecture
             </span>
           ) : (
-            <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs font-semibold px-3 py-1 rounded-full">
+            <span className="bg-accent-soft border border-accent/30 text-accent-text text-xs font-semibold px-3 py-1 rounded-full">
               Free for Personal Use
             </span>
           )}
@@ -191,7 +187,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-bold text-foreground tracking-tight mb-4">
-          {project.title}
+          {titleCase(project.title)}
         </h1>
         <p className="text-lg sm:text-xl text-muted-foreground leading-relaxed mb-6">
           {project.tagline}
@@ -223,7 +219,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
         {/* Alternative To Pill Strip */}
         {project.alternativeTo && project.alternativeTo.length > 0 && (
           <div className="bg-muted/40 border border-border/60 rounded-xl p-4 mb-6">
-            <p className="text-xs uppercase tracking-wider font-semibold text-accent mb-2">
+            <p className="text-sm font-medium text-accent-text mb-2">
               Free &amp; Open Architecture Alternative To:
             </p>
             <div className="flex flex-wrap gap-2">
@@ -232,7 +228,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
                   key={i}
                   className="bg-card border border-border text-foreground text-xs font-medium px-2.5 py-1 rounded-md"
                 >
-                  ⚡ {alt}
+                  {alt}
                 </span>
               ))}
             </div>
@@ -249,7 +245,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
               className="group inline-flex items-center gap-2 bg-foreground text-background font-medium px-5 py-2.5 rounded-lg hover:bg-foreground/90 transition-all shadow-md text-sm"
             >
               <FaGithub className="w-4 h-4 shrink-0" />
-              <SplitFlapLabel primary="View Source on GitHub" secondary="Browse Repository" className="min-w-[11.5rem]" />
+              <span>View Source on GitHub</span>
             </a>
           ) : project.isPrivateRepo ? (
             <Link
@@ -257,7 +253,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
               className="group inline-flex items-center gap-2 bg-card border border-border text-foreground font-medium px-5 py-2.5 rounded-lg hover:bg-muted transition-all shadow-sm text-sm"
             >
               <FaLock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <SplitFlapLabel primary="Request Architecture Access" secondary="Book Spec Review" className="min-w-[13.5rem]" />
+              <span>Request Architecture Access</span>
             </Link>
           ) : null}
           {project.liveUrl && (
@@ -268,34 +264,34 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
               className="group inline-flex items-center gap-2 border border-accent text-accent font-medium px-5 py-2.5 rounded-lg hover:bg-accent/10 transition-all text-sm"
             >
               <FaExternalLinkAlt className="w-3.5 h-3.5 shrink-0" />
-              <SplitFlapLabel primary="Launch Live App" secondary="Open Production URL" className="min-w-[9rem]" />
+              <span>Launch Live App</span>
             </a>
           )}
           <a
             href="#setup"
             className="text-muted-foreground hover:text-foreground text-sm font-medium px-3 py-2 transition-colors"
           >
-            How to Setup ↓
+            How To Set Up ↓
           </a>
         </div>
       </header>
 
       {/* Cost & Savings Comparison Card */}
       {project.pricingComparison && (
-        <section className="mb-12 border border-emerald-500/20 bg-emerald-500/5 rounded-2xl p-6 sm:p-8">
+        <section className="mb-12 border border-accent/30 bg-accent-soft rounded-2xl p-6 sm:p-8">
           <h2 className="text-xl font-semibold text-foreground mb-4 flex items-center gap-2">
-            <span className="text-emerald-500">💰</span> Value &amp; Cost Savings Comparison
+            Value &amp; Cost Savings Comparison
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
             <div className="bg-card/70 border border-border/70 rounded-xl p-4">
-              <p className="text-muted-foreground text-xs uppercase font-medium mb-1">Traditional Industry Solution</p>
+              <p className="text-muted-foreground text-sm mb-1">Traditional Industry Solution</p>
               <p className="font-semibold text-foreground text-base mb-1">{project.pricingComparison.traditionalTool}</p>
-              <p className="text-red-500 font-mono font-medium">{project.pricingComparison.traditionalCost}</p>
+              <p className="text-red-600 dark:text-red-400 font-medium">{project.pricingComparison.traditionalCost}</p>
             </div>
-            <div className="bg-card/70 border border-emerald-500/30 rounded-xl p-4">
-              <p className="text-emerald-600 dark:text-emerald-400 text-xs uppercase font-medium mb-1">This Project (By Owais Abdullah)</p>
+            <div className="bg-card/70 border border-accent/30 rounded-xl p-4">
+              <p className="text-accent-text text-sm mb-1">This Project (By Owais Abdullah)</p>
               <p className="font-semibold text-foreground text-base mb-1">{project.pricingComparison.thisProjectCost}</p>
-              <p className="text-emerald-600 dark:text-emerald-400 font-semibold">{project.pricingComparison.savings}</p>
+              <p className="text-accent-text font-semibold">{project.pricingComparison.savings}</p>
             </div>
           </div>
         </section>
@@ -305,7 +301,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       <section className="mb-14">
         <div className="mb-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-            <span>🎯</span> Pain Points Solved
+            Pain Points Solved
           </h2>
           <p className="text-muted-foreground text-sm sm:text-base">
             Why this project was built and the operational friction it eliminates:
@@ -321,14 +317,14 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
               <div className="flex items-start gap-2.5 mb-3">
                 <FaExclamationTriangle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs uppercase font-semibold text-amber-600 dark:text-amber-400 tracking-wider">The Problem</p>
+                  <p className="text-sm font-medium text-amber-700 dark:text-amber-400">The Problem</p>
                   <p className="text-sm text-muted-foreground mt-1">{item.problem}</p>
                 </div>
               </div>
               <div className="flex items-start gap-2.5 pt-3 border-t border-border/40">
-                <FaCheckCircle className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                <FaCheckCircle className="w-4 h-4 text-accent-text shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs uppercase font-semibold text-emerald-600 dark:text-emerald-400 tracking-wider">The Solution</p>
+                  <p className="text-sm font-medium text-accent-text">The Solution</p>
                   <p className="text-sm text-foreground font-medium mt-1">{item.solution}</p>
                 </div>
               </div>
@@ -340,7 +336,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       {/* Core Features */}
       <section className="mb-14">
         <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-6 flex items-center gap-2">
-          <span>⚡</span> Core Capabilities &amp; Architecture
+          Core Capabilities &amp; Architecture
         </h2>
         <div className="border border-border/80 bg-card/40 rounded-2xl p-6 sm:p-8 mb-6">
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed mb-6">
@@ -349,7 +345,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
           <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {project.keyFeatures.map((feat, idx) => (
               <li key={idx} className="flex items-start gap-2 text-sm text-foreground">
-                <span className="text-accent font-bold mt-0.5">✔</span>
+                <FaCheckCircle className="w-3.5 h-3.5 text-accent shrink-0 mt-1" />
                 <span>{feat}</span>
               </li>
             ))}
@@ -358,11 +354,11 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
 
         {/* Tech Stack Pills */}
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-muted-foreground uppercase mr-2">Built With:</span>
+          <span className="text-sm font-medium text-muted-foreground mr-2">Built with</span>
           {project.techStack.map((tech, i) => (
             <span
               key={i}
-              className="bg-muted text-muted-foreground font-mono text-xs px-2.5 py-1 rounded-md border border-border/50"
+              className="bg-muted text-muted-foreground text-xs px-2.5 py-1 rounded-md border border-border/50"
             >
               {tech}
             </span>
@@ -374,7 +370,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       <section id="setup" className="mb-14 scroll-mt-20">
         <div className="mb-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-            <span>🛠️</span> How to Setup &amp; Run Locally
+            How To Set Up &amp; Run Locally
           </h2>
           <p className="text-muted-foreground text-sm">
             Quick-start guide to clone, configure, and execute this project in your own environment:
@@ -396,10 +392,10 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
 
           {/* Environment Variables Table if present */}
           {project.setupGuide.envVars && project.setupGuide.envVars.length > 0 && (
-            <div className="mb-6 overflow-x-auto">
+            <div className="mb-6 overflow-x-auto" tabIndex={0} role="region" aria-label="Environment variables">
               <h3 className="text-base font-semibold text-foreground mb-3">Key Environment Variables (.env)</h3>
               <table className="w-full text-left text-xs border border-border rounded-lg overflow-hidden">
-                <thead className="bg-muted text-muted-foreground uppercase font-semibold">
+                <thead className="bg-muted text-muted-foreground font-semibold">
                   <tr>
                     <th className="p-2.5">Variable</th>
                     <th className="p-2.5">Description</th>
@@ -442,7 +438,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       <section className="mb-14">
         <div className="mb-6">
           <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-2 flex items-center gap-2">
-            <span>🗺️</span> Project Roadmap &amp; Planned Improvements
+            Project Roadmap &amp; Planned Improvements
           </h2>
           <p className="text-muted-foreground text-sm">
             Current release progress and planned future enhancements:
@@ -452,8 +448,8 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
         <div className="space-y-3">
           {project.roadmap.map((item, idx) => {
             const statusConfig = {
-              completed: { badge: "Completed", class: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30" },
-              "in-progress": { badge: "In Progress", class: "bg-amber-500/10 text-amber-500 border-amber-500/30" },
+              completed: { badge: "Completed", class: "bg-accent-soft text-accent-text border-accent/30" },
+              "in-progress": { badge: "In Progress", class: "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30" },
               planned: { badge: "Planned", class: "bg-muted text-muted-foreground border-border/60" }
             }[item.status];
 
@@ -463,7 +459,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
                 className="border border-border/70 bg-card/40 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
               >
                 <div>
-                  <h3 className="text-base font-semibold text-foreground mb-1">{item.milestone}</h3>
+                  <h3 className="text-base font-semibold text-foreground mb-1">{titleCase(item.milestone)}</h3>
                   <p className="text-sm text-muted-foreground">{item.description}</p>
                 </div>
                 <span className={`text-xs px-3 py-1 rounded-full border font-medium self-start sm:self-center shrink-0 ${statusConfig.class}`}>
@@ -484,7 +480,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
         <p className="text-sm text-muted-foreground leading-relaxed mb-4">
           {project.licenseDetails}
         </p>
-        <div className="bg-card border border-border/60 rounded-xl p-3 text-xs text-foreground/90 font-mono">
+        <div className="bg-card border border-border/60 rounded-xl p-3 text-xs text-foreground/90">
           Required Attribution Notice: &quot;Built by Owais Abdullah (https://github.com/MrOwaisAbdullah)&quot;
         </div>
       </section>
@@ -492,7 +488,7 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
       {/* Call to Action: Hire / Collaborate */}
       <footer className="border border-accent/30 bg-accent/5 rounded-2xl p-8 text-center">
         <h2 className="text-2xl font-bold text-foreground mb-2">
-          Need a Custom AI Employee or Production Implementation?
+          Need A Custom AI Employee Or Production Implementation?
         </h2>
         <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto mb-6">
           I design and deploy custom Digital FTEs, multi-agent pipelines, and spec-driven SaaS architectures tailored for agencies, e-commerce brands, and startups.
@@ -502,13 +498,13 @@ export default async function ProjectShowcasePage({ params }: PageProps) {
             href="/contact"
             className="group inline-flex items-center justify-center bg-accent text-accent-foreground font-semibold px-6 py-3 rounded-lg hover:bg-accent/90 transition-colors text-sm shadow-md min-w-[14rem]"
           >
-            <SplitFlapLabel primary="Hire Owais for Your Project" secondary="Book Architecture Call" className="min-w-[13.5rem]" />
+            <span>Hire Owais for Your Project</span>
           </Link>
           <Link
             href="/services/digital-fte"
             className="group inline-flex items-center justify-center border border-border bg-card text-foreground font-medium px-6 py-3 rounded-lg hover:bg-muted transition-colors text-sm min-w-[14rem]"
           >
-            <SplitFlapLabel primary="Explore Digital FTE Services" secondary="See Agent Capabilities" className="min-w-[13.5rem]" />
+            <span>Explore Digital FTE Services</span>
           </Link>
         </div>
       </footer>

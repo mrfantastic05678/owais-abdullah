@@ -175,8 +175,8 @@ function withAlpha(variable: string) {
 
 // This plugin adds each Tailwind color as a global CSS variable, e.g. var(--gray-200).
 function addVariablesForColors({ addBase, theme }: any) {
-  let allColors = flattenColorPalette(theme("colors"));
-  let newVars = Object.fromEntries(
+  const allColors = flattenColorPalette(theme("colors"));
+  const newVars = Object.fromEntries(
     Object.entries(allColors)
       // Theme tokens already are CSS variables; re-emitting them would self-reference.
       .filter(([, val]) => typeof val === "string" && !val.includes("var(--"))

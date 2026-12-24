@@ -14,9 +14,8 @@ import {
   EyeOff,
   RefreshCw,
   ArrowRight,
-  ExternalLink,
 } from "lucide-react";
-import { setAdminAuthToken } from "@/lib/admin-auth";
+import { announceAdminAuthChange, signInAdmin } from "@/lib/admin-auth";
 
 export default function ResetPasswordClient() {
   const router = useRouter();
@@ -27,7 +26,7 @@ export default function ResetPasswordClient() {
 
   // State
   const [token, setToken] = useState(tokenParam);
-  const [email, setEmail] = useState("mrowaisabdullah@gmail.com");
+  const [email, setEmail] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -49,29 +48,16 @@ export default function ResetPasswordClient() {
     setErrorMessage("");
     setStatusMessage("Verifying secure magic link...");
 
-    try {
-      const res = await fetch("/api/admin/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: authToken }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && data.success) {
-        setAdminAuthToken(data.token || authToken);
-        setIsSuccess(true);
-        setStatusMessage("Vault unlocked! Redirecting to Mission Control...");
-        setTimeout(() => {
-          router.push("/admin/overview");
-        }, 1200);
-      } else {
-        setErrorMessage(data.error || "The magic link is invalid or has expired.");
-      }
-    } catch (err: any) {
-      setErrorMessage(err.message || "Failed to connect to authentication server.");
-    } finally {
-      setLoading(false);
+    const result = await signInAdmin({ token: authToken });
+    if (result.success) {
+      setIsSuccess(true);
+      setStatusMessage("Signed in. Opening the dashboard...");
+      setTimeout(() => router.push("/admin/overview"), 1200);
+    } else {
+      setStatusMessage("");
+      setErrorMessage(result.error || "This link is invalid or has expired.");
     }
+    setLoading(false);
   };
 
   // Request new link
@@ -90,7 +76,7 @@ export default function ResetPasswordClient() {
 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
-        setStatusMessage(`Access link sent! Check ${email.trim()} for your secure 1-click unlock and password reset links.`);
+        setStatusMessage(data.message);
       } else {
         setErrorMessage(data.error || "Could not send link. Please verify your email.");
       }
@@ -108,8 +94,8 @@ export default function ResetPasswordClient() {
       setErrorMessage("Missing security token. Please use the link sent to your email.");
       return;
     }
-    if (newPassword.length < 4) {
-      setErrorMessage("Password must be at least 4 characters long.");
+    if (newPassword.length < 10) {
+      setErrorMessage("Password must be at least 10 characters long.");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -130,7 +116,7 @@ export default function ResetPasswordClient() {
 
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.success) {
-        setAdminAuthToken(newPassword.trim());
+        announceAdminAuthChange();
         setIsSuccess(true);
         setStatusMessage("Administrative password updated! Redirecting to Mission Control...");
         setTimeout(() => {

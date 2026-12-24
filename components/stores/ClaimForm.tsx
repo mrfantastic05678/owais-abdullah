@@ -80,7 +80,7 @@ export const ClaimForm: React.FC<ClaimFormProps> = ({ unclaimedStores, prefilled
           ))}
         </select>
         <p className="text-xs text-muted-foreground">
-          Don't see your store listed?{" "}
+          Don&apos;t see your store listed?{" "}
           <Link href="/stores/submit" className="text-primary hover:underline font-medium">
             Submit a new listing instead.
           </Link>

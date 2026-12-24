@@ -1,31 +1,30 @@
+import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-session";
+import { isGuessableEditToken } from "@/lib/directory/edit-token";
 import * as schema from "@/schema/directory";
 import { eq, desc } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(req: NextRequest, bodyPassword?: string): boolean {
-  // No hardcoded default (previous one is in git history); unset env denies.
-  const serverPassword =
-    process.env.ADMIN_PASSWORD ??
-    process.env.ANALYTICS_PASSWORD;
+/** Unguessable token for the owner's private edit link. */
+function createEditToken(): string {
+  return randomBytes(24).toString("base64url");
+}
 
-  const cookieToken = req.cookies.get("admin_auth_session")?.value;
-  const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
-  const urlPassword = req.nextUrl.searchParams.get("token") || "";
-
-  const password = bodyPassword || authHeader || cookieToken || urlPassword;
-  return Boolean(password && password === serverPassword);
+/** Keeps a working token, but replaces a missing or guessable one. */
+function usableEditToken(store: { slug: string; editToken: string | null }): string {
+  const { slug, editToken } = store;
+  return editToken && !isGuessableEditToken(slug, editToken) ? editToken : createEditToken();
 }
 
 // GET: Return pending submissions, pending claims, and all directory stores
 export async function GET(req: NextRequest) {
   try {
-    if (!checkAuth(req)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
     if (!db) {
       return NextResponse.json({
@@ -98,12 +97,11 @@ export async function GET(req: NextRequest) {
 // POST: Manage Actions (approve-store, reject-store, approve-claim, reject-claim, toggle-claim, delete-store)
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
-    const { password, action } = body;
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
-    if (!checkAuth(req, password)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const body = await req.json();
+    const { action } = body;
 
     if (!db) {
       return NextResponse.json({ error: "Database not connected" }, { status: 500 });
@@ -123,7 +121,7 @@ export async function POST(req: NextRequest) {
         if (!store) return NextResponse.json({ error: "Store not found" }, { status: 404 });
 
         // Generate owner edit token if not set
-        const editToken = store.editToken || `${store.slug}-${Math.random().toString(36).substring(2, 10)}`;
+        const editToken = usableEditToken(store);
 
         await db
           .update(schema.directoryStores)
@@ -173,7 +171,7 @@ export async function POST(req: NextRequest) {
         if (!store) return NextResponse.json({ error: "Store not found" }, { status: 404 });
 
         // Generate owner edit token
-        const editToken = `${store.slug}-${Math.random().toString(36).substring(2, 12)}`;
+        const editToken = createEditToken();
 
         // 1. Mark claim approved
         await db
@@ -238,9 +236,7 @@ export async function POST(req: NextRequest) {
         if (!store) return NextResponse.json({ error: "Store not found" }, { status: 404 });
 
         const nextClaimed = typeof isClaimed === "boolean" ? isClaimed : !store.isClaimed;
-        const editToken = nextClaimed && !store.editToken
-          ? `${store.slug}-${Math.random().toString(36).substring(2, 10)}`
-          : store.editToken;
+        const editToken = nextClaimed ? usableEditToken(store) : store.editToken;
 
         await db
           .update(schema.directoryStores)

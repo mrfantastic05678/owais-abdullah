@@ -31,18 +31,10 @@
       "product_count": 86,
       "api_score": 88,
       "tier": "gold",
-      "pain_signals": ["frequent_new_arrivals", "large_catalog", "active_social", "manual_stock_sync"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Yousuf Farooq",
-      "owner_whatsapp": "+92 321 8291034",
-      "owner_email": "hello@yousufliving.com",
-      "owner_instagram": "@yousufliving",
       "instagram_url": "https://instagram.com/yousufliving",
       "facebook_url": "https://facebook.com/yousufliving",
-      "is_claimed": false,
-      "notes": "Fast-moving handmade decor inventory with custom variants."
+      "is_claimed": false
     },
     {
       "name": "Zaha Atelier",
@@ -56,18 +48,10 @@
       "product_count": 115,
       "api_score": 92,
       "tier": "gold",
-      "pain_signals": ["weekly_drops", "high_variant_count", "active_instagram_reels", "seasonal_surges"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Amina Tariq",
-      "owner_whatsapp": "+92 300 4589211",
-      "owner_email": "contact@zahaatelier.pk",
-      "owner_instagram": "@zahaatelierpk",
       "instagram_url": "https://instagram.com/zahaatelierpk",
       "facebook_url": "https://facebook.com/zahaatelierpk",
-      "is_claimed": true,
-      "notes": "Large catalog update workload during festive pre-orders. Verified & Claimed Store for testing."
+      "is_claimed": true
     },
     {
       "name": "Aura Organics PK",
@@ -81,18 +65,10 @@
       "product_count": 64,
       "api_score": 85,
       "tier": "gold",
-      "pain_signals": ["batch_restocks", "active_customer_dms", "frequent_promotions"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Dr. Sarah Mansoor",
-      "owner_whatsapp": "+92 333 5123987",
-      "owner_email": "info@auraorganicspk.com",
-      "owner_instagram": "@auraorganics.pk",
       "instagram_url": "https://instagram.com/auraorganics.pk",
       "facebook_url": "https://facebook.com/auraorganicspk",
-      "is_claimed": false,
-      "notes": "Strong repurchase rate and frequent product bundle promotions."
+      "is_claimed": false
     },
     {
       "name": "Nishat Linens & Living",
@@ -106,18 +82,10 @@
       "product_count": 140,
       "api_score": 84,
       "tier": "gold",
-      "pain_signals": ["high_sku_count", "size_variant_complexity", "active_facebook_ads"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Bilal Sheikh",
-      "owner_whatsapp": "+92 301 8421098",
-      "owner_email": "support@nishatliving.pk",
-      "owner_instagram": "@nishatliving",
       "instagram_url": "https://instagram.com/nishatliving",
       "facebook_url": "https://facebook.com/nishatliving",
-      "is_claimed": false,
-      "notes": "High variation count per sheet set with continuous inventory adjustments."
+      "is_claimed": false
     },
     {
       "name": "Rawaj Eastern Pret",
@@ -131,18 +99,10 @@
       "product_count": 95,
       "api_score": 90,
       "tier": "gold",
-      "pain_signals": ["biweekly_drops", "high_daily_orders", "fast_inventory_turnover"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Zainab Abbasi",
-      "owner_whatsapp": "+92 312 2490184",
-      "owner_email": "orders@rawajpret.com",
-      "owner_instagram": "@rawajpret",
       "instagram_url": "https://instagram.com/rawajpret",
       "facebook_url": "https://facebook.com/rawajpret",
-      "is_claimed": false,
-      "notes": "Heavy reliance on WhatsApp customer support and rapid SKU updates."
+      "is_claimed": false
     },
     {
       "name": "Velvet & Dew Cosmetics",
@@ -156,18 +116,10 @@
       "product_count": 48,
       "api_score": 82,
       "tier": "gold",
-      "pain_signals": ["viral_tiktok_products", "shade_matrix_sync", "frequent_restocks"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Mahnoor Raza",
-      "owner_whatsapp": "+92 322 7109823",
-      "owner_email": "press@velvetdew.pk",
-      "owner_instagram": "@velvetdewpk",
       "instagram_url": "https://instagram.com/velvetdewpk",
       "facebook_url": "https://facebook.com/velvetdewpk",
-      "is_claimed": false,
-      "notes": "Frequent influencer collaborations driving sudden spikes in demand."
+      "is_claimed": false
     },
     {
       "name": "Khaak Ceramic Studio",
@@ -181,18 +133,10 @@
       "product_count": 52,
       "api_score": 80,
       "tier": "gold",
-      "pain_signals": ["limited_batch_drops", "fast_sellouts", "manual_order_dispatch"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Hamza Alvi",
-      "owner_whatsapp": "+92 345 5901234",
-      "owner_email": "studio@khaakceramics.com",
-      "owner_instagram": "@khaakceramics",
       "instagram_url": "https://instagram.com/khaakceramics",
       "facebook_url": "https://facebook.com/khaakceramics",
-      "is_claimed": false,
-      "notes": "Runs flash sales where collections sell out in hours."
+      "is_claimed": false
     },
     {
       "name": "Sartorial Men PK",
@@ -206,18 +150,10 @@
       "product_count": 78,
       "api_score": 86,
       "tier": "gold",
-      "pain_signals": ["seasonal_wedding_surges", "custom_size_requests", "multi_location_stock"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Usman Chaudhry",
-      "owner_whatsapp": "+92 300 8492019",
-      "owner_email": "care@sartorialmen.pk",
-      "owner_instagram": "@sartorialmenpk",
       "instagram_url": "https://instagram.com/sartorialmenpk",
       "facebook_url": "https://facebook.com/sartorialmenpk",
-      "is_claimed": false,
-      "notes": "Heavy wedding season demand requiring real-time inventory management."
+      "is_claimed": false
     },
     {
       "name": "Botanica Skincare",
@@ -231,18 +167,10 @@
       "product_count": 58,
       "api_score": 83,
       "tier": "gold",
-      "pain_signals": ["high_customer_reviews", "routine_bundle_configs", "repeat_subscriptions"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Dr. Mariam Butt",
-      "owner_whatsapp": "+92 321 4455667",
-      "owner_email": "hello@botanicaskincare.pk",
-      "owner_instagram": "@botanica.pk",
       "instagram_url": "https://instagram.com/botanica.pk",
       "facebook_url": "https://facebook.com/botanicaskincarepk",
-      "is_claimed": false,
-      "notes": "Rapidly expanding product line with active educational reels."
+      "is_claimed": false
     },
     {
       "name": "Gulberg Leather Craft",
@@ -256,18 +184,10 @@
       "product_count": 62,
       "api_score": 81,
       "tier": "gold",
-      "pain_signals": ["personalized_embossing", "made_to_order_tracking", "export_packaging"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Kashif Nisar",
-      "owner_whatsapp": "+92 302 8234190",
-      "owner_email": "sales@gulbergleather.com",
-      "owner_instagram": "@gulbergleather",
       "instagram_url": "https://instagram.com/gulbergleather",
       "facebook_url": "https://facebook.com/gulbergleather",
-      "is_claimed": false,
-      "notes": "Offers bespoke monogramming with manual fulfillment workflow."
+      "is_claimed": false
     },
     {
       "name": "Roshni Lanterns & Decor",
@@ -281,18 +201,10 @@
       "product_count": 71,
       "api_score": 80,
       "tier": "gold",
-      "pain_signals": ["fragile_shipping_sync", "festive_lighting_surges", "custom_sizing"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Tariq Mehmood",
-      "owner_whatsapp": "+92 334 5098123",
-      "owner_email": "hello@roshnidecor.pk",
-      "owner_instagram": "@roshnidecorpk",
       "instagram_url": "https://instagram.com/roshnidecorpk",
       "facebook_url": "https://facebook.com/roshnidecorpk",
-      "is_claimed": false,
-      "notes": "Peak sales during Ramadan and wedding seasons."
+      "is_claimed": false
     },
     {
       "name": "Pehnawa Festive Studio",
@@ -306,18 +218,10 @@
       "product_count": 89,
       "api_score": 87,
       "tier": "gold",
-      "pain_signals": ["fast_moving_seasonal_inventory", "high_ticket_items", "manual_invoicing"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Hira Siddiqui",
-      "owner_whatsapp": "+92 315 8901234",
-      "owner_email": "info@pehnawastudio.pk",
-      "owner_instagram": "@pehnawastudiopk",
       "instagram_url": "https://instagram.com/pehnawastudiopk",
       "facebook_url": "https://facebook.com/pehnawastudiopk",
-      "is_claimed": false,
-      "notes": "High average order value with strong seasonal spikes."
+      "is_claimed": false
     },
     {
       "name": "Pure Glow Herbals",
@@ -331,18 +235,10 @@
       "product_count": 42,
       "api_score": 80,
       "tier": "gold",
-      "pain_signals": ["ingredient_supply_restocks", "active_dm_consultations", "bundle_combos"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Samina Baig",
-      "owner_whatsapp": "+92 323 2198765",
-      "owner_email": "contact@pureglowherbals.pk",
-      "owner_instagram": "@pureglowherbals",
       "instagram_url": "https://instagram.com/pureglowherbals",
       "facebook_url": "https://facebook.com/pureglowherbals",
-      "is_claimed": false,
-      "notes": "Organic beauty brand experiencing 20%+ monthly growth."
+      "is_claimed": false
     },
     {
       "name": "Loom & Weaver Home",
@@ -356,18 +252,10 @@
       "product_count": 110,
       "api_score": 84,
       "tier": "gold",
-      "pain_signals": ["high_volume_shipments", "factory_stock_discrepancies", "wholesale_inquiries"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Waleed Anjum",
-      "owner_whatsapp": "+92 301 7891230",
-      "owner_email": "orders@loomandweaver.pk",
-      "owner_instagram": "@loomweaverpk",
       "instagram_url": "https://instagram.com/loomweaverpk",
       "facebook_url": "https://facebook.com/loomweaverpk",
-      "is_claimed": false,
-      "notes": "High factory throughput needing smooth online inventory synchronization."
+      "is_claimed": false
     },
     {
       "name": "Sohni Footwear",
@@ -381,18 +269,10 @@
       "product_count": 92,
       "api_score": 89,
       "tier": "gold",
-      "pain_signals": ["size_exchange_management", "frequent_colorway_drops", "high_cod_volume"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Raza Ali",
-      "owner_whatsapp": "+92 304 9812345",
-      "owner_email": "help@sohnifootwear.com",
-      "owner_instagram": "@sohnifootwear",
       "instagram_url": "https://instagram.com/sohnifootwear",
       "facebook_url": "https://facebook.com/sohnifootwear",
-      "is_claimed": false,
-      "notes": "Complex shoe sizing matrix and frequent seasonal collections."
+      "is_claimed": false
     },
     {
       "name": "Khyber Craft Studio",
@@ -406,18 +286,10 @@
       "product_count": 68,
       "api_score": 82,
       "tier": "gold",
-      "pain_signals": ["one_of_a_kind_inventory", "craftsman_lead_times", "high_overseas_interest"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Asadullah Khan",
-      "owner_whatsapp": "+92 331 5432109",
-      "owner_email": "curator@khybercraft.pk",
-      "owner_instagram": "@khybercraftpk",
       "instagram_url": "https://instagram.com/khybercraftpk",
       "facebook_url": "https://facebook.com/khybercraftpk",
-      "is_claimed": false,
-      "notes": "Curates rare Northern artisan products with bespoke order pipelines."
+      "is_claimed": false
     },
     {
       "name": "Noorani Fragrances",
@@ -431,18 +303,10 @@
       "product_count": 55,
       "api_score": 83,
       "tier": "gold",
-      "pain_signals": ["tester_kit_fulfillment", "high_repeat_orders", "batch_scent_updates"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Farhan Noorani",
-      "owner_whatsapp": "+92 321 9988776",
-      "owner_email": "concierge@nooranifragrances.pk",
-      "owner_instagram": "@nooranifragrances",
       "instagram_url": "https://instagram.com/nooranifragrances",
       "facebook_url": "https://facebook.com/nooranifragrances",
-      "is_claimed": false,
-      "notes": "Discovery sets generate steady recurring orders."
+      "is_claimed": false
     },
     {
       "name": "Bahaar Pret & Couture",
@@ -456,18 +320,10 @@
       "product_count": 105,
       "api_score": 91,
       "tier": "gold",
-      "pain_signals": ["weekly_drops", "high_sku_rotation", "active_whatsapp_broadcasts"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Anum Hashmi",
-      "owner_whatsapp": "+92 332 3098761",
-      "owner_email": "sales@bahaarpret.com",
-      "owner_instagram": "@bahaarpret",
       "instagram_url": "https://instagram.com/bahaarpret",
       "facebook_url": "https://facebook.com/bahaarpret",
-      "is_claimed": false,
-      "notes": "Drops 10 new styles every weekend with dedicated live streams."
+      "is_claimed": false
     },
     {
       "name": "Glow Rituals PK",
@@ -481,18 +337,10 @@
       "product_count": 46,
       "api_score": 81,
       "tier": "gold",
-      "pain_signals": ["frequent_sold_out_restocks", "skincare_bundle_discounts", "influencer_gifting_tracking"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Sana Qureshi",
-      "owner_whatsapp": "+92 333 4567890",
-      "owner_email": "hello@glowritualspk.com",
-      "owner_instagram": "@glowritualspk",
       "instagram_url": "https://instagram.com/glowritualspk",
       "facebook_url": "https://facebook.com/glowritualspk",
-      "is_claimed": false,
-      "notes": "Active TikTok brand ambassador program."
+      "is_claimed": false
     },
     {
       "name": "Zardozi Jewels",
@@ -506,18 +354,10 @@
       "product_count": 98,
       "api_score": 88,
       "tier": "gold",
-      "pain_signals": ["variant_stone_customizations", "high_cart_abandonment_recovery", "delicate_dispatch_handling"],
       "platform_detected": "Shopify",
-      "outreach_priority": 1,
-      "shopmate_fit": "high",
-      "owner_name": "Rubina Jahangir",
-      "owner_whatsapp": "+92 300 7654321",
-      "owner_email": "contact@zardozijewels.pk",
-      "owner_instagram": "@zardozijewels",
       "instagram_url": "https://instagram.com/zardozijewels",
       "facebook_url": "https://facebook.com/zardozijewels",
-      "is_claimed": false,
-      "notes": "Intricate piece tagging and extensive bridal lookbook."
+      "is_claimed": false
     },
     {
       "name": "Chaman Herbal Haircare",
@@ -531,18 +371,10 @@
       "product_count": 36,
       "api_score": 75,
       "tier": "silver",
-      "pain_signals": ["high_repeat_customer_rate", "manual_order_confirmations"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Junaid Siddiqui",
-      "owner_whatsapp": "+92 321 1122334",
-      "owner_email": "orders@chamanhair.pk",
-      "owner_instagram": "@chamanhaircare",
       "instagram_url": "https://instagram.com/chamanhaircare",
       "facebook_url": "https://facebook.com/chamanhaircare",
-      "is_claimed": false,
-      "notes": "Consistent monthly demand for herbal oils."
+      "is_claimed": false
     },
     {
       "name": "Dastkaar Carpet Guild",
@@ -556,18 +388,10 @@
       "product_count": 45,
       "api_score": 72,
       "tier": "silver",
-      "pain_signals": ["high_value_deliveries", "bespoke_sizing_quotes"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Taimur Mirza",
-      "owner_whatsapp": "+92 300 9988112",
-      "owner_email": "hello@dastkaarcarpets.com",
-      "owner_instagram": "@dastkaarcarpets",
       "instagram_url": "https://instagram.com/dastkaarcarpets",
       "facebook_url": "https://facebook.com/dastkaarcarpets",
-      "is_claimed": false,
-      "notes": "Exports to UK and GCC with high-ticket orders."
+      "is_claimed": false
     },
     {
       "name": "Urban Thread Streetwear",
@@ -581,18 +405,10 @@
       "product_count": 52,
       "api_score": 78,
       "tier": "silver",
-      "pain_signals": ["limited_edition_drops", "high_returns_sizing"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Daniyal Jafri",
-      "owner_whatsapp": "+92 334 1239870",
-      "owner_email": "support@urbanthread.pk",
-      "owner_instagram": "@urbanthreadpk",
       "instagram_url": "https://instagram.com/urbanthreadpk",
       "facebook_url": "https://facebook.com/urbanthreadpk",
-      "is_claimed": false,
-      "notes": "Strong aesthetic with viral Instagram reels."
+      "is_claimed": false
     },
     {
       "name": "Neelam Gem Studio",
@@ -606,18 +422,10 @@
       "product_count": 60,
       "api_score": 74,
       "tier": "silver",
-      "pain_signals": ["certificate_sync", "single_item_inventories"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Waqas Gilani",
-      "owner_whatsapp": "+92 333 9081234",
-      "owner_email": "info@neelamgems.pk",
-      "owner_instagram": "@neelamgemspk",
       "instagram_url": "https://instagram.com/neelamgemspk",
       "facebook_url": "https://facebook.com/neelamgemspk",
-      "is_claimed": false,
-      "notes": "High certification overhead on individual gem lots."
+      "is_claimed": false
     },
     {
       "name": "Naimat Organic Honey & Pantry",
@@ -631,18 +439,10 @@
       "product_count": 30,
       "api_score": 68,
       "tier": "silver",
-      "pain_signals": ["harvest_seasonality", "weight_based_shipping"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Malik Haroon",
-      "owner_whatsapp": "+92 345 8899001",
-      "owner_email": "care@naimatorganics.pk",
-      "owner_instagram": "@naimatorganics",
       "instagram_url": "https://instagram.com/naimatorganics",
       "facebook_url": "https://facebook.com/naimatorganics",
-      "is_claimed": false,
-      "notes": "Reliable recurring customer base across Islamabad/Rawalpindi."
+      "is_claimed": false
     },
     {
       "name": "Kahani Kids Clothing",
@@ -656,18 +456,10 @@
       "product_count": 84,
       "api_score": 77,
       "tier": "silver",
-      "pain_signals": ["age_bracket_variants", "frequent_collection_refreshes"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Sobia Kashif",
-      "owner_whatsapp": "+92 312 9012345",
-      "owner_email": "orders@kahanikids.com",
-      "owner_instagram": "@kahanikidspk",
       "instagram_url": "https://instagram.com/kahanikidspk",
       "facebook_url": "https://facebook.com/kahanikidspk",
-      "is_claimed": false,
-      "notes": "High variation counts due to age size matrix."
+      "is_claimed": false
     },
     {
       "name": "Rooh Scented Candles",
@@ -681,18 +473,10 @@
       "product_count": 38,
       "api_score": 71,
       "tier": "silver",
-      "pain_signals": ["scent_batch_restocks", "gift_packaging_customization"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Ayesha Ghaffar",
-      "owner_whatsapp": "+92 301 4455889",
-      "owner_email": "support@roohcandles.pk",
-      "owner_instagram": "@roohcandles",
       "instagram_url": "https://instagram.com/roohcandles",
       "facebook_url": "https://facebook.com/roohcandles",
-      "is_claimed": false,
-      "notes": "Popular corporate gifting vendor in Lahore."
+      "is_claimed": false
     },
     {
       "name": "Mahoor Linen Studio",
@@ -706,18 +490,10 @@
       "product_count": 48,
       "api_score": 76,
       "tier": "silver",
-      "pain_signals": ["fabric_import_delays", "seasonal_capsule_drops"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Natalia Javed",
-      "owner_whatsapp": "+92 302 9988776",
-      "owner_email": "contact@mahoorlinen.pk",
-      "owner_instagram": "@mahoorlinen",
       "instagram_url": "https://instagram.com/mahoorlinen",
       "facebook_url": "https://facebook.com/mahoorlinen",
-      "is_claimed": false,
-      "notes": "Clean aesthetic and premium pricing."
+      "is_claimed": false
     },
     {
       "name": "Reet Footwear Lahore",
@@ -731,18 +507,10 @@
       "product_count": 55,
       "api_score": 73,
       "tier": "silver",
-      "pain_signals": ["size_stockouts", "artisan_production_cycles"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Omer Cheema",
-      "owner_whatsapp": "+92 300 3344556",
-      "owner_email": "help@reetfootwear.com",
-      "owner_instagram": "@reetfootwear",
       "instagram_url": "https://instagram.com/reetfootwear",
       "facebook_url": "https://facebook.com/reetfootwear",
-      "is_claimed": false,
-      "notes": "Loyal customer base in Punjab."
+      "is_claimed": false
     },
     {
       "name": "Zubair Bedding Mills",
@@ -756,18 +524,10 @@
       "product_count": 85,
       "api_score": 79,
       "tier": "silver",
-      "pain_signals": ["bulk_order_discounts", "heavy_packet_logistics"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Zubair Khalid",
-      "owner_whatsapp": "+92 301 6677889",
-      "owner_email": "sales@zubairbedding.pk",
-      "owner_instagram": "@zubairbedding",
       "instagram_url": "https://instagram.com/zubairbedding",
       "facebook_url": "https://facebook.com/zubairbedding",
-      "is_claimed": false,
-      "notes": "Large bulk inventory across multiple warehouse locations."
+      "is_claimed": false
     },
     {
       "name": "Luminous Beauty Bar",
@@ -781,18 +541,10 @@
       "product_count": 62,
       "api_score": 75,
       "tier": "silver",
-      "pain_signals": ["shade_breakages_in_transit", "high_volume_flash_sales"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Khadija Vayani",
-      "owner_whatsapp": "+92 321 7788990",
-      "owner_email": "info@luminousbeauty.pk",
-      "owner_instagram": "@luminousbeautybar",
       "instagram_url": "https://instagram.com/luminousbeautybar",
       "facebook_url": "https://facebook.com/luminousbeautybar",
-      "is_claimed": false,
-      "notes": "Active presence in salon supply channels."
+      "is_claimed": false
     },
     {
       "name": "Kiran Craft Pottery",
@@ -806,18 +558,10 @@
       "product_count": 50,
       "api_score": 70,
       "tier": "silver",
-      "pain_signals": ["fragile_packaging_protocols", "unpredictable_kiln_yields"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Kiran Lodhi",
-      "owner_whatsapp": "+92 332 5566778",
-      "owner_email": "care@kirancraft.pk",
-      "owner_instagram": "@kirancraftpk",
       "instagram_url": "https://instagram.com/kirancraftpk",
       "facebook_url": "https://facebook.com/kirancraftpk",
-      "is_claimed": false,
-      "notes": "Popular garden decor supplier in DHA Karachi."
+      "is_claimed": false
     },
     {
       "name": "Zevar Authentic Silver",
@@ -831,18 +575,10 @@
       "product_count": 72,
       "api_score": 77,
       "tier": "silver",
-      "pain_signals": ["single_stock_pieces", "silver_rate_price_adjustments"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Shazia Khan",
-      "owner_whatsapp": "+92 333 1122445",
-      "owner_email": "sales@zevarauthentic.pk",
-      "owner_instagram": "@zevarauthentic",
       "instagram_url": "https://instagram.com/zevarauthentic",
       "facebook_url": "https://facebook.com/zevarauthentic",
-      "is_claimed": false,
-      "notes": "Regularly features tribal heritage pieces."
+      "is_claimed": false
     },
     {
       "name": "Bespoke Cutters Lahore",
@@ -856,18 +592,10 @@
       "product_count": 65,
       "api_score": 74,
       "tier": "silver",
-      "pain_signals": ["collar_fit_sizing_queries", "frequent_office_bundles"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Mustafa Hayat",
-      "owner_whatsapp": "+92 300 4455221",
-      "owner_email": "orders@bespokecutters.pk",
-      "owner_instagram": "@bespokecutters",
       "instagram_url": "https://instagram.com/bespokecutters",
       "facebook_url": "https://facebook.com/bespokecutters",
-      "is_claimed": false,
-      "notes": "High corporate demand with repeat bulk orders."
+      "is_claimed": false
     },
     {
       "name": "Sandalwood & Clay PK",
@@ -881,18 +609,10 @@
       "product_count": 32,
       "api_score": 69,
       "tier": "silver",
-      "pain_signals": ["packaging_seal_checks", "seasonal_clay_curing"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Sadia Bilal",
-      "owner_whatsapp": "+92 322 8899112",
-      "owner_email": "help@sandalwoodandclay.pk",
-      "owner_instagram": "@sandalwoodclaypk",
       "instagram_url": "https://instagram.com/sandalwoodclaypk",
       "facebook_url": "https://facebook.com/sandalwoodclaypk",
-      "is_claimed": false,
-      "notes": "Naturally focused organic brand with high engagement."
+      "is_claimed": false
     },
     {
       "name": "Sheen Silk Scarves",
@@ -906,18 +626,10 @@
       "product_count": 75,
       "api_score": 78,
       "tier": "silver",
-      "pain_signals": ["color_match_accuracy_dms", "frequent_seasonal_palettes"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Fariha Malik",
-      "owner_whatsapp": "+92 311 2233445",
-      "owner_email": "sales@sheensilk.pk",
-      "owner_instagram": "@sheensilkpk",
       "instagram_url": "https://instagram.com/sheensilkpk",
       "facebook_url": "https://facebook.com/sheensilkpk",
-      "is_claimed": false,
-      "notes": "Large volume of colorway options."
+      "is_claimed": false
     },
     {
       "name": "Amber Herbals PK",
@@ -931,18 +643,10 @@
       "product_count": 40,
       "api_score": 71,
       "tier": "silver",
-      "pain_signals": ["herbal_batch_dating", "customer_usage_support"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Adeel Sarwar",
-      "owner_whatsapp": "+92 300 8899223",
-      "owner_email": "info@amberherbals.com",
-      "owner_instagram": "@amberherbalspk",
       "instagram_url": "https://instagram.com/amberherbalspk",
       "facebook_url": "https://facebook.com/amberherbalspk",
-      "is_claimed": false,
-      "notes": "Clean formulation philosophy with strong reviews."
+      "is_claimed": false
     },
     {
       "name": "Peshawar Chappal Vault",
@@ -956,18 +660,10 @@
       "product_count": 58,
       "api_score": 76,
       "tier": "silver",
-      "pain_signals": ["fit_adjustment_returns", "festive_pre_orders"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Inamullah Afridi",
-      "owner_whatsapp": "+92 333 7788112",
-      "owner_email": "vault@peshawarchappal.pk",
-      "owner_instagram": "@peshawarchappalvault",
       "instagram_url": "https://instagram.com/peshawarchappalvault",
       "facebook_url": "https://facebook.com/peshawarchappalvault",
-      "is_claimed": false,
-      "notes": "Huge order spikes ahead of Eid ul Fitr."
+      "is_claimed": false
     },
     {
       "name": "Kashmir Pashmina Heritage",
@@ -981,18 +677,10 @@
       "product_count": 50,
       "api_score": 73,
       "tier": "silver",
-      "pain_signals": ["high_ticket_security", "international_customs_paperwork"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Mirza Jahangir",
-      "owner_whatsapp": "+92 334 8877665",
-      "owner_email": "heritage@pashminaheritage.pk",
-      "owner_instagram": "@pashminaheritage",
       "instagram_url": "https://instagram.com/pashminaheritage",
       "facebook_url": "https://facebook.com/pashminaheritage",
-      "is_claimed": false,
-      "notes": "Authentic certified GI pashmina retailer."
+      "is_claimed": false
     },
     {
       "name": "Gul-e-Dawood Florals",
@@ -1006,18 +694,10 @@
       "product_count": 42,
       "api_score": 70,
       "tier": "silver",
-      "pain_signals": ["delicate_transit_breakage", "custom_event_bouquets"],
       "platform_detected": "Shopify",
-      "outreach_priority": 2,
-      "shopmate_fit": "medium",
-      "owner_name": "Dawood Ibrahim",
-      "owner_whatsapp": "+92 321 3344112",
-      "owner_email": "contact@guledawood.pk",
-      "owner_instagram": "@guledawoodpk",
       "instagram_url": "https://instagram.com/guledawoodpk",
       "facebook_url": "https://facebook.com/guledawoodpk",
-      "is_claimed": false,
-      "notes": "Interior decor stylist favorite."
+      "is_claimed": false
     },
     {
       "name": "Chitral Woolen Guild",
@@ -1031,18 +711,10 @@
       "product_count": 28,
       "api_score": 58,
       "tier": "bronze",
-      "pain_signals": ["remote_production_lead_times"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Shahab Uddin",
-      "owner_whatsapp": "+92 333 4455112",
-      "owner_email": "orders@chitralwool.pk",
-      "owner_instagram": "@chitralwoolpk",
       "instagram_url": "https://instagram.com/chitralwoolpk",
       "facebook_url": "https://facebook.com/chitralwoolpk",
-      "is_claimed": false,
-      "notes": "Artisan cooperative with seasonal inventory."
+      "is_claimed": false
     },
     {
       "name": "Buraq Leather Goods",
@@ -1056,18 +728,10 @@
       "product_count": 34,
       "api_score": 56,
       "tier": "bronze",
-      "pain_signals": ["basic_catalog_sync"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Farooq Buraq",
-      "owner_whatsapp": "+92 321 5566112",
-      "owner_email": "info@buraqleather.pk",
-      "owner_instagram": "@buraqleatherpk",
       "instagram_url": "https://instagram.com/buraqleatherpk",
       "facebook_url": "https://facebook.com/buraqleatherpk",
-      "is_claimed": false,
-      "notes": "Straightforward everyday leather accessories."
+      "is_claimed": false
     },
     {
       "name": "Neelam Valley Tea & Botanicals",
@@ -1081,18 +745,10 @@
       "product_count": 22,
       "api_score": 52,
       "tier": "bronze",
-      "pain_signals": ["seasonal_harvests"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Iftikhar Raja",
-      "owner_whatsapp": "+92 334 2233112",
-      "owner_email": "sales@neelamvalleytea.pk",
-      "owner_instagram": "@neelamvalleytea",
       "instagram_url": "https://instagram.com/neelamvalleytea",
       "facebook_url": "https://facebook.com/neelamvalleytea",
-      "is_claimed": false,
-      "notes": "Small direct-from-source herbal tea store."
+      "is_claimed": false
     },
     {
       "name": "Zeenat Khussa Corner",
@@ -1106,18 +762,10 @@
       "product_count": 38,
       "api_score": 55,
       "tier": "bronze",
-      "pain_signals": ["frequent_exchanges"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Zeenat Begum",
-      "owner_whatsapp": "+92 315 1122998",
-      "owner_email": "orders@zeenatkhussa.pk",
-      "owner_instagram": "@zeenatkhussapk",
       "instagram_url": "https://instagram.com/zeenatkhussapk",
       "facebook_url": "https://facebook.com/zeenatkhussapk",
-      "is_claimed": false,
-      "notes": "Entry level retail brand."
+      "is_claimed": false
     },
     {
       "name": "Sarmaya Vintage Collectibles",
@@ -1131,18 +779,10 @@
       "product_count": 25,
       "api_score": 50,
       "tier": "bronze",
-      "pain_signals": ["low_stock_frequency"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Ahmad Sarmad",
-      "owner_whatsapp": "+92 300 2233991",
-      "owner_email": "info@sarmayavintage.com",
-      "owner_instagram": "@sarmayavintage",
       "instagram_url": "https://instagram.com/sarmayavintage",
       "facebook_url": "https://facebook.com/sarmayavintage",
-      "is_claimed": false,
-      "notes": "Niche collector catalog."
+      "is_claimed": false
     },
     {
       "name": "Suroor Organic Oils",
@@ -1156,18 +796,10 @@
       "product_count": 18,
       "api_score": 48,
       "tier": "bronze",
-      "pain_signals": ["batch_bottling"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Kamran Suroor",
-      "owner_whatsapp": "+92 321 4433221",
-      "owner_email": "care@surooroils.pk",
-      "owner_instagram": "@surooroilspk",
       "instagram_url": "https://instagram.com/surooroilspk",
       "facebook_url": "https://facebook.com/surooroilspk",
-      "is_claimed": false,
-      "notes": "Small artisanal batch operation."
+      "is_claimed": false
     },
     {
       "name": "Khyber Tribal Jewelry",
@@ -1181,18 +813,10 @@
       "product_count": 32,
       "api_score": 54,
       "tier": "bronze",
-      "pain_signals": ["one_off_items"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Gulzar Shinwari",
-      "owner_whatsapp": "+92 331 9988112",
-      "owner_email": "info@khybertribal.pk",
-      "owner_instagram": "@khybertribalpk",
       "instagram_url": "https://instagram.com/khybertribalpk",
       "facebook_url": "https://facebook.com/khybertribalpk",
-      "is_claimed": false,
-      "notes": "Authentic tribal relics."
+      "is_claimed": false
     },
     {
       "name": "Pak Clay Oven & Crockery",
@@ -1206,18 +830,10 @@
       "product_count": 20,
       "api_score": 46,
       "tier": "bronze",
-      "pain_signals": ["high_breakage_rates"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Ghulam Rasool",
-      "owner_whatsapp": "+92 300 1122339",
-      "owner_email": "sales@pakclayoven.com",
-      "owner_instagram": "@pakclayoven",
       "instagram_url": "https://instagram.com/pakclayoven",
       "facebook_url": "https://facebook.com/pakclayoven",
-      "is_claimed": false,
-      "notes": "Eco-friendly clay cookware."
+      "is_claimed": false
     },
     {
       "name": "Mitti & Mor Natural Soaps",
@@ -1231,18 +847,10 @@
       "product_count": 16,
       "api_score": 45,
       "tier": "bronze",
-      "pain_signals": ["curing_time_lag"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Zoya Alvi",
-      "owner_whatsapp": "+92 321 7766554",
-      "owner_email": "orders@mittimor.pk",
-      "owner_instagram": "@mittimorpk",
       "instagram_url": "https://instagram.com/mittimorpk",
       "facebook_url": "https://facebook.com/mittimorpk",
-      "is_claimed": false,
-      "notes": "Home-cured artisan soaps."
+      "is_claimed": false
     },
     {
       "name": "Sohni Dharti Jute Rugs",
@@ -1256,18 +864,10 @@
       "product_count": 24,
       "api_score": 49,
       "tier": "bronze",
-      "pain_signals": ["bulky_courier_costs"],
       "platform_detected": "Shopify",
-      "outreach_priority": 3,
-      "shopmate_fit": "low",
-      "owner_name": "Shoaib Merchant",
-      "owner_whatsapp": "+92 332 9988443",
-      "owner_email": "info@sohnidharti.pk",
-      "owner_instagram": "@sohnidhartipk",
       "instagram_url": "https://instagram.com/sohnidhartipk",
       "facebook_url": "https://facebook.com/sohnidhartipk",
-      "is_claimed": false,
-      "notes": "Eco-friendly natural jute home goods."
+      "is_claimed": false
     }
   ]
 }

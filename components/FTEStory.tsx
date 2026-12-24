@@ -189,8 +189,8 @@ export default function FTEStory() {
 
   return (
     <section id="story" className="relative w-full pt-4 sm:pt-20 md:pt-24 scroll-mt-20">
-      {/* Scroll path container (240vh height drives playback as user scrolls) */}
-      <div ref={wrapperRef} className="relative w-full" style={{ height: "240vh" }}>
+      {/* Scroll path container (its height drives playback as the user scrolls) */}
+      <div ref={wrapperRef} className="relative w-full h-[190vh] sm:h-[220vh]">
         
         {/* Sticky stage viewport with balanced top clearance on mobile */}
         <div className="sticky top-16 sm:top-24 h-[calc(100dvh-4.5rem)] sm:h-[calc(100vh-6rem)] flex flex-col justify-center items-center overflow-hidden px-2.5 sm:px-6 pt-1 sm:pt-6">
@@ -198,10 +198,10 @@ export default function FTEStory() {
           {/* Header copy */}
           <div className="text-center mb-2.5 sm:mb-7 max-w-2xl mx-auto z-20 px-2">
             <span className="text-sm font-medium text-accent-text block mb-2">
-              Autonomous lifecycle
+              Autonomous Lifecycle
             </span>
             <h2 className="text-xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-foreground">
-              Watch a <span className="text-teal-700 dark:text-teal-400">Digital FTE</span> execute
+              Watch A <span className="text-teal-700 dark:text-teal-400">Digital FTE</span> Execute
             </h2>
             <p className="text-[11px] sm:text-sm text-muted-foreground mt-0.5 sm:mt-1">
               100-frame deterministic loop · Scroll down to scrub workflow in real time

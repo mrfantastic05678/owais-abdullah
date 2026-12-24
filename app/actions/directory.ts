@@ -4,11 +4,37 @@ import { db } from "@/lib/db";
 import * as schema from "@/schema/directory";
 import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { toPublicHttpUrl } from "@/lib/safe-url";
+import { isValidEditToken } from "@/lib/directory/edit-token";
+import { PENDING_TIER } from "@/lib/directory/public-store";
 
 export interface ActionResult {
   success: boolean;
   message?: string;
   error?: string;
+}
+
+const SUBMISSIONS_PER_HOUR = 5;
+const EDITS_PER_HOUR = 30;
+const HOUR_MS = 60 * 60_000;
+const MAX_FIELD_LENGTH = 200;
+const MAX_TEXT_LENGTH = 2_000;
+
+const TOO_MANY: ActionResult = {
+  success: false,
+  error: "Too many requests from your connection. Please try again in an hour.",
+};
+
+async function isOverLimit(action: string, max: number): Promise<boolean> {
+  return checkRateLimit(`${action}:${getClientIp(await headers())}`, max, HOUR_MS);
+}
+
+/** Trimmed form value, cut to a sane length so nobody can store megabytes. */
+function field(formData: FormData, name: string, maxLength = MAX_FIELD_LENGTH): string {
+  const value = formData.get(name);
+  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
 }
 
 function slugify(text: string): string {
@@ -27,12 +53,14 @@ export async function submitClaimAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const storeIdentifier = (formData.get("storeId") || formData.get("storeSlug")) as string;
-    const claimantName = (formData.get("claimantName") as string)?.trim();
-    const claimantEmail = (formData.get("claimantEmail") as string)?.trim();
-    const claimantWhatsapp = (formData.get("claimantWhatsapp") as string)?.trim();
-    const claimantRole = (formData.get("claimantRole") as string)?.trim() || "Owner";
-    const message = (formData.get("message") as string)?.trim() || "";
+    if (await isOverLimit("store-claim", SUBMISSIONS_PER_HOUR)) return TOO_MANY;
+
+    const storeIdentifier = field(formData, "storeId") || field(formData, "storeSlug");
+    const claimantName = field(formData, "claimantName");
+    const claimantEmail = field(formData, "claimantEmail");
+    const claimantWhatsapp = field(formData, "claimantWhatsapp", 40);
+    const claimantRole = field(formData, "claimantRole") || "Owner";
+    const message = field(formData, "message", MAX_TEXT_LENGTH);
 
     if (!storeIdentifier || !claimantName || !claimantEmail || !claimantWhatsapp) {
       return {
@@ -59,58 +87,47 @@ export async function submitClaimAction(
       };
     }
 
-    let storeId: number | null = null;
-    const parsedId = parseInt(storeIdentifier, 10);
+    if (!db) return { success: false, error: "Claims are unavailable right now. Please try again later." };
 
-    if (db) {
-      if (!isNaN(parsedId)) {
-        storeId = parsedId;
-      } else {
-        const [store] = await db
-          .select({ id: schema.directoryStores.id, isClaimed: schema.directoryStores.isClaimed })
-          .from(schema.directoryStores)
-          .where(eq(schema.directoryStores.slug, storeIdentifier))
-          .limit(1);
+    // The form sends either the numeric id or the slug. Both go through the same checks.
+    const isNumericId = /^\d+$/.test(storeIdentifier);
+    const [store] = await db
+      .select({ id: schema.directoryStores.id, isClaimed: schema.directoryStores.isClaimed })
+      .from(schema.directoryStores)
+      .where(
+        isNumericId
+          ? eq(schema.directoryStores.id, Number(storeIdentifier))
+          : eq(schema.directoryStores.slug, storeIdentifier)
+      )
+      .limit(1);
 
-        if (!store) {
-          return { success: false, error: "Selected store could not be found." };
-        }
-        if (store.isClaimed) {
-          return { success: false, error: "This store has already been verified and claimed." };
-        }
-        storeId = store.id;
-      }
-
-      if (storeId) {
-        await db.insert(schema.directoryClaims).values({
-          storeId,
-          claimantName,
-          claimantEmail,
-          claimantWhatsapp,
-          claimantRole,
-          message,
-          status: "pending",
-        });
-      }
-    } else {
-      console.log("Database not configured. Logged mock claim:", {
-        storeIdentifier,
-        claimantName,
-        claimantEmail,
-        claimantWhatsapp,
-      });
+    if (!store) {
+      return { success: false, error: "Selected store could not be found." };
     }
+    if (store.isClaimed) {
+      return { success: false, error: "This store has already been verified and claimed." };
+    }
+
+    await db.insert(schema.directoryClaims).values({
+      storeId: store.id,
+      claimantName,
+      claimantEmail,
+      claimantWhatsapp,
+      claimantRole,
+      message,
+      status: "pending",
+    });
 
     revalidatePath("/stores");
     return {
       success: true,
       message: "Thanks! We'll verify your claim within 24 hours and send you a WhatsApp message.",
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error submitting claim:", error);
     return {
       success: false,
-      error: error.message || "Failed to submit claim. Please try again later.",
+      error: "Failed to submit claim. Please try again later.",
     };
   }
 }
@@ -120,33 +137,34 @@ export async function submitStoreAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
-    const storeName = (formData.get("storeName") as string)?.trim();
-    const websiteUrl = (formData.get("websiteUrl") as string)?.trim();
-    const category = (formData.get("category") as string)?.trim();
-    const city = (formData.get("city") as string)?.trim();
-    const platform = (formData.get("platform") as string)?.trim() || "Shopify";
-    const claimantName = (formData.get("claimantName") as string)?.trim();
-    const claimantEmail = (formData.get("claimantEmail") as string)?.trim();
-    const claimantWhatsapp = (formData.get("claimantWhatsapp") as string)?.trim();
-    const instagramUrl = (formData.get("instagramUrl") as string)?.trim() || "";
-    const description = (formData.get("description") as string)?.trim() || "";
-    const notes = (formData.get("notes") as string)?.trim() || "";
+    if (await isOverLimit("store-submit", SUBMISSIONS_PER_HOUR)) return TOO_MANY;
 
-    if (!storeName || !websiteUrl || !category || !city || !claimantName || !claimantEmail || !claimantWhatsapp) {
+    const storeName = field(formData, "storeName");
+    const websiteInput = field(formData, "websiteUrl", 500);
+    const category = field(formData, "category", 100);
+    const city = field(formData, "city", 100);
+    const platform = field(formData, "platform", 50) || "Shopify";
+    const claimantName = field(formData, "claimantName");
+    const claimantEmail = field(formData, "claimantEmail");
+    const claimantWhatsapp = field(formData, "claimantWhatsapp", 40);
+    const instagramInput = field(formData, "instagramUrl", 500);
+    const description = field(formData, "description", MAX_TEXT_LENGTH);
+    const notes = field(formData, "notes", MAX_TEXT_LENGTH);
+
+    if (!storeName || !websiteInput || !category || !city || !claimantName || !claimantEmail || !claimantWhatsapp) {
       return {
         success: false,
         error: "Please fill in all mandatory fields.",
       };
     }
 
-    // Validate website URL
-    try {
-      new URL(websiteUrl);
-    } catch {
-      return {
-        success: false,
-        error: "Please enter a valid website URL (including https://).",
-      };
+    const websiteUrl = toPublicHttpUrl(websiteInput);
+    if (!websiteUrl) {
+      return { success: false, error: "Please enter a valid website URL (including https://)." };
+    }
+    const instagramUrl = instagramInput ? toPublicHttpUrl(instagramInput) : null;
+    if (instagramInput && !instagramUrl) {
+      return { success: false, error: "Please enter the full Instagram link (including https://)." };
     }
 
     // Validate email
@@ -168,6 +186,9 @@ export async function submitStoreAction(
     }
 
     const slug = slugify(storeName);
+    if (!slug) {
+      return { success: false, error: "Please use letters or numbers in the store name." };
+    }
 
     if (db) {
       // Check if store slug already exists
@@ -193,22 +214,17 @@ export async function submitStoreAction(
         platform,
         description: description || `${storeName} is an emerging Pakistani e-commerce store offering quality ${category.toLowerCase()} products based out of ${city}.`,
         isClaimed: false,
-        tier: "pending_review",
+        tier: PENDING_TIER,
         apiScore: 60,
         platformDetected: platform,
         ownerName: claimantName,
         ownerEmail: claimantEmail,
         ownerWhatsapp: claimantWhatsapp,
-        instagramUrl: instagramUrl || null,
+        instagramUrl,
         notes: notes ? `Submission Notes: ${notes}` : null,
       });
     } else {
-      console.log("Database not configured. Logged mock store submission:", {
-        storeName,
-        websiteUrl,
-        category,
-        city,
-      });
+      return { success: false, error: "Submissions are unavailable right now. Please try again later." };
     }
 
     revalidatePath("/stores");
@@ -216,11 +232,11 @@ export async function submitStoreAction(
       success: true,
       message: "Thanks! We'll review your store within 48 hours and list it once verified.",
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error submitting store:", error);
     return {
       success: false,
-      error: error.message || "Failed to submit store. Please try again later.",
+      error: "Failed to submit store. Please try again later.",
     };
   }
 }
@@ -230,6 +246,8 @@ export async function updateStoreAction(
   formData: FormData
 ): Promise<ActionResult> {
   try {
+    if (await isOverLimit("store-edit", EDITS_PER_HOUR)) return TOO_MANY;
+
     const slug = (formData.get("slug") as string)?.trim();
     const token = (formData.get("token") as string)?.trim();
     const website = (formData.get("website") as string)?.trim();
@@ -262,55 +280,30 @@ export async function updateStoreAction(
       };
     }
 
-    // Strict URL validation
-    const validateSafeUrl = (urlStr: string | null, fieldName: string) => {
-      if (!urlStr) return true;
-      try {
-        const parsed = new URL(urlStr);
-        if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-          return false;
-        }
-        // Block private/internal network addresses (SSRF prevention)
-        const host = parsed.hostname.toLowerCase();
-        if (
-          host === "localhost" ||
-          host === "127.0.0.1" ||
-          host.startsWith("192.168.") ||
-          host.startsWith("10.") ||
-          host.endsWith(".local") ||
-          host.endsWith(".internal")
-        ) {
-          return false;
-        }
-        return true;
-      } catch {
-        return false;
-      }
+    // Every link is shown publicly, so each one must be a normal public web address.
+    const links = { website, logoUrl, coverUrl, coverMobileUrl, instagramUrl, facebookUrl, tiktokUrl, youtubeUrl, linkedinUrl, twitterUrl };
+    const linkLabels: Record<keyof typeof links, string> = {
+      website: "website",
+      logoUrl: "logo image",
+      coverUrl: "desktop cover image",
+      coverMobileUrl: "mobile cover image",
+      instagramUrl: "Instagram",
+      facebookUrl: "Facebook",
+      tiktokUrl: "TikTok",
+      youtubeUrl: "YouTube",
+      linkedinUrl: "LinkedIn",
+      twitterUrl: "X (Twitter)",
     };
-
-    if (!validateSafeUrl(website, "Website")) {
-      return {
-        success: false,
-        error: "Please enter a valid, public website URL (e.g. https://yourstore.pk).",
-      };
+    for (const key of Object.keys(links) as (keyof typeof links)[]) {
+      if (links[key] && !toPublicHttpUrl(links[key])) {
+        return {
+          success: false,
+          error: `Please enter a valid public link for your ${linkLabels[key]} (e.g. https://yourstore.pk).`,
+        };
+      }
     }
-    if (logoUrl && !validateSafeUrl(logoUrl, "Logo")) {
-      return {
-        success: false,
-        error: "Please enter a valid, secure public HTTPS image URL for your Logo.",
-      };
-    }
-    if (coverUrl && !validateSafeUrl(coverUrl, "Desktop Cover Banner")) {
-      return {
-        success: false,
-        error: "Please enter a valid, secure public HTTPS image URL for your Desktop Cover Banner.",
-      };
-    }
-    if (coverMobileUrl && !validateSafeUrl(coverMobileUrl, "Mobile Cover Banner")) {
-      return {
-        success: false,
-        error: "Please enter a valid, secure public HTTPS image URL for your Mobile Cover Banner.",
-      };
+    if (description.length > MAX_TEXT_LENGTH) {
+      return { success: false, error: `Please keep the description under ${MAX_TEXT_LENGTH} characters.` };
     }
 
     const productCount = productCountStr ? parseInt(productCountStr, 10) : null;
@@ -330,7 +323,7 @@ export async function updateStoreAction(
       }
 
       // Check token match
-      if (!store.editToken || store.editToken.trim() !== token?.trim()) {
+      if (!isValidEditToken(store.slug, store.editToken, token)) {
         return {
           success: false,
           error: "Unauthorized: Invalid or missing owner verification token.",
@@ -368,11 +361,11 @@ export async function updateStoreAction(
       success: true,
       message: "Store profile updated successfully!",
     };
-  } catch (error: any) {
+  } catch (error) {
     console.error("Error updating store:", error);
     return {
       success: false,
-      error: error.message || "Failed to update store profile.",
+      error: "Failed to update store profile.",
     };
   }
 }

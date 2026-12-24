@@ -204,7 +204,7 @@ export function TableOfContents({ content }: TableOfContentsProps) {
     <nav className="">
       <div className="bg-toc-background backdrop-blur-sm border border-border rounded-lg p-3 sm:p-5">
         <h2 className="text-md sm:text-lg font-semibold mb-4 text-foreground">
-          Table of Contents
+          Table Of Contents
         </h2>
         <ul className="space-y-1">
           {tocTree.map((item) => renderTOCItem(item))}

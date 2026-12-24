@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
 import { client } from "@/sanity/lib/client";
 
 export const revalidate = 86400; // 24 hours ISR
@@ -54,7 +54,7 @@ export async function GET(
 ) {
   const { slug } = await context.params;
 
-  const query = `*[_type == "post" && slug.current == "${slug}"]{
+  const query = `*[_type == "post" && slug.current == $slug]{
     title,
     summary,
     content,
@@ -64,7 +64,7 @@ export async function GET(
     categories[]->{title}
   }[0]`;
 
-  const post = await client.fetch(query);
+  const post = await client.fetch(query, { slug });
 
   if (!post) {
     return new Response("# 404: Article Not Found\n\nThe requested article could not be found.", {

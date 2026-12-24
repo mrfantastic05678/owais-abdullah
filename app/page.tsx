@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/owais-abdullah-og.png",
+        url: "/assets/owais-abdullah-og.jpg",
         width: 1200,
         height: 630,
         alt: "Owais Abdullah - AI Automation Agency & Custom Agent Development",
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     description:
       "AI automation agency and custom agent development services by Owais Abdullah. Autonomous Digital FTEs, Next.js SaaS, and OpenAI Agents SDK. Hire an AI dev.",
     card: "summary_large_image",
-    images: ["/assets/owais-abdullah-og.png"],
+    images: ["/assets/owais-abdullah-og.jpg"],
   },
   alternates: {
     canonical: "https://owaisabdullah.dev/",
@@ -92,9 +92,9 @@ export default function Home() {
       <Services />
       <IndustriesStrip />
       <FTEStory />
-      <ProjectsTab projectsByCategory={projectsByCategory} allProjects={allProjects} />
+      <ProjectsTab projectsByCategory={projectsByCategory} allProjects={allProjects} preview />
       <BlogSection limit={12} showViewAll />
-      <Experience />
+      <Experience limit={3} />
       <HomeFaq />
       <Contact />
     </>

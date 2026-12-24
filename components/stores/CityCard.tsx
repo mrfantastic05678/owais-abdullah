@@ -1,40 +1,32 @@
 import React from "react";
 import Link from "next/link";
 import { DirectoryCity } from "@/schema/directory";
-import { MapPin, ArrowUpRight, Building2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
 interface CityCardProps {
   city: DirectoryCity;
 }
 
+/** One hairline row per city. */
 export const CityCard: React.FC<CityCardProps> = ({ city }) => {
   const { name, slug, storeCount } = city;
+  const count = storeCount || 0;
 
   return (
     <Link
       href={`/stores/city/${slug}`}
-      className="group relative flex items-center justify-between rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] text-card-foreground p-4 shadow-xs transition-all duration-300 hover:border-teal-500/50 hover:shadow-md hover:-translate-y-0.5"
+      className="group flex items-center justify-between gap-4 border-t border-border py-5 transition-colors hover:border-accent/40"
     >
-      <div className="flex items-center gap-3.5">
-        <div className="rounded-xl border border-slate-200 dark:border-[#10343A] bg-slate-50 dark:bg-[#05181b] p-2.5 text-teal-600 dark:text-teal-400 transition-colors group-hover:bg-teal-500/10 shadow-xs">
-          <Building2 className="h-5 w-5" />
-        </div>
-        <div>
-          <h3 className="font-bold text-foreground group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-            {name}
-          </h3>
-          <span className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
-            <MapPin className="h-3 w-3 text-teal-600 dark:text-teal-400" /> Pakistan
-          </span>
-        </div>
-      </div>
-
-      <div className="flex items-center gap-2">
-        <span className="text-xs font-semibold text-muted-foreground bg-slate-100 dark:bg-[#05181b] px-2.5 py-1 rounded-full border border-slate-200 dark:border-[#10343A]">
-          {storeCount || 0}
-        </span>
-        <ArrowUpRight className="h-4 w-4 text-muted-foreground opacity-0 transition-all duration-300 group-hover:opacity-100 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-teal-600 dark:group-hover:text-teal-400" />
-      </div>
+      <h3 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-accent-text">
+        {name}
+      </h3>
+      <span className="flex items-center gap-2 text-sm tabular-nums text-muted-foreground">
+        {count} {count === 1 ? "store" : "stores"}
+        <ArrowUpRight
+          className="h-4 w-4 transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent-text"
+          aria-hidden="true"
+        />
+      </span>
     </Link>
   );
 };

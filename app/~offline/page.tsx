@@ -6,7 +6,7 @@ export default function OfflinePage() {
       <div className="text-center max-w-md">
         <div className="mb-6 text-6xl">📡</div>
         <h1 className="text-2xl font-bold mb-3" style={{ color: "var(--heading)" }}>
-          You&apos;re offline
+          You&apos;re Offline
         </h1>
         <p className="text-lg mb-6" style={{ color: "var(--muted-foreground)" }}>
           It looks like you&apos;ve lost your internet connection. Some content may still be available from your cache.

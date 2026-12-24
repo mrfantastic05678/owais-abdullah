@@ -1,7 +1,7 @@
 import { MetadataRoute } from "next";
 import { client } from "@/sanity/lib/client";
 import { services } from "@/data/services";
-import { getCategories, getCities, getAllStoreSlugs } from "@/lib/directory/queries";
+import { getCategories, getCities, getListedStoreSlugs } from "@/lib/directory/queries";
 import { getAllShowcaseSlugs } from "@/data/showcaseProjects";
 
 export const revalidate = 86400;
@@ -24,7 +24,6 @@ export async function generateSitemaps() {
 export default async function sitemap(props: { id: Promise<string> | string }): Promise<MetadataRoute.Sitemap> {
   const resolvedId = typeof props?.id === "object" && "then" in props.id ? await props.id : props?.id;
   const baseUrl = "https://owaisabdullah.dev";
-  const currentDate = new Date().toISOString();
 
   // 1. Fetch all blog posts dynamically from Sanity
   let posts: SanityItem[] = [];
@@ -58,29 +57,27 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   let directoryStoreUrls: MetadataRoute.Sitemap = [];
 
   try {
-    const [categories, cities, storeSlugs] = await Promise.all([
+    const [categories, cities, listedStores] = await Promise.all([
       getCategories(),
       getCities(),
-      getAllStoreSlugs(),
+      getListedStoreSlugs(),
     ]);
 
     directoryCategoryUrls = categories.map((cat) => ({
       url: `${baseUrl}/stores/category/${cat.slug}`,
-      lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
     }));
 
     directoryCityUrls = cities.map((city) => ({
       url: `${baseUrl}/stores/city/${city.slug}`,
-      lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
     }));
 
-    directoryStoreUrls = storeSlugs.map((slug) => ({
+    directoryStoreUrls = listedStores.map(({ slug, updatedAt }) => ({
       url: `${baseUrl}/stores/${slug}`,
-      lastModified: currentDate,
+      lastModified: updatedAt ?? undefined,
       changeFrequency: "weekly",
       priority: 0.85,
     }));
@@ -91,7 +88,7 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   // Dynamic Blog URLs (Updated Daily)
   const postUrls: MetadataRoute.Sitemap = posts.map((post) => ({
     url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: post._updatedAt ? new Date(post._updatedAt).toISOString() : currentDate,
+    lastModified: post._updatedAt || undefined,
     changeFrequency: "daily",
     priority: 0.9,
   }));
@@ -99,7 +96,7 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   // Dynamic Stack Tool URLs
   const toolUrls: MetadataRoute.Sitemap = tools.map((tool) => ({
     url: `${baseUrl}/stack/${tool.slug}`,
-    lastModified: tool._updatedAt ? new Date(tool._updatedAt).toISOString() : currentDate,
+    lastModified: tool._updatedAt || undefined,
     changeFrequency: "weekly",
     priority: 0.8,
   }));
@@ -107,7 +104,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   // Dynamic Services URLs
   const serviceUrls: MetadataRoute.Sitemap = Object.values(services).map((service) => ({
     url: `${baseUrl}/services/${service.slug}`,
-    lastModified: currentDate,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
@@ -115,7 +111,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   // Dynamic Project Showcase URLs
   const showcaseUrls: MetadataRoute.Sitemap = getAllShowcaseSlugs().map((slug) => ({
     url: `${baseUrl}/projects/${slug}`,
-    lastModified: currentDate,
     changeFrequency: "weekly",
     priority: 0.85,
   }));
@@ -125,7 +120,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
     return [
       {
         url: `${baseUrl}/blog`,
-        lastModified: currentDate,
         changeFrequency: "daily",
         priority: 0.9,
       },
@@ -138,7 +132,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
     return [
       {
         url: `${baseUrl}/stores`,
-        lastModified: currentDate,
         changeFrequency: "daily",
         priority: 0.9,
       },
@@ -153,7 +146,6 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
     return [
       {
         url: `${baseUrl}/stack`,
-        lastModified: currentDate,
         changeFrequency: "weekly",
         priority: 0.8,
       },
@@ -165,45 +157,43 @@ export default async function sitemap(props: { id: Promise<string> | string }): 
   return [
     {
       url: baseUrl,
-      lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 1.0,
     },
     {
       url: `${baseUrl}/about`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/journey`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/services`,
-      lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.8,
     },
     {
       url: `${baseUrl}/projects`,
-      lastModified: currentDate,
       changeFrequency: "weekly",
       priority: 0.9,
     },
     {
       url: `${baseUrl}/skills`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.7,
     },
     {
       url: `${baseUrl}/contact`,
-      lastModified: currentDate,
       changeFrequency: "monthly",
       priority: 0.6,
+    },
+    {
+      url: `${baseUrl}/privacy`,
+      changeFrequency: "yearly",
+      priority: 0.2,
     },
     ...showcaseUrls,
     ...serviceUrls,

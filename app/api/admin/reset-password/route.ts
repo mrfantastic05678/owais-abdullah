@@ -1,51 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifyAdminResetToken, setStoredAdminPassword } from "@/lib/admin-token";
+import { setStoredAdminPassword, verifyAdminToken } from "@/lib/admin-token";
+import { MIN_ADMIN_PASSWORD_LENGTH } from "@/lib/admin-password";
+import { startAdminSession } from "@/lib/admin-session";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
+  if (checkRateLimit(`admin-reset:${getClientIp(req.headers)}`, 8, 15 * 60_000)) {
+    return NextResponse.json({ error: "Too many attempts. Please wait 15 minutes." }, { status: 429 });
+  }
+
   try {
-    const body = await req.json().catch(() => ({}));
-    const token = (body.token || "").trim();
-    const newPassword = (body.newPassword || "").trim();
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const token = typeof body.token === "string" ? body.token.trim() : "";
+    const newPassword = typeof body.newPassword === "string" ? body.newPassword.trim() : "";
 
-    if (!token) {
-      return NextResponse.json({ error: "Verification token is required." }, { status: 400 });
+    if (!token || !(await verifyAdminToken("reset", token))) {
+      return NextResponse.json(
+        { error: "This link is invalid or has expired. Please request a new one." },
+        { status: 401 }
+      );
+    }
+    if (newPassword.length < MIN_ADMIN_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        { error: `Password must be at least ${MIN_ADMIN_PASSWORD_LENGTH} characters long.` },
+        { status: 400 }
+      );
     }
 
-    const verification = verifyAdminResetToken(token);
-    if (!verification.valid) {
-      return NextResponse.json({ error: verification.error || "Invalid or expired token." }, { status: 401 });
-    }
-
-    if (!newPassword || newPassword.length < 4) {
-      return NextResponse.json({ error: "Password must be at least 4 characters long." }, { status: 400 });
-    }
-
-    // Persist new password
     await setStoredAdminPassword(newPassword);
-
-    const res = NextResponse.json({
-      success: true,
-      message: "Master administrative password updated successfully.",
-      token: newPassword,
-    });
-
-    // Set 30-day session cookie for immediate authenticated access
-    res.cookies.set("admin_auth_session", newPassword, {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      sameSite: "lax",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-    });
-
-    return res;
-  } catch (err: any) {
-    console.error("Error in /api/admin/reset-password:", err);
-    return NextResponse.json(
-      { error: err.message || "Failed to update administrative password." },
-      { status: 500 }
-    );
+    return startAdminSession(NextResponse.json({ success: true }));
+  } catch (err) {
+    console.error("[admin/reset-password] Failed:", err);
+    return NextResponse.json({ error: "Could not update the password." }, { status: 500 });
   }
 }

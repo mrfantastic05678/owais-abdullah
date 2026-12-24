@@ -10,7 +10,7 @@ import type { IconType } from "react-icons";
 import { profile } from "@/data/profile";
 import { services } from "@/data/services";
 
-const WHATSAPP_URL = "https://wa.me/923363385472";
+const WHATSAPP_URL = "https://wa.me/923262283140";
 
 const socials: { href: string; label: string; icon: IconType }[] = [
   { href: profile.linkedInUrl, label: "LinkedIn", icon: FaLinkedin },
@@ -68,12 +68,12 @@ export default function Footer() {
         {/* Closing statement */}
         <div className="grid gap-8 py-16 sm:py-20 md:grid-cols-[1.4fr_1fr] md:items-end border-b border-border">
           <p className="text-[2rem] sm:text-5xl leading-[1.05] font-semibold tracking-[-0.01em] text-foreground font-heading [text-wrap:balance]">
-            Have a workflow worth automating?{" "}
-            <span className="block text-muted-foreground">Let&apos;s write the spec.</span>
+            Have A Workflow Worth Automating?{" "}
+            <span className="block text-muted-foreground">Let&apos;s Write The Spec.</span>
           </p>
           <div className="flex flex-wrap gap-3 md:justify-end">
             <Link
-              href="/#contact"
+              href="/contact"
               className="group inline-flex items-center gap-2 rounded-xl bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground hover:bg-accent-hover transition-colors"
             >
               Start a project
@@ -183,7 +183,10 @@ export default function Footer() {
         {/* Base line */}
         <div className="flex flex-col-reverse items-start gap-4 border-t border-border py-6 text-xs sm:flex-row sm:items-center sm:justify-between">
           <p suppressHydrationWarning>
-            © {new Date().getFullYear()} {profile.name}. All rights reserved.
+            © {new Date().getFullYear()} {profile.name}. All rights reserved.{" "}
+            <Link href="/privacy" className="ml-2 underline-offset-4 hover:text-foreground hover:underline">
+              Privacy
+            </Link>
           </p>
           <button
             type="button"

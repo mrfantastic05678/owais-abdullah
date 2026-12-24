@@ -1,4 +1,5 @@
 import { initialCuratedStack, CuratedStackProfile } from "@/data/curated-stack";
+import { workingLink } from "@/lib/offline-links";
 
 // Single source of truth for profile data.
 // Consumed by the /api/profile route (chatbot + AI crawlers), the homepage
@@ -719,7 +720,12 @@ function mergeProjects(existing: Project[], github: Project[]): Project[] {
   return merged;
 }
 
-export const allProjects: Project[] = mergeProjects(existingProjects, githubRepositories);
+export const allProjects: Project[] = mergeProjects(existingProjects, githubRepositories).map((project) => ({
+  ...project,
+  link: workingLink(project.link) ?? "#",
+  repoUrl: workingLink(project.repoUrl),
+  deployedUrl: workingLink(project.deployedUrl) ?? null,
+}));
 
 export const projectsByCategory: Record<string, Project[]> = allProjects.reduce(
   (acc, project) => {
@@ -914,12 +920,12 @@ export const profile = {
   keyHighlights: [
     {
       title: "Experience",
-      description: "3+ years in the tech industry",
+      description: "3+ years building production software",
       icon: "💼",
     },
     {
       title: "Projects",
-      description: "50+ projects delivered",
+      description: "65+ projects delivered",
       icon: "🚀",
     },
     {

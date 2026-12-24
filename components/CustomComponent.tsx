@@ -1,6 +1,6 @@
+import { titleCase } from "@/lib/title-case";
 import { PortableTextComponents } from "@portabletext/react";
 import React, { ReactNode } from "react";
-import Image from "next/image";
 import BlogImageWithSkeleton from "@/components/BlogImageWithSkeleton";
 import { urlFor } from "@/sanity/lib/image";
 import { ExternalLink } from "lucide-react";
@@ -106,6 +106,11 @@ function renderTableCell(cell: {
   ));
 }
 
+/** Heading text in title case; inline code, links and other nodes stay as written. */
+function capitaliseHeading(children: ReactNode): ReactNode {
+  return React.Children.map(children, (child) => (typeof child === "string" ? titleCase(child) : child));
+}
+
 export const CustomComponent: PortableTextComponents = {
   block: {
     h1: (props: { children?: ReactNode }) => {
@@ -116,7 +121,7 @@ export const CustomComponent: PortableTextComponents = {
           id={id}
           className="text-2xl sm:text-3xl md:text-4xl font-bold mt-10 mb-5 text-foreground font-heading tracking-tight"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h1>
       );
     },
@@ -128,7 +133,7 @@ export const CustomComponent: PortableTextComponents = {
           id={id}
           className="text-xl sm:text-2xl md:text-[1.95rem] font-semibold mt-12 mb-4 pt-6 border-t border-border/80 text-foreground font-heading tracking-tight first:mt-4 first:pt-0 first:border-t-0 scroll-mt-28"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h2>
       );
     },
@@ -140,7 +145,7 @@ export const CustomComponent: PortableTextComponents = {
           id={id}
           className="text-lg sm:text-xl md:text-2xl font-semibold mt-9 mb-3 text-foreground font-heading tracking-tight scroll-mt-28"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h3>
       );
     },
@@ -152,7 +157,7 @@ export const CustomComponent: PortableTextComponents = {
           id={id}
           className="text-base sm:text-lg font-semibold mt-7 mb-2 text-foreground font-heading tracking-tight scroll-mt-28"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h4>
       );
     },
@@ -164,7 +169,7 @@ export const CustomComponent: PortableTextComponents = {
           id={id}
           className="text-sm sm:text-base font-semibold mt-6 mb-2 text-foreground font-heading tracking-tight scroll-mt-28"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h5>
       );
     },
@@ -174,9 +179,9 @@ export const CustomComponent: PortableTextComponents = {
       return (
         <h6
           id={id}
-          className="text-xs sm:text-sm font-semibold mt-5 mb-1 text-foreground font-heading uppercase tracking-wider scroll-mt-28"
+          className="text-xs sm:text-sm font-semibold mt-5 mb-1 text-foreground font-heading tracking-tight scroll-mt-28"
         >
-          {props.children}
+          {capitaliseHeading(props.children)}
         </h6>
       );
     },

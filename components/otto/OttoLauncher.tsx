@@ -6,6 +6,7 @@ import {
   animate,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useSpring,
@@ -13,6 +14,7 @@ import {
   useVelocity,
 } from "motion/react";
 import { Mic, X } from "lucide-react";
+import { canShowNotice, holdNotice, releaseNotice } from "@/lib/notice-slot";
 import { OttoFace, type OttoMood } from "./OttoFace";
 
 export type OttoSide = "left" | "right";
@@ -36,7 +38,7 @@ const IDLE_MS = 25_000;
 type Bubble = "greet" | "nudge" | null;
 
 function sizeFor(width: number) {
-  return width < 640 ? 60 : 72;
+  return width < 640 ? 52 : 72;
 }
 
 export function OttoLauncher({
@@ -56,6 +58,7 @@ export function OttoLauncher({
   const [dragging, setDragging] = useState(false);
   const [wave, setWave] = useState(false);
   const [bubble, setBubble] = useState<Bubble>(null);
+  const [tucked, setTucked] = useState(false);
 
   const size = sizeFor(viewport.w);
   const isMobile = viewport.w > 0 && viewport.w < 640;
@@ -77,6 +80,19 @@ export function OttoLauncher({
     clamp: true,
   });
   const lean = useSpring(leanRaw, { stiffness: 140, damping: 16 });
+
+  // Phones: Otto sits on top of the text, so he slides half behind the screen
+  // edge while the visitor reads down and steps out again when they scroll up.
+  const turnY = useRef(0);
+  useMotionValueEvent(scrollY, "change", (now) => {
+    if (!isMobile) return;
+    const travelled = now - turnY.current;
+    if (now < 120) setTucked(false);
+    else if (travelled > 24) setTucked(true);
+    else if (travelled < -24) setTucked(false);
+    else return;
+    turnY.current = now;
+  });
 
   // Otto is anchored to the BOTTOM of the screen (CSS bottom) and y is how far
   // he has been lifted above his corner (0 = corner, negative = up). Anchoring
@@ -182,7 +198,7 @@ export function OttoLauncher({
       timers.push(
         setTimeout(() => {
           setWave(true);
-          setBubble("greet");
+          if (canShowNotice("otto")) setBubble("greet");
         }, 600),
         setTimeout(() => setWave(false), 2400),
         setTimeout(() => setBubble((b) => (b === "greet" ? null : b)), 7000)
@@ -193,7 +209,7 @@ export function OttoLauncher({
       return () => timers.forEach(clearTimeout);
     }
     const nudge = () => {
-      if (sessionStorage.getItem("otto-nudged")) return;
+      if (sessionStorage.getItem("otto-nudged") || !canShowNotice("otto")) return;
       sessionStorage.setItem("otto-nudged", "1");
       setBubble("nudge");
       setWave(true);
@@ -220,6 +236,12 @@ export function OttoLauncher({
   useEffect(() => {
     if (open) setBubble(null);
   }, [open]);
+
+  useEffect(() => {
+    if (!bubble) return;
+    holdNotice("otto");
+    return () => releaseNotice("otto");
+  }, [bubble]);
 
   const handleDragEnd = () => {
     setDragging(false);
@@ -259,6 +281,8 @@ export function OttoLauncher({
     (dragging || hovered || bubble ? "happy" : sleepy && !open ? "sleepy" : "idle");
 
   const hidden = !ready || (open && isMobile);
+  const peeking = tucked && isMobile && !open && !bubble && !dragging;
+  const peekX = (side === "right" ? 1 : -1) * (MARGIN + size * 0.45);
 
   return (
     <motion.div
@@ -360,13 +384,16 @@ export function OttoLauncher({
               onIntent();
             }}
             onPointerLeave={() => setHovered(false)}
-            onFocus={onIntent}
+            onFocus={() => {
+              setTucked(false);
+              onIntent();
+            }}
             aria-label={open ? "Close chat with Otto" : "Chat with Otto, Owais's AI assistant"}
             aria-expanded={open}
             aria-controls="chatbot-window"
             className="group relative block h-full w-full cursor-grab touch-none select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background active:cursor-grabbing"
             initial={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.4, y: 24 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
+            animate={{ opacity: 1, scale: 1, y: 0, x: peeking ? peekX : 0 }}
             exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.6, y: 16 }}
             transition={{ type: "spring", stiffness: 380, damping: 22 }}
             whileHover={reduce ? undefined : { scale: 1.06 }}

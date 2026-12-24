@@ -1,10 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateAdminResetToken, getAdminEmail } from "@/lib/admin-token";
+import { createAdminToken, getAdminEmail } from "@/lib/admin-token";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { SITE_URL } from "@/lib/site";
 import { getResend, FROM_ADDRESS } from "@/lib/email/clients";
 
 export const dynamic = "force-dynamic";
 
+const RESET_TTL_MS = 30 * 60_000;
+
+/** The same reply whether or not the address is the admin's, so it can't be probed. */
+const genericReply = () =>
+  NextResponse.json({
+    success: true,
+    message: "If that is the admin email, a sign-in link is on its way.",
+  });
+
 export async function POST(req: NextRequest) {
+  if (checkRateLimit(`admin-reset-request:${getClientIp(req.headers)}`, 3, 15 * 60_000)) {
+    return NextResponse.json({ error: "Too many requests. Please wait 15 minutes." }, { status: 429 });
+  }
+
   try {
     const body = await req.json().catch(() => ({}));
     const email = (body.email || "").toLowerCase().trim();
@@ -15,25 +30,17 @@ export async function POST(req: NextRequest) {
 
     const configuredAdminEmail = getAdminEmail();
     if (!configuredAdminEmail) {
-      return NextResponse.json(
-        { error: "Administrative email is not configured in server environment." },
-        { status: 500 }
-      );
+      console.error("[admin/request-reset] ADMIN_EMAIL is not configured.");
+      return genericReply();
     }
+    if (email !== configuredAdminEmail) return genericReply();
 
-    if (email !== configuredAdminEmail) {
-      return NextResponse.json(
-        { error: "Unauthorized email address. Only the verified owner can request access keys." },
-        { status: 403 }
-      );
-    }
+    const token = await createAdminToken("reset", RESET_TTL_MS);
 
-    const token = generateAdminResetToken(email);
-
-    // Compute base URL
-    const host = req.headers.get("x-forwarded-host") || req.headers.get("host") || "localhost:3000";
-    const proto = req.headers.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
-    const baseUrl = `${proto}://${host}`;
+    // Never build the link from request headers: a forged Host would send the
+    // token to someone else's domain.
+    const baseUrl =
+      process.env.NODE_ENV === "production" ? SITE_URL : `http://${req.headers.get("host") ?? "localhost:3000"}`;
 
     const instantLoginUrl = `${baseUrl}/admin/reset?token=${token}&action=login`;
     const resetPasswordUrl = `${baseUrl}/admin/reset?token=${token}`;
@@ -96,14 +103,11 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      message: `A secure access and password reset link has been sent to ${configuredAdminEmail}.`,
-    });
-  } catch (err: any) {
+    return genericReply();
+  } catch (err) {
     console.error("Error in /api/admin/request-reset:", err);
     return NextResponse.json(
-      { error: err.message || "Failed to process access request" },
+      { error: "Failed to process access request" },
       { status: 500 }
     );
   }

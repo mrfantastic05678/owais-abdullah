@@ -1,51 +1,44 @@
 import { db } from "@/lib/db";
 import * as schema from "@/schema/directory";
-import { eq, and, desc, ne } from "drizzle-orm";
+import { eq, and, desc, isNull, ne, or, type SQL } from "drizzle-orm";
 import seedData from "@/data/seed_stores.json";
+import { PENDING_TIER, publicStoreColumns, type PublicStore } from "@/lib/directory/public-store";
+import { isValidEditToken } from "@/lib/directory/edit-token";
 
-// Fallback seed stores helper for local dev / offline builds
-function getLocalSeedStores() {
-  return seedData.stores.map((s, index) => ({
-    id: index + 1,
-    name: s.name,
-    slug: s.slug,
-    website: s.website,
-    category: s.category,
-    city: s.city,
-    platform: s.platform,
-    description: s.description,
-    logoUrl: s.logo_url,
-    productCount: s.product_count,
-    apiScore: s.api_score,
-    tier: s.tier,
-    painSignals: s.pain_signals,
-    platformDetected: s.platform_detected,
-    outreachPriority: s.outreach_priority,
-    shopmateFit: s.shopmate_fit,
-    isClaimed: s.is_claimed || false,
-    claimedAt: s.is_claimed ? new Date() : null,
-    editToken: s.slug + "-token-2026",
-    unclaimedExpiresAt: new Date(Date.now() + 45 * 24 * 60 * 60 * 1000),
-    ownerName: s.owner_name,
-    ownerWhatsapp: s.owner_whatsapp,
-    ownerEmail: s.owner_email,
-    ownerInstagram: s.owner_instagram,
-    instagramUrl: s.instagram_url,
-    facebookUrl: s.facebook_url,
-    tiktokUrl: (s as any).tiktok_url || null,
-    youtubeUrl: (s as any).youtube_url || null,
-    linkedinUrl: (s as any).linkedin_url || null,
-    twitterUrl: (s as any).twitter_url || null,
-    themeColor: (s as any).theme_color || "#3D7BFF",
-    bannerPattern: (s as any).banner_pattern || "gradient",
-    coverUrl: (s as any).cover_url || null,
-    coverMobileUrl: (s as any).cover_mobile_url || null,
-    tagline: (s as any).tagline || null,
-    highlights: (s as any).highlights || [],
-    notes: s.notes,
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  })) as schema.DirectoryStore[];
+const stores = schema.directoryStores;
+
+/** Seed stores, used only when no database is configured or it can't be reached. */
+function getSeedStores(): PublicStore[] {
+  return seedData.stores
+    .map((s, index) => ({ ...s, id: index + 1 }))
+    .sort((a, b) => (b.api_score || 0) - (a.api_score || 0))
+    .map((s) => ({
+      id: s.id,
+      name: s.name,
+      slug: s.slug,
+      website: s.website,
+      category: s.category,
+      city: s.city,
+      platform: s.platform,
+      description: s.description,
+      logoUrl: s.logo_url,
+      productCount: s.product_count,
+      tier: s.tier,
+      isClaimed: s.is_claimed || false,
+      instagramUrl: s.instagram_url,
+      facebookUrl: s.facebook_url,
+      tiktokUrl: null,
+      youtubeUrl: null,
+      linkedinUrl: null,
+      twitterUrl: null,
+      themeColor: "#3D7BFF",
+      bannerPattern: "gradient",
+      coverUrl: null,
+      coverMobileUrl: null,
+      tagline: null,
+      highlights: [],
+      updatedAt: null,
+    }));
 }
 
 const fallbackCategories: schema.DirectoryCategory[] = [
@@ -183,238 +176,112 @@ export async function getCityBySlug(slug: string): Promise<schema.DirectoryCity 
   }
 }
 
-export async function getFeaturedStores(limit = 6): Promise<schema.DirectoryStore[]> {
-  if (!db) {
-    return getLocalSeedStores()
-      .filter((s) => s.tier === "gold")
-      .slice(0, limit);
-  }
+/** Submissions stay hidden until an admin approves them. */
+const isListed = or(isNull(stores.tier), ne(stores.tier, PENDING_TIER));
+
+const sameText = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * Listed stores matching a condition, best first. Falls back to filtered seed
+ * data when there is no database.
+ */
+async function listStores(
+  where: SQL | undefined,
+  matchesSeed: (store: PublicStore) => boolean,
+  limit?: number
+): Promise<PublicStore[]> {
+  const fromSeed = () => getSeedStores().filter(matchesSeed).slice(0, limit);
+  if (!db) return fromSeed();
   try {
-    const stores = await db
-      .select()
-      .from(schema.directoryStores)
-      .where(eq(schema.directoryStores.tier, "gold"))
-      .orderBy(desc(schema.directoryStores.apiScore))
-      .limit(limit);
-    return stores.length > 0
-      ? stores
-      : getLocalSeedStores()
-          .filter((s) => s.tier === "gold")
-          .slice(0, limit);
-  } catch {
-    return getLocalSeedStores()
-      .filter((s) => s.tier === "gold")
-      .slice(0, limit);
+    const query = db
+      .select(publicStoreColumns)
+      .from(stores)
+      .where(and(isListed, where))
+      .orderBy(desc(stores.apiScore));
+    return await (limit ? query.limit(limit) : query);
+  } catch (error) {
+    console.error("[directory] Could not load stores:", error);
+    return fromSeed();
   }
+}
+
+export async function getFeaturedStores(limit = 6): Promise<PublicStore[]> {
+  return listStores(eq(stores.tier, "gold"), (s) => s.tier === "gold", limit);
 }
 
 export async function getStoresByCategory(
   categoryNameOrSlug: string,
   cityFilter?: string
-): Promise<schema.DirectoryStore[]> {
-  const localStores = getLocalSeedStores();
-  const categoryMatch = fallbackCategories.find(
-    (c) => c.slug === categoryNameOrSlug.toLowerCase() || c.name.toLowerCase() === categoryNameOrSlug.toLowerCase()
+): Promise<PublicStore[]> {
+  const category =
+    fallbackCategories.find(
+      (c) => sameText(c.slug, categoryNameOrSlug) || sameText(c.name, categoryNameOrSlug)
+    )?.name ?? categoryNameOrSlug;
+
+  return listStores(
+    and(eq(stores.category, category), cityFilter ? eq(stores.city, cityFilter) : undefined),
+    (s) => sameText(s.category, category) && (!cityFilter || sameText(s.city, cityFilter))
   );
-  const categoryName = categoryMatch ? categoryMatch.name : categoryNameOrSlug;
-
-  if (!db) {
-    return localStores
-      .filter((s) => {
-        const matchCat = s.category.toLowerCase() === categoryName.toLowerCase();
-        const matchCity = !cityFilter || s.city.toLowerCase() === cityFilter.toLowerCase();
-        return matchCat && matchCity;
-      })
-      .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  }
-
-  try {
-    let query = db
-      .select()
-      .from(schema.directoryStores)
-      .where(
-        cityFilter
-          ? and(
-              eq(schema.directoryStores.category, categoryName),
-              eq(schema.directoryStores.city, cityFilter)
-            )
-          : eq(schema.directoryStores.category, categoryName)
-      )
-      .orderBy(desc(schema.directoryStores.apiScore));
-
-    const stores = await query;
-    return stores.length > 0
-      ? stores
-      : localStores
-          .filter((s) => {
-            const matchCat = s.category.toLowerCase() === categoryName.toLowerCase();
-            const matchCity = !cityFilter || s.city.toLowerCase() === cityFilter.toLowerCase();
-            return matchCat && matchCity;
-          })
-          .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  } catch {
-    return localStores
-      .filter((s) => {
-        const matchCat = s.category.toLowerCase() === categoryName.toLowerCase();
-        const matchCity = !cityFilter || s.city.toLowerCase() === cityFilter.toLowerCase();
-        return matchCat && matchCity;
-      })
-      .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  }
 }
 
 export async function getStoresByCity(
   cityNameOrSlug: string,
   categoryFilter?: string
-): Promise<schema.DirectoryStore[]> {
-  const localStores = getLocalSeedStores();
-  const cityMatch = fallbackCities.find(
-    (c) => c.slug === cityNameOrSlug.toLowerCase() || c.name.toLowerCase() === cityNameOrSlug.toLowerCase()
+): Promise<PublicStore[]> {
+  const city =
+    fallbackCities.find((c) => sameText(c.slug, cityNameOrSlug) || sameText(c.name, cityNameOrSlug))
+      ?.name ?? cityNameOrSlug;
+
+  return listStores(
+    and(eq(stores.city, city), categoryFilter ? eq(stores.category, categoryFilter) : undefined),
+    (s) => sameText(s.city, city) && (!categoryFilter || sameText(s.category, categoryFilter))
   );
-  const cityName = cityMatch ? cityMatch.name : cityNameOrSlug;
-
-  if (!db) {
-    return localStores
-      .filter((s) => {
-        const matchCity = s.city.toLowerCase() === cityName.toLowerCase();
-        const matchCat = !categoryFilter || s.category.toLowerCase() === categoryFilter.toLowerCase();
-        return matchCity && matchCat;
-      })
-      .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  }
-
-  try {
-    let query = db
-      .select()
-      .from(schema.directoryStores)
-      .where(
-        categoryFilter
-          ? and(
-              eq(schema.directoryStores.city, cityName),
-              eq(schema.directoryStores.category, categoryFilter)
-            )
-          : eq(schema.directoryStores.city, cityName)
-      )
-      .orderBy(desc(schema.directoryStores.apiScore));
-
-    const stores = await query;
-    return stores.length > 0
-      ? stores
-      : localStores
-          .filter((s) => {
-            const matchCity = s.city.toLowerCase() === cityName.toLowerCase();
-            const matchCat = !categoryFilter || s.category.toLowerCase() === categoryFilter.toLowerCase();
-            return matchCity && matchCat;
-          })
-          .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  } catch {
-    return localStores
-      .filter((s) => {
-        const matchCity = s.city.toLowerCase() === cityName.toLowerCase();
-        const matchCat = !categoryFilter || s.category.toLowerCase() === categoryFilter.toLowerCase();
-        return matchCity && matchCat;
-      })
-      .sort((a, b) => (b.apiScore || 0) - (a.apiScore || 0));
-  }
 }
 
-export async function getStoreBySlug(slug: string): Promise<schema.DirectoryStore | null> {
+export async function getStoreBySlug(slug: string): Promise<PublicStore | null> {
   const normalizedSlug = slug.toLowerCase();
-  const localStores = getLocalSeedStores();
-
-  if (!db) {
-    return localStores.find((s) => s.slug === normalizedSlug) || null;
-  }
-
-  try {
-    const [store] = await db
-      .select()
-      .from(schema.directoryStores)
-      .where(eq(schema.directoryStores.slug, normalizedSlug))
-      .limit(1);
-    return store || localStores.find((s) => s.slug === normalizedSlug) || null;
-  } catch {
-    return localStores.find((s) => s.slug === normalizedSlug) || null;
-  }
+  const [store] = await listStores(
+    eq(stores.slug, normalizedSlug),
+    (s) => s.slug === normalizedSlug,
+    1
+  );
+  return store ?? null;
 }
 
 export async function getSimilarStores(
   category: string,
   currentStoreId: number,
   limit = 3
-): Promise<schema.DirectoryStore[]> {
-  const localStores = getLocalSeedStores();
-
-  if (!db) {
-    return localStores
-      .filter((s) => s.category.toLowerCase() === category.toLowerCase() && s.id !== currentStoreId)
-      .slice(0, limit);
-  }
-
-  try {
-    const stores = await db
-      .select()
-      .from(schema.directoryStores)
-      .where(
-        and(
-          eq(schema.directoryStores.category, category),
-          ne(schema.directoryStores.id, currentStoreId)
-        )
-      )
-      .orderBy(desc(schema.directoryStores.apiScore))
-      .limit(limit);
-
-    return stores.length > 0
-      ? stores
-      : localStores
-          .filter((s) => s.category.toLowerCase() === category.toLowerCase() && s.id !== currentStoreId)
-          .slice(0, limit);
-  } catch {
-    return localStores
-      .filter((s) => s.category.toLowerCase() === category.toLowerCase() && s.id !== currentStoreId)
-      .slice(0, limit);
-  }
+): Promise<PublicStore[]> {
+  return listStores(
+    and(eq(stores.category, category), ne(stores.id, currentStoreId)),
+    (s) => sameText(s.category, category) && s.id !== currentStoreId,
+    limit
+  );
 }
 
 export async function getUnclaimedStores(): Promise<{ id: number; name: string; slug: string }[]> {
-  const localStores = getLocalSeedStores();
-
-  if (!db) {
-    return localStores
-      .filter((s) => !s.isClaimed)
-      .map((s) => ({ id: s.id, name: s.name, slug: s.slug }));
-  }
-
-  try {
-    const stores = await db
-      .select({
-        id: schema.directoryStores.id,
-        name: schema.directoryStores.name,
-        slug: schema.directoryStores.slug,
-      })
-      .from(schema.directoryStores)
-      .where(eq(schema.directoryStores.isClaimed, false))
-      .orderBy(schema.directoryStores.name);
-
-    return stores.length > 0
-      ? stores
-      : localStores
-          .filter((s) => !s.isClaimed)
-          .map((s) => ({ id: s.id, name: s.name, slug: s.slug }));
-  } catch {
-    return localStores
-      .filter((s) => !s.isClaimed)
-      .map((s) => ({ id: s.id, name: s.name, slug: s.slug }));
-  }
+  const unclaimed = await listStores(eq(stores.isClaimed, false), (s) => !s.isClaimed);
+  return unclaimed
+    .map(({ id, name, slug }) => ({ id, name, slug }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function getAllStoreSlugs(): Promise<string[]> {
-  const localStores = getLocalSeedStores();
-  if (!db) return localStores.map((s) => s.slug);
-  try {
-    const stores = await db.select({ slug: schema.directoryStores.slug }).from(schema.directoryStores);
-    return stores.length > 0 ? stores.map((s) => s.slug) : localStores.map((s) => s.slug);
-  } catch {
-    return localStores.map((s) => s.slug);
-  }
+/** Every listed store with its last real change, for static params and the sitemap. */
+export async function getListedStoreSlugs(): Promise<{ slug: string; updatedAt: Date | null }[]> {
+  const listed = await listStores(undefined, () => true);
+  return listed.map(({ slug, updatedAt }) => ({ slug, updatedAt }));
+}
+
+/** The store behind an owner's private edit link, or null if the token is wrong. */
+export async function getStoreForOwner(slug: string, token: string | undefined): Promise<PublicStore | null> {
+  if (!db || !token) return null;
+  const [row] = await db
+    .select({ ...publicStoreColumns, editToken: stores.editToken })
+    .from(stores)
+    .where(eq(stores.slug, slug.toLowerCase()))
+    .limit(1);
+  if (!row) return null;
+  const { editToken, ...store } = row;
+  return isValidEditToken(store.slug, editToken, token) ? store : null;
 }

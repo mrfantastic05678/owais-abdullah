@@ -1,7 +1,5 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 
 /**
  * Forces dark mode on all pages except /blog/* routes.

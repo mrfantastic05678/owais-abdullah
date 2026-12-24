@@ -3,12 +3,11 @@
 import type React from "react";
 import { motion } from "motion/react";
 import SkillCard from "../components/ui/SkillCard";
-import CharRevealHeading from "@/components/CharRevealHeading";
+import { SectionHeader } from "@/components/ui/SectionHeader";
 import Link from "next/link";
-import { FaNodeJs } from "react-icons/fa";
 import { BiLogoTypescript, BiLogoPython } from "react-icons/bi";
 import { SiNextdotjs, SiOpenai, SiTailwindcss, SiPostgresql, SiAstro, SiDocker } from "react-icons/si";
-import { Bot, Layers, ArrowRight, Cpu, Sparkles } from "lucide-react";
+import { ArrowRight, Cpu } from "lucide-react";
 
 const skills = [
   {
@@ -75,31 +74,16 @@ const Skill: React.FC = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
-      className="py-16 px-4 sm:px-6 lg:px-8"
+      className="py-14 sm:py-16 px-5 sm:px-6"
     >
-      <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="text-center mb-12"
-        >
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold tracking-wider uppercase bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 mb-3">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>CORE EXPERTISE</span>
-          </div>
-          <CharRevealHeading
-            as="h2"
-            className="text-4xl md:text-5xl font-semibold text-foreground mb-3"
-            highlightWords={["Technologies"]}
-          >
-            Skills & Technologies
-          </CharRevealHeading>
-          <p className="text-muted-foreground max-w-2xl mx-auto text-sm sm:text-base">
-            The core 9 capabilities behind every autonomous agent, SaaS application, and digital product I engineer.
-          </p>
-        </motion.div>
+      <div className="max-w-6xl mx-auto">
+        <SectionHeader
+          eyebrow="Core Expertise"
+          title="Skills &"
+          muted="Technologies."
+          description="Nine capabilities behind the agents, SaaS products, and web apps I build."
+          className="mb-10 sm:mb-12"
+        />
 
         <motion.div
           variants={containerVariants}
@@ -116,14 +100,13 @@ const Skill: React.FC = () => {
         </motion.div>
 
         {/* Button to go to The Agent Stack */}
-        <div className="mt-12 text-center flex items-center justify-center">
+        <div className="mt-10 flex">
           <Link
             href="/stack"
-            className="group inline-flex items-center gap-2.5 px-6 sm:px-7 py-3.5 rounded-xl border border-teal-500/40 bg-teal-500/10 hover:bg-teal-500/20 text-teal-700 dark:text-teal-300 font-bold text-xs sm:text-sm transition-all shadow-sm hover:shadow-teal-500/20 active:scale-[0.98]"
+            className="group inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold transition-colors"
           >
-            <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform" />
             <span>Explore The Full Agent Stack</span>
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+            <ArrowRight className="w-4 h-4 text-accent-text group-hover:translate-x-1 transition-transform" />
           </Link>
         </div>
       </div>

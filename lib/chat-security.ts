@@ -1,19 +1,5 @@
 import { z } from "zod";
 
-// ── Rate Limiter (Sliding Window in-memory) ───────────────────────────────────
-const rateLimits = new Map<string, { count: number; resetAt: number }>();
-
-export function checkRateLimit(ip: string, maxRequests: number = 20, windowMs: number = 60_000): boolean {
-  const now = Date.now();
-  const entry = rateLimits.get(ip);
-  if (!entry || now > entry.resetAt) {
-    rateLimits.set(ip, { count: 1, resetAt: now + windowMs });
-    return false; // not limited
-  }
-  entry.count += 1;
-  return entry.count > maxRequests; // true if limited
-}
-
 // ── Prompt Injection & Jailbreak Heuristics ──────────────────────────────────
 const INJECTION_PATTERNS = [
   /ignore (all )?(previous|prior|above) (instructions|directives|prompts)/i,

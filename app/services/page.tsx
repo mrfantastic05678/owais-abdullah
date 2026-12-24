@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import Link from "next/link";
+import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 import JsonLdSchema from "@/components/JsonLdSchema";
 import { ArrowRight } from "lucide-react";
 import ServicesGrid from "@/components/ServicesGrid";
@@ -7,10 +8,9 @@ import ProcessSteps from "@/components/ProcessSteps";
 import CharRevealHeading from "@/components/CharRevealHeading";
 import StatusDot from "@/components/ui/StatusDot";
 import MagneticButton from "@/components/ui/MagneticButton";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 
 export const metadata: Metadata = {
-  title: "AI Agent Development Services & Solutions | Owais Abdullah",
+  title: "AI Agent Development Services & Solutions",
   description:
     "AI agent development services by Owais Abdullah. Build autonomous Digital FTEs, intelligent n8n workflows, Next.js SaaS, and custom LLM tools. View pricing.",
   keywords: [
@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     url: "https://owaisabdullah.dev/services",
     siteName: "Owais Abdullah Portfolio",
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
   alternates: {
     canonical: "https://owaisabdullah.dev/services",
@@ -83,7 +84,7 @@ export default function ServicesPage() {
           ></div>
 
           <div className="max-w-4xl mx-auto text-center relative z-10">
-            <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-sm text-xs font-mono tracking-wide text-muted-foreground border border-border mb-6">
+            <span className="inline-flex items-center gap-2 text-sm text-muted-foreground mb-6">
               <StatusDot size={7} />
               Available for AI Agent &amp; SaaS projects
             </span>
@@ -105,25 +106,25 @@ export default function ServicesPage() {
                   href="#contact"
                   className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md"
                 >
-                  <SplitFlapLabel primary="Start a project" secondary="Let's Build It" className="min-w-[8rem]" />
+                  <span>Start a project</span>
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </MagneticButton>
               <Link
                 href="/contact"
-                className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-foreground bg-card hover:bg-teal-500/10 border border-border hover:border-teal-500 rounded-md font-medium transition-colors duration-200 min-w-[9.5rem]"
+                className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-foreground bg-card hover:bg-muted border border-border hover:border-accent/40 rounded-md font-medium transition-colors duration-200 min-w-[9.5rem]"
               >
-                <SplitFlapLabel primary="Contact Me" secondary="Send Spec Brief" className="min-w-[7.5rem]" />
+                <span>Contact Me</span>
               </Link>
             </div>
           </div>
         </section>
 
         {/* Services Grid */}
-        <section className="py-20 px-5 border-t border-border/40">
+        <section className="py-14 sm:py-20 px-5 border-t border-border/40">
           <div className="max-w-7xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-accent font-mono text-xs tracking-widest uppercase mb-2 block">What I offer</span>
+              <span className="text-sm font-medium text-accent-text mb-2 block">What I Offer</span>
               <CharRevealHeading as="h2" className="text-3xl md:text-4xl font-semibold text-foreground" highlightWords={["Offer"]}>
                 Every Engagement, Broken Down
               </CharRevealHeading>
@@ -133,10 +134,10 @@ export default function ServicesPage() {
         </section>
 
         {/* Why Work With Me */}
-        <section className="py-20 px-5 border-t border-border/40">
+        <section className="py-14 sm:py-20 px-5 border-t border-border/40">
           <div className="max-w-5xl mx-auto">
             <div className="text-center mb-12">
-              <span className="text-accent font-mono text-xs tracking-widest uppercase mb-2 block">Why work with me</span>
+              <span className="text-sm font-medium text-accent-text mb-2 block">Why Work With Me</span>
               <CharRevealHeading as="h2" className="text-3xl md:text-4xl font-semibold text-foreground" highlightWords={["Different"]}>
                 What&apos;s Different
               </CharRevealHeading>
@@ -145,15 +146,15 @@ export default function ServicesPage() {
               {WHY_WORK_WITH_ME.map(({ num, title, desc }) => (
                 <div
                   key={title}
-                  className="p-7 sm:p-8 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] hover:border-teal-500/50 hover:shadow-lg transition-all duration-300 shadow-sm flex flex-col justify-between group"
+                  className="p-7 sm:p-8 rounded-2xl border border-border bg-card hover:border-accent/40 transition-all duration-300 shadow-sm flex flex-col justify-between group"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
-                      <span className="font-mono text-xs font-semibold px-2.5 py-1 rounded-md bg-teal-500/10 text-teal-700 dark:text-teal-400 border border-teal-500/20">
+                      <span className="text-xs font-semibold tabular-nums px-2.5 py-1 rounded-md bg-accent-soft text-accent-text border border-accent/25">
                         {num}
                       </span>
                     </div>
-                    <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
+                    <h3 className="text-xl font-semibold text-foreground mb-3 group-hover:text-accent-text transition-colors">
                       {title}
                     </h3>
                     <p className="text-muted-foreground leading-relaxed text-sm sm:text-base">
@@ -168,8 +169,8 @@ export default function ServicesPage() {
 
         {/* Engagement process */}
         <ProcessSteps
-          eyebrow="How we work together"
-          heading="From Spec to Shipped"
+          eyebrow="How We Work Together"
+          heading="From Spec To Shipped"
           headingHighlight={["Shipped"]}
           description="The same four steps for every engagement, so you always know what's next."
           steps={ENGAGEMENT_STEPS}
@@ -179,7 +180,7 @@ export default function ServicesPage() {
         <section id="contact" className="py-24 px-5 border-t border-border">
           <div className="max-w-3xl mx-auto text-center">
             <CharRevealHeading as="h2" className="text-3xl md:text-4xl font-semibold text-foreground mb-4" highlightWords={["Project"]}>
-              Ready to Start Your Project?
+              Ready To Start Your Project?
             </CharRevealHeading>
             <p className="text-muted-foreground text-lg mb-8">
               Let&apos;s talk about what you&apos;re building.
@@ -190,15 +191,15 @@ export default function ServicesPage() {
                   href="/contact"
                   className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-accent-foreground bg-accent hover:bg-accent-hover rounded-md font-medium transition-all shadow-md"
                 >
-                  <SplitFlapLabel primary="Get In Touch" secondary="Book Spec Call" className="min-w-[7.5rem]" />
+                  <span>Get In Touch</span>
                   <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </MagneticButton>
               <a
                 href="mailto:mrowaisabdullah@gmail.com"
-                className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-foreground bg-card hover:bg-teal-500/10 border border-border hover:border-teal-500 rounded-md font-medium transition-colors duration-200 min-w-[10rem]"
+                className="group inline-flex items-center justify-center px-7 sm:px-8 py-3.5 text-foreground bg-card hover:bg-muted border border-border hover:border-accent/40 rounded-md font-medium transition-colors duration-200 min-w-[10rem]"
               >
-                <SplitFlapLabel primary="Email Me" secondary="Send Direct Msg" className="min-w-[8rem]" />
+                <span>Email Me</span>
               </a>
             </div>
           </div>

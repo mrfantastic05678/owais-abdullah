@@ -1,33 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ContactSchema } from "@/lib/contact-schema";
 import { getResend, FROM_ADDRESS, TO_ADDRESS } from "@/lib/email/clients";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { contactEmailHtml, contactEmailText } from "@/lib/email/contact-template";
-
-// ── Rate limiting (in-memory sliding window) ─────────────────────────────────
-const WINDOW_MS = 60_000; // 1 minute
-const MAX_REQUESTS = 3;   // per IP per window
-
-const rateMap = new Map<string, { count: number; resetAt: number }>();
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateMap.get(ip);
-  if (!entry || now > entry.resetAt) {
-    rateMap.set(ip, { count: 1, resetAt: now + WINDOW_MS });
-    return false;
-  }
-  entry.count += 1;
-  return entry.count > MAX_REQUESTS;
-}
 
 // ── Handler ───────────────────────────────────────────────────────────────────
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ??
-    req.headers.get("x-real-ip") ??
-    "unknown";
+  const ip = getClientIp(req.headers);
 
-  if (isRateLimited(ip)) {
+  if (checkRateLimit(`contact:${ip}`, 3, 60_000)) {
     return NextResponse.json(
       { error: "Too many requests. Please wait a minute and try again." },
       { status: 429 }

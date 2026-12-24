@@ -2,6 +2,8 @@ import BlogPageClient from "./BlogPageClient";
 import { client } from "@/sanity/lib/client";
 import { urlFor } from "@/sanity/lib/image";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { metaDescription as toMetaDescription, pageTitle } from "@/lib/seo";
 import { Post } from "@/types/post";
 
 export const revalidate = 86400; // 24 hours ISR (on-demand revalidated on publish)
@@ -25,7 +27,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
 
-  const query = `*[_type == "post" && slug.current == "${slug}"]{
+  const query = `*[_type == "post" && slug.current == $slug]{
     title,
     summary,
     seoTitle,
@@ -36,7 +38,7 @@ export async function generateMetadata({
     author->{name}
   }[0]`;
 
-  const blog = await client.fetch(query);
+  const blog = await client.fetch(query, { slug });
 
   if (!blog) {
     return {
@@ -48,15 +50,15 @@ export async function generateMetadata({
   // Fallback chain (mirrors the engine's derivation): a post written before
   // these fields existed, or one whose SEO fields were never filled in, keeps
   const metaTitle = blog.seoTitle || blog.title;
-  const metaDescription = blog.seoDescription || blog.summary;
+  const metaDescription = toMetaDescription(blog.seoDescription || blog.summary || "");
 
   const hasMainImage = Boolean(blog.mainImage?.asset);
   const ogImageUrl = hasMainImage
     ? (urlFor(blog.mainImage).width(1200).height(630).url() as string)
-    : "https://owaisabdullah.dev/assets/owais-abdullah-og.png";
+    : "https://owaisabdullah.dev/assets/owais-abdullah-og.jpg";
 
   return {
-    title: metaTitle,
+    title: pageTitle(metaTitle),
     description: metaDescription,
     keywords: blog.focusKeyword ? [blog.focusKeyword] : undefined,
     authors: [{ name: blog.author?.name || "Owais Abdullah" }],
@@ -95,7 +97,7 @@ export default async function Page({
 }) {
   const { slug } = await params;
 
-  const query = `*[_type == "post" && slug.current == "${slug}"]{
+  const query = `*[_type == "post" && slug.current == $slug]{
     title,
     mainImage,
     summary,
@@ -111,7 +113,8 @@ export default async function Page({
     categories[]->{title}
   }[0]`;
 
-  const blog: Post = await client.fetch(query);
+  const blog: Post | null = await client.fetch(query, { slug });
+  if (!blog) notFound();
 
   const recentQuery = `*[_type == "post" && slug.current != $slug] | order(_createdAt desc)[0...4]{
     _id,

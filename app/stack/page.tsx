@@ -1,4 +1,5 @@
 // app/stack/page.tsx
+import { DEFAULT_OG_IMAGE, pageTitle } from "@/lib/seo";
 import { client } from '@/sanity/lib/client'
 import { allToolReviewsQuery, featuredToolReviewsQuery } from '@/lib/sanity/queries'
 import { ToolReview } from '@/types/stack'
@@ -6,16 +7,16 @@ import { StackCard } from '@/components/stack/StackCard'
 import { StackFilter } from '@/components/stack/StackFilter'
 import { Metadata } from 'next'
 import Link from 'next/link'
-import SplitFlapLabel from '@/components/ui/SplitFlapLabel'
 
 export const metadata: Metadata = {
-  title: 'The Agent Stack: Tools I Use to Build Digital FTEs | Owais Abdullah',
+  title: pageTitle('The Agent Stack: Tools I Use to Build Digital FTEs'),
   description:
-    'A curated, opinionated toolkit of AI frameworks, MCP servers, and infrastructure I use to build autonomous AI employees in production. No affiliate links. No scraped lists.',
+    'The AI frameworks, MCP servers and infrastructure I use to build AI employees in production. No affiliate links, no scraped lists.',
   openGraph: {
     title: 'The Agent Stack | Owais Abdullah',
     description: 'The exact tools behind my Digital FTEs and AI agent systems.',
     type: 'website',
+    images: [DEFAULT_OG_IMAGE],
   },
   alternates: {
     canonical: 'https://owaisabdullah.dev/stack',
@@ -32,9 +33,9 @@ export default async function StackPage() {
     <div className="max-w-5xl mx-auto px-6 pt-6 pb-20 md:pt-8">
       {/* Hero */}
       <section className="mb-16">
-        <p className="text-xs font-mono text-accent mb-3 tracking-wider">THE AGENT STACK</p>
+        <p className="text-sm font-medium text-accent-text mb-3">The Agent Stack</p>
         <h1 className="text-4xl md:text-5xl font-bold mb-6 tracking-tight">
-          Tools I use to build AI employees that never clock out.
+          Tools I Use To Build AI Employees That Never Clock Out.
         </h1>
         <p className="text-lg text-muted-foreground max-w-2xl leading-relaxed">
           This is not a scraped directory. These are the exact frameworks, MCP servers,
@@ -47,7 +48,7 @@ export default async function StackPage() {
       {featured.length > 0 && (
         <section className="mb-12">
           <div className="flex items-center gap-3 mb-5">
-            <h2 className="text-sm font-semibold tracking-wide text-foreground">ESSENTIAL LAYER</h2>
+            <h2 className="text-xl font-semibold text-foreground">Essential Layer</h2>
             <div className="h-px flex-1 bg-border" />
           </div>
           <div className="grid md:grid-cols-2 gap-3">
@@ -61,18 +62,17 @@ export default async function StackPage() {
       {/* Filterable Grid */}
       <section className="mb-20">
         <div className="flex items-center gap-3 mb-5">
-          <h2 className="text-sm font-semibold tracking-wide text-foreground">ALL TOOLS</h2>
+          <h2 className="text-xl font-semibold text-foreground">All Tools</h2>
           <div className="h-px flex-1 bg-border" />
         </div>
         <StackFilter categories={categories} tools={allTools} />
       </section>
 
       {/* CTA */}
-      <section className="relative rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-md overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-teal-500/10 via-transparent to-transparent pointer-events-none" />
+      <section className="relative rounded-2xl border border-border bg-card shadow-md overflow-hidden">
         <div className="relative p-8">
           <h3 className="text-xl font-semibold mb-2 text-foreground">
-            Want an AI employee built on this exact stack?
+            Want An AI Employee Built On This Exact Stack?
           </h3>
           <p className="text-muted-foreground mb-6 max-w-xl leading-relaxed">
             I design, build, and operate autonomous agent systems for agencies and SaaS teams.
@@ -82,7 +82,7 @@ export default async function StackPage() {
             href="/contact"
             className="group inline-flex items-center gap-2 px-6 py-3 bg-accent text-accent-foreground rounded-xl font-medium text-sm transition shadow-md hover:bg-accent-hover"
           >
-            <SplitFlapLabel primary="Book a Spec Call" secondary="Schedule 30m" />
+            <span>Start a project</span>
             <svg className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
             </svg>
@@ -94,8 +94,8 @@ export default async function StackPage() {
       <section className="mt-16 pt-10 border-t border-border/60">
         <h2 className="text-2xl font-bold mb-6 text-foreground">Why This Stack Wins</h2>
         <div className="grid md:grid-cols-2 gap-6 mb-6">
-          <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-xs">
-            <h3 className="text-red-500 dark:text-red-400 font-semibold mb-3 text-xs tracking-wider uppercase font-mono">WHAT OTHERS DO</h3>
+          <div className="p-6 rounded-2xl border border-border bg-card">
+            <h3 className="text-lg font-semibold mb-3 text-foreground">What Others Do</h3>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="text-red-500/80 mt-0.5">×</span>
@@ -115,8 +115,8 @@ export default async function StackPage() {
               </li>
             </ul>
           </div>
-          <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-xs">
-            <h3 className="text-emerald-600 dark:text-emerald-400 font-semibold mb-3 text-xs tracking-wider uppercase font-mono">WHAT I DO</h3>
+          <div className="p-6 rounded-2xl border border-border bg-card">
+            <h3 className="text-lg font-semibold mb-3 text-foreground">What I Do</h3>
             <ul className="space-y-2.5 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="text-emerald-600/80 mt-0.5">✓</span>
@@ -137,7 +137,7 @@ export default async function StackPage() {
             </ul>
           </div>
         </div>
-        <div className="p-6 rounded-2xl border border-slate-200/90 dark:border-[#10343A] bg-white dark:bg-[#081B1E] shadow-xs">
+        <div className="p-6 rounded-2xl border border-border bg-card">
           <p className="text-sm leading-relaxed text-muted-foreground">
             <strong className="text-foreground">The Stack as Proof:</strong> This page isn&apos;t a product. It&apos;s proof of work.
             When I recommend OpenAI Agents SDK or LiteLLM, it&apos;s because I run them in production for ShopMate,

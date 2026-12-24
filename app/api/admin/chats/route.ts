@@ -1,28 +1,15 @@
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/admin-session";
 import { chatSessions } from "@/schema/directory";
 import { desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-function checkAuth(req: NextRequest, bodyPassword?: string): boolean {
-  const serverPassword =
-    process.env.ADMIN_PASSWORD ??
-    process.env.ANALYTICS_PASSWORD;
-
-  const cookieToken = req.cookies.get("admin_auth_session")?.value;
-  const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
-  const urlPassword = req.nextUrl.searchParams.get("token") || "";
-
-  const password = bodyPassword || authHeader || cookieToken || urlPassword;
-  return Boolean(password && password === serverPassword);
-}
-
 export async function GET(req: NextRequest) {
   try {
-    if (!checkAuth(req)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
     if (!db) {
       return NextResponse.json({
@@ -59,9 +46,8 @@ export async function DELETE(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get("id");
 
-    if (!checkAuth(req)) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
     if (!id || !db) {
       return NextResponse.json({ error: "Invalid request" }, { status: 400 });

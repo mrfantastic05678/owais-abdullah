@@ -6,9 +6,10 @@ import Link from "next/link";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { ArrowRight, ExternalLink } from "lucide-react";
 import { FaGithub } from "react-icons/fa";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import type { Project } from "@/data/profile";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import ProjectCover, { hasProjectImage } from "@/components/ProjectCover";
+import { titleCase } from "@/lib/title-case";
 
 interface ProjectsByCategory {
   [category: string]: Project[];
@@ -17,17 +18,26 @@ interface ProjectsByCategory {
 interface ProjectsTabProps {
   projectsByCategory: ProjectsByCategory;
   allProjects: Project[];
+  /** Short version for the home page: a few cards and a link to /projects. */
+  preview?: boolean;
 }
 
 const PROJECTS_PER_PAGE = 9;
+const PREVIEW_COUNT = 6;
+/** Below the three-column layout a preview stops at this many cards. */
+const PREVIEW_COUNT_SMALL = 4;
 const ALL_TAB = "All";
 
-const hasValidLink = (link: string) => link && link !== "#";
+/** A site visitors can open. A link to the code is not a demo; it has its own icon. */
+const isLiveDemo = (project: Project) =>
+  /^https?:/.test(project.link) && !project.link.startsWith("https://github.com/");
 
 export default function ProjectTabs({
   projectsByCategory,
   allProjects,
+  preview = false,
 }: ProjectsTabProps) {
+  const pageSize = preview ? PREVIEW_COUNT : PROJECTS_PER_PAGE;
   const [visibleCount, setVisibleCount] = useState<Record<string, number>>({});
   const rawCategories = Object.keys(projectsByCategory);
   const FTE_TAB = "Digital FTE";
@@ -60,18 +70,18 @@ export default function ProjectTabs({
     setVisibleCount((prev) => ({
       ...prev,
       [category]: Math.min(
-        (prev[category] || PROJECTS_PER_PAGE) + PROJECTS_PER_PAGE,
+        (prev[category] || pageSize) + pageSize,
         total
       ),
     }));
   };
 
   return (
-    <section id="projects" className="max-w-7xl mx-auto px-5 py-24 sm:py-32 space-y-10">
+    <section id="projects" className="max-w-7xl mx-auto px-5 py-16 sm:py-24 space-y-8 sm:space-y-10">
       <SectionHeader
-        eyebrow="Proven builds"
-        title="Selected projects."
-        muted="Shipped, not mocked."
+        eyebrow="Proven Builds"
+        title="Selected Projects."
+        muted="Shipped, Not Mocked."
         description="AI employees, Next.js SaaS platforms, and e-commerce systems, each built from a written spec."
         aside={<span className="tabular-nums">{allProjects.length} repositories &amp; apps</span>}
       />
@@ -108,7 +118,7 @@ export default function ProjectTabs({
             category === ALL_TAB
               ? allProjects
               : projectsByCategory[category] || [];
-          const currentVisible = visibleCount[category] || PROJECTS_PER_PAGE;
+          const currentVisible = visibleCount[category] || pageSize;
           const visibleProjects = projects.slice(0, currentVisible);
           const hasMore = projects.length > currentVisible;
 
@@ -118,30 +128,39 @@ export default function ProjectTabs({
                 {visibleProjects.map((project, index) => (
                   <div
                     key={`${category}-${project.title}-${index}`}
-                    className="clean-glass-card rounded-xl group overflow-hidden flex flex-col justify-between transition-all duration-300 hover:-translate-y-1.5"
+                    className={`clean-glass-card rounded-xl group overflow-hidden flex-col justify-between transition-all duration-300 hover:-translate-y-1 ${
+                      preview && index >= PREVIEW_COUNT_SMALL ? "hidden lg:flex" : "flex"
+                    }`}
                   >
                     <div>
-                      {/* Image Preview with Category Badge */}
-                      <div className="relative h-48 sm:h-52 w-full overflow-hidden bg-slate-100 dark:bg-slate-900 border-b border-border/60">
-                        <Image
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                          src={project.image || "/assets/placeholder.png"}
-                          alt={project.title}
-                          width={600}
-                          height={350}
-                          loading="lazy"
-                          unoptimized
-                        />
-                        <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-xs font-semibold bg-card/95 text-accent-text border border-accent/30 shadow-md backdrop-blur-md">
-                          {project.category}
-                        </span>
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted border-b border-border/60">
+                        {hasProjectImage(project.image) ? (
+                          <Image
+                            className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-300"
+                            src={project.image}
+                            alt={`${project.title} screenshot`}
+                            width={600}
+                            height={375}
+                            loading="lazy"
+                            unoptimized
+                          />
+                        ) : (
+                          <ProjectCover
+                            title={project.title}
+                            category={project.category}
+                            techStack={project.techStack}
+                          />
+                        )}
                       </div>
 
                       {/* Card Body */}
                       <div className="p-5 space-y-3">
-                        <h3 className="text-lg font-bold text-foreground group-hover:text-teal-700 dark:group-hover:text-teal-400 transition-colors">
-                          {project.title}
-                        </h3>
+                        <div>
+                          <span className="text-xs font-medium text-accent-text">{project.category}</span>
+                          <h3 className="mt-1 text-lg font-bold text-foreground group-hover:text-accent-text transition-colors">
+                            {titleCase(project.title)}
+                          </h3>
+                        </div>
 
                         {/* Tech Tag Badges */}
                         <div className="flex flex-wrap gap-1.5">
@@ -155,7 +174,7 @@ export default function ProjectTabs({
                           ))}
                         </div>
 
-                        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+                        <p className="text-[13px] text-muted-foreground leading-relaxed line-clamp-2">
                           {project.description}
                         </p>
                       </div>
@@ -167,26 +186,26 @@ export default function ProjectTabs({
                         {project.slug && (
                           <Link
                             href={`/projects/${project.slug}`}
-                            className="font-bold text-teal-700 dark:text-teal-400 inline-flex items-center gap-1 group/link"
+                            className="font-bold text-accent-text inline-flex items-center gap-1 py-1.5 -my-1.5 group/link"
                           >
-                            <SplitFlapLabel primary="Case Study & Setup" secondary="Read System Spec" />
+                            <span>Case Study &amp; Setup</span>
                             <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-0.5 transition-transform" />
                           </Link>
                         )}
-                        {hasValidLink(project.link) && project.link !== `/projects/${project.slug}` && (
+                        {isLiveDemo(project) && (
                           <Link
                             href={project.link}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-foreground font-semibold inline-flex items-center gap-1 group/demo"
+                            className="text-muted-foreground hover:text-foreground font-semibold inline-flex items-center gap-1 py-1.5 -my-1.5 group/demo"
                           >
-                            <SplitFlapLabel primary="Live Demo" secondary="Launch App" />
+                            <span>Live Demo</span>
                             <ExternalLink className="w-3 h-3 group-hover/demo:translate-x-0.5 transition-transform" />
                           </Link>
                         )}
-                        {!project.slug && !hasValidLink(project.link) && (
+                        {!project.slug && !isLiveDemo(project) && (
                           <span className="text-xs text-muted-foreground">
-                            Private build
+                            No public demo
                           </span>
                         )}
                       </div>
@@ -207,15 +226,27 @@ export default function ProjectTabs({
                 ))}
               </div>
 
+              {preview && (
+                <div className="flex justify-center pt-2">
+                  <Link
+                    href={category === ALL_TAB ? "/projects" : `/projects?tab=${encodeURIComponent(category)}`}
+                    className="group px-6 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold inline-flex items-center gap-2 transition-colors"
+                  >
+                    <span>{category === ALL_TAB ? `View All ${projects.length} Projects` : `View All ${category} Projects`}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-accent-text group-hover:translate-x-0.5 transition-transform" />
+                  </Link>
+                </div>
+              )}
+
               {/* Load More Button */}
-              {hasMore && (
+              {!preview && hasMore && (
                 <div className="flex justify-center pt-4">
                   <button
                     type="button"
                     onClick={() => handleLoadMore(category)}
-                    className="group px-6 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all shadow-xs"
+                    className="group px-6 py-2.5 rounded-xl border border-border bg-card hover:bg-muted text-foreground text-sm font-semibold inline-flex items-center gap-2 cursor-pointer transition-all"
                   >
-                    <SplitFlapLabel primary="Load more projects" secondary="Show the next batch" />
+                    <span>Load More Projects</span>
                     <ArrowRight className="w-3.5 h-3.5 text-accent-text group-hover:translate-x-0.5 transition-transform" />
                   </button>
                 </div>

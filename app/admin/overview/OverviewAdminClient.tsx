@@ -2,26 +2,21 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  LayoutDashboard,
   ShoppingBag,
   MessageSquare,
   TrendingUp,
   Zap,
   ShieldCheck,
   Building2,
-  ExternalLink,
   ArrowUpRight,
   RefreshCw,
   Globe,
-  Clock,
   Eye,
   ThumbsUp,
-  Users,
-  CheckCircle2,
 } from "lucide-react";
 import Link from "next/link";
 
-import { getAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 
 export default function OverviewAdminClient() {
   const [data, setData] = useState<any>(null);
@@ -29,20 +24,12 @@ export default function OverviewAdminClient() {
 
   useEffect(() => {
     fetchOverview();
-    const handleAuthChange = () => fetchOverview();
-    window.addEventListener("admin_auth_change", handleAuthChange);
-    return () => window.removeEventListener("admin_auth_change", handleAuthChange);
   }, []);
 
   const fetchOverview = async () => {
-    const pass = getAdminAuthToken();
-    if (!pass) return;
-
     setLoading(true);
     try {
-      const res = await fetch(`/api/admin/overview?token=${encodeURIComponent(pass)}`, {
-        headers: { Authorization: `Bearer ${pass}` },
-      });
+      const res = await adminFetch("/api/admin/overview");
       if (res.ok) {
         const payload = await res.json();
         setData(payload);
@@ -96,7 +83,7 @@ export default function OverviewAdminClient() {
             <Building2 size={16} className="text-primary" />
           </div>
           <div className="text-2xl sm:text-3xl font-extrabold text-foreground">
-            {data?.metrics?.totalStores ?? "—"}
+            {data?.metrics?.totalStores ?? "..."}
           </div>
           <p className="text-[11px] text-muted-foreground">Registered in directory</p>
         </div>
@@ -283,7 +270,7 @@ export default function OverviewAdminClient() {
                     </span>
                   </div>
                   <p className="text-muted-foreground text-[11px] line-clamp-2 italic">
-                    "{comment.content}"
+                    &quot;{comment.content}&quot;
                   </p>
                 </div>
               ))

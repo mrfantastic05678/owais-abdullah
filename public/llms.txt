@@ -4,7 +4,7 @@
 > He builds AI-native systems through Digital FTEs (autonomous AI employees),
 > Next.js SaaS products, and custom agent orchestration architectures.
 > Founder of Octively (https://octively.com).
-> 3+ years production experience, 40+ client projects delivered.
+> 3+ years production experience, 65+ projects delivered.
 >
 > Base URL: https://owaisabdullah.dev (relative links below resolve against it)
 

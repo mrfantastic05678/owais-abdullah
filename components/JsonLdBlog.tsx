@@ -1,5 +1,6 @@
 "use client";
 
+import { JsonLd } from "@/components/JsonLd";
 import { Post } from "@/types/post";
 import { urlFor } from "@/sanity/lib/image";
 
@@ -27,7 +28,7 @@ const JsonLdBlog: React.FC<JsonLdBlogProps> = ({ blog, slug }) => {
       url: "https://owaisabdullah.dev",
       logo: {
         "@type": "ImageObject",
-        url: "https://owaisabdullah.dev/assets/owais-abdullah-og.png",
+        url: "https://owaisabdullah.dev/assets/owais-abdullah-og.jpg",
       },
     },
     datePublished: blog._createdAt,
@@ -40,10 +41,7 @@ const JsonLdBlog: React.FC<JsonLdBlogProps> = ({ blog, slug }) => {
   };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
+    <JsonLd data={jsonLd} />
   );
 };
 

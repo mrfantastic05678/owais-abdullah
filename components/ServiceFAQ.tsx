@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { titleCase } from "@/lib/title-case";
 import { motion } from "motion/react";
 import {
   Accordion,
@@ -18,7 +19,7 @@ interface ServiceFAQProps {
 
 const ServiceFAQ: React.FC<ServiceFAQProps> = ({ faqs }) => {
   return (
-    <section className="py-20 border-t border-border/40">
+    <section className="py-14 sm:py-20 border-t border-border/40">
       <div className="max-w-3xl mx-auto px-5">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}
@@ -34,10 +35,10 @@ const ServiceFAQ: React.FC<ServiceFAQProps> = ({ faqs }) => {
             <AccordionItem
               key={index}
               value={`item-${index}`}
-              className="bg-white dark:bg-[#081B1E] rounded-2xl border border-slate-200/90 dark:border-[#10343A] px-6 shadow-xs hover:border-teal-500/50 hover:shadow-md transition-all"
+              className="bg-card rounded-2xl border border-border px-6 hover:border-accent/40 transition-all"
             >
               <AccordionTrigger className="text-left hover:no-underline">
-                {faq.question}
+                {titleCase(faq.question)}
               </AccordionTrigger>
               <AccordionContent className="text-muted-foreground">
                 {faq.answer}

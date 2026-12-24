@@ -9,7 +9,7 @@ import { initialCuratedStack } from "@/data/curated-stack";
 export const revalidate = 3600; // 1 hour ISR
 
 export const metadata: Metadata = {
-  title: "Search | Owais Abdullah: Engineering, AI Agents & Architecture",
+  title: "Search",
   description:
     "Search articles, AI agent services, showcase projects, and developer tools across Owais Abdullah's portfolio.",
   robots: {

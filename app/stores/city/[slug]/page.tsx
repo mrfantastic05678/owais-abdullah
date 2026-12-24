@@ -1,10 +1,12 @@
 import React from "react";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { DEFAULT_OG_IMAGE, pageTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getCityBySlug, getStoresByCity, getCategories, getCities } from "@/lib/directory/queries";
 import { StoreCard } from "@/components/stores/StoreCard";
 import { StoreFilterBar } from "@/components/stores/StoreFilterBar";
-import { ChevronRight, Home, Plus, MapPin } from "lucide-react";
+import { ChevronRight, Home, Plus } from "lucide-react";
 import { Metadata } from "next";
 
 export const revalidate = 86400; // 24 hours ISR
@@ -25,17 +27,17 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
 
   if (!city) {
     return {
-      title: "City Not Found | Pakistani E-commerce Store Directory",
+      title: "City Not Found",
     };
   }
 
-  const title = city.metaTitle || `Online Stores in ${city.name}, Pakistan | E-commerce Directory`;
+  const title = pageTitle(`Online Stores in ${city.name}, Pakistan`).absolute;
   const description =
     city.metaDescription ||
     `Browse e-commerce stores based in ${city.name}. Find fashion, beauty, and lifestyle brands shipping across Pakistan.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     openGraph: {
       title,
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: CityPageProps): Promise<Metad
       url: `https://owaisabdullah.dev/stores/city/${slug}`,
       siteName: "Owais Abdullah Portfolio",
       type: "website",
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
@@ -98,12 +101,9 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
   return (
     <div className="space-y-8">
       {/* Breadcrumb JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground flex items-center gap-1">
           <Home className="h-3.5 w-3.5" />
           Home
@@ -118,15 +118,12 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
 
       {/* City Header */}
       <div className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-          <MapPin className="h-3 w-3" />
-          <span>City Discovery</span>
-        </div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
-          E-Commerce Stores in {city.name}, Pakistan
+        <p className="text-sm font-medium text-accent-text">City</p>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.08] tracking-tight text-foreground">
+          E-Commerce Stores In {city.name}, Pakistan
         </h1>
         <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-          Browse verified direct-to-consumer online shops, artisans, and boutiques based in {city.name}.
+          Online shops, artisans, and boutiques based in {city.name}.
         </p>
       </div>
 
@@ -149,7 +146,7 @@ export default async function CityPage({ params, searchParams }: CityPageProps) 
         /* Empty State */
         <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-4">
           <h3 className="text-lg font-semibold text-foreground">
-            No stores found in {city.name} {category ? `under ${category}` : ""}
+            No Stores Found In {city.name} {category ? `Under ${category}` : ""}
           </h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             We are actively researching and onboarding top brands from {city.name}. Know or own a store here?

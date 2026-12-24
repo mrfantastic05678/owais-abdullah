@@ -5,8 +5,8 @@ import { clashDisplay, satoshi, newsreader, jetbrainsMono } from "@/lib/fonts";
 import { cn } from "@/lib/utils";
 import Script from "next/script";
 import LenisSmoothScroll from "@/components/LenisSmoothScroll";
-import CursorFollower from "@/components/CursorFollower";
 import { ThemeEnforcer } from "@/components/ThemeEnforcer";
+import { JsonLd } from "@/components/JsonLd";
 import { LayoutShell } from "@/components/LayoutShell";
 
 
@@ -57,9 +57,8 @@ export const metadata: Metadata = {
   manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: "/assets/logo.png" },
-      { url: "/assets/owais_logo.png", sizes: "192x192", type: "image/png" },
-      { url: "/assets/owais_logo.png", sizes: "512x512", type: "image/png" },
+      { url: "/assets/logo-96.png", sizes: "96x96", type: "image/png" },
+      { url: "/assets/logo-192.png", sizes: "192x192", type: "image/png" },
     ],
     apple: [
       { url: "/assets/logo-180.png", sizes: "180x180", type: "image/png" },
@@ -80,7 +79,7 @@ export const metadata: Metadata = {
     siteName: "Owais Abdullah Portfolio",
     images: [
       {
-        url: "/assets/owais-abdullah-og.png",
+        url: "/assets/owais-abdullah-og.jpg",
         width: 1200,
         height: 630,
         alt: "Owais Abdullah - AI Automation Agency & Custom Agent Development",
@@ -92,7 +91,7 @@ export const metadata: Metadata = {
     title: "Owais Abdullah | AI Automation Agency & Custom Agent Development",
     description:
       "AI automation agency and custom agent development services by Owais Abdullah. Autonomous Digital FTEs, Next.js SaaS, and OpenAI Agents SDK.",
-    images: ["/assets/owais-abdullah-og.png"],
+    images: ["/assets/owais-abdullah-og.jpg"],
     creator: "@mrowaisabdullah",
   },
   robots: {
@@ -129,19 +128,17 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
+        <JsonLd
+          data={{
               "@context": "https://schema.org",
               "@type": "Person",
               "@id": "https://owaisabdullah.dev/#person",
               name: "Owais Abdullah",
               url: "https://owaisabdullah.dev",
-              image: "https://owaisabdullah.dev/assets/owais-abdullah-og.png",
+              image: "https://owaisabdullah.dev/assets/owais-abdullah-og.jpg",
               jobTitle: "Spec-Driven Developer & AI Engineer",
               description:
-                "AI engineer specializing in Next.js SaaS products, AI agents, and Digital FTEs. Founder of Octively. 3+ years, 40+ projects delivered.",
+                "AI engineer specializing in Next.js SaaS products, AI agents, and Digital FTEs. Founder of Octively. 3+ years in production, 65+ projects delivered.",
               sameAs: [
                 "https://github.com/MrOwaisAbdullah",
                 "https://www.linkedin.com/in/mrowaisabdullah/",
@@ -169,7 +166,6 @@ export default function RootLayout({
                 url: "https://octively.com",
               },
               address: { "@type": "PostalAddress", addressCountry: "PK" },
-            }).replace(/</g, "\u003c"),
           }}
         />
       </head>
@@ -199,7 +195,9 @@ export default function RootLayout({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}');
+                var page = new URL(location.href);
+                ['token', 'magicToken', 'resetToken'].forEach(function (key) { page.searchParams.delete(key); });
+                gtag('config', '${process.env.NEXT_PUBLIC_GA_ID}', { page_location: page.toString() });
               `}
             </Script>
           </>

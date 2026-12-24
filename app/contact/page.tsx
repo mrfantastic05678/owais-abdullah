@@ -6,9 +6,9 @@ import type { Metadata } from "next";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Contact Owais Abdullah | Spec-Driven Developer & AI Engineer",
+  title: { absolute: "Contact Owais Abdullah | Spec-Driven Developer & AI Engineer" },
   description:
-    "Get in touch with Owais Abdullah for spec-driven SaaS projects, AI agent development, and Digital FTEs (AI employees). Expert in Next.js, TypeScript, and OpenAI Agents SDK.",
+    "Contact Owais Abdullah about AI agents, Digital FTEs (AI employees) and Next.js SaaS projects. Replies within 24 hours.",
   authors: [{ name: "Owais Abdullah", url: "https://owaisabdullah.dev" }],
   keywords: [
     "Contact Owais Abdullah",
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/owais-abdullah-og.png",
+        url: "/assets/owais-abdullah-og.jpg",
         width: 1200,
         height: 630,
         alt: "Contact Owais Abdullah - Spec-Driven Developer & AI Engineer",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description:
       "Get in touch with Owais Abdullah for spec-driven SaaS projects, AI agent development, and Digital FTEs (AI employees). Expert in Next.js, TypeScript, and OpenAI Agents SDK.",
     card: "summary_large_image",
-    images: ["/assets/owais-abdullah-og.png"],
+    images: ["/assets/owais-abdullah-og.jpg"],
   },
   alternates: {
     canonical: "https://owaisabdullah.dev/contact",

@@ -1,10 +1,12 @@
 import React from "react";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { DEFAULT_OG_IMAGE, pageTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import { getCategoryBySlug, getStoresByCategory, getCities, getCategories } from "@/lib/directory/queries";
 import { StoreCard } from "@/components/stores/StoreCard";
 import { StoreFilterBar } from "@/components/stores/StoreFilterBar";
-import { ChevronRight, Home, Plus, Sparkles } from "lucide-react";
+import { ChevronRight, Home, Plus } from "lucide-react";
 import { Metadata } from "next";
 
 export const revalidate = 86400; // 24 hours ISR
@@ -25,17 +27,17 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   if (!category) {
     return {
-      title: "Category Not Found | Pakistani E-commerce Store Directory",
+      title: "Category Not Found",
     };
   }
 
-  const title = category.metaTitle || `Best ${category.name} E-commerce Stores in Pakistan | Owais Abdullah`;
+  const title = pageTitle(`Best ${category.name} Online Stores in Pakistan`).absolute;
   const description =
     category.metaDescription ||
     `Discover the top ${category.name.toLowerCase()} online stores in Pakistan. Browse verified e-commerce shops from Karachi, Lahore, and across Pakistan.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     openGraph: {
       title,
@@ -43,6 +45,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
       url: `https://owaisabdullah.dev/stores/category/${slug}`,
       siteName: "Owais Abdullah Portfolio",
       type: "website",
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
@@ -98,12 +101,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
   return (
     <div className="space-y-8">
       {/* Breadcrumb JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-muted-foreground">
         <Link href="/" className="hover:text-foreground flex items-center gap-1">
           <Home className="h-3.5 w-3.5" />
           Home
@@ -118,12 +118,9 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
       {/* Category Header */}
       <div className="space-y-2">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-0.5 text-xs font-semibold text-primary">
-          <Sparkles className="h-3 w-3" />
-          <span>Category Discovery</span>
-        </div>
-        <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-foreground">
-          Best {category.name} E-Commerce Stores in Pakistan
+        <p className="text-sm font-medium text-accent-text">Category</p>
+        <h1 className="text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.08] tracking-tight text-foreground">
+          Best {category.name} E-Commerce Stores In Pakistan
         </h1>
         {category.description && (
           <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
@@ -141,7 +138,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
       />
 
       {/* Stores Grid */}
-      <h2 className="sr-only">{category.name} stores</h2>
+      <h2 className="sr-only">{category.name} Stores</h2>
       {stores.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {stores.map((store) => (
@@ -152,7 +149,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
         /* Empty State */
         <div className="rounded-2xl border border-dashed border-border p-12 text-center space-y-4">
           <h3 className="text-lg font-semibold text-foreground">
-            No stores found in {city ? `${city} for ${category.name}` : category.name}
+            No Stores Found In {city ? `${city} For ${category.name}` : category.name}
           </h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             We are actively researching and onboarding top brands. Know or own a store in this category?
@@ -171,7 +168,7 @@ export default async function CategoryPage({ params, searchParams }: CategoryPag
 
       {/* Low Store Count Notice */}
       {stores.length > 0 && stores.length < 3 && (
-        <div className="rounded-xl border border-border/80 bg-muted/20 p-6 text-center space-y-3">
+        <div className="border-t border-border pt-6 text-center space-y-3">
           <p className="text-sm text-muted-foreground">
             More {category.name.toLowerCase()} stores are currently in review.
           </p>

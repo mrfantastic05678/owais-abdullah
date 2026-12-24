@@ -90,7 +90,7 @@ export default function DotRail() {
   return (
     <nav
       aria-label="Section navigation"
-      className="hidden xl:flex fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-3.5 py-3 px-1.5 rounded-full bg-white/40 dark:bg-black/40 backdrop-blur-md border border-slate-200/60 dark:border-teal-900/30 shadow-xs"
+      className="hidden xl:flex fixed right-4 sm:right-5 top-1/2 -translate-y-1/2 z-40 flex-col gap-3.5 py-3 px-1.5 rounded-full bg-white/40 dark:bg-black/40 backdrop-blur-md border border-border"
     >
       {SECTIONS.map(({ id, label }) => {
         const isActive = active === id;
@@ -109,7 +109,7 @@ export default function DotRail() {
                   : "w-1.5 h-1.5 bg-slate-400/80 dark:bg-slate-600 group-hover:bg-teal-500/80 group-hover:scale-125"
               }`}
             />
-            <span className="absolute right-6 px-2.5 py-0.5 rounded-md bg-white/95 dark:bg-[#041417]/95 border border-slate-200 dark:border-teal-500/30 shadow-md whitespace-nowrap text-[10px] font-mono font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <span className="absolute right-6 px-2.5 py-0.5 rounded-md bg-card/95 border border-border shadow-md whitespace-nowrap text-xs font-medium text-foreground opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
               {label}
             </span>
           </a>

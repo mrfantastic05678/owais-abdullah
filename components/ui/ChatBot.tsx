@@ -18,21 +18,18 @@ import {
   Mic,
   MicOff,
   PhoneOff,
-  Radio,
   FileText,
-  Volume2,
 } from "lucide-react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useChat } from "@/hooks/useChat";
 import { useLiveVoice } from "@/hooks/useLiveVoice";
 import { handlePortfolioNavigation } from "@/lib/client-navigation";
 import ReactMarkdown from "react-markdown";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import { OttoFace, type OttoMood } from "@/components/otto/OttoFace";
 import type { ChatView, OttoSide } from "@/components/otto/OttoLauncher";
 
 const STARTER_PROMPTS = [
-  { label: "Book a spec call", prompt: "I would like to discuss a project with Owais. How can we get in touch?" },
+  { label: "Start a project", prompt: "I would like to discuss a project with Owais. How can we get in touch?" },
   { label: "What is a Digital FTE?", prompt: "What is a Digital FTE and how does it operate?" },
   { label: "Your tech stack", prompt: "What tech stack and architecture do you use?" },
   { label: "How the spec process works", prompt: "How does the spec-driven development process work?" },
@@ -312,7 +309,7 @@ export default function ChatBot({
   }, [isOpen, closeChat]);
 
   const handleChipClick = (prompt: string) => {
-    if (prompt.includes("discuss a project") || prompt.includes("Book a Spec Call")) {
+    if (prompt.includes("discuss a project")) {
       setShowLeadForm(true);
       return;
     }
@@ -753,7 +750,7 @@ export default function ChatBot({
                         ) : (
                           <>
                             <Send className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                            <SplitFlapLabel primary="Send Message" secondary="Submit Spec" />
+                            <span>Send Message</span>
                           </>
                         )}
                       </button>
@@ -946,7 +943,13 @@ export default function ChatBot({
                       </button>
                     </form>
 
-                    <div className="text-[11px] font-sans text-center text-muted-foreground pt-1.5 flex items-center justify-center gap-1">
+                    <p className="pt-1.5 text-center text-[11px] text-muted-foreground">
+                      AI replies can be wrong. Chats are saved.{" "}
+                      <a href="/privacy" className="underline hover:text-foreground">
+                        Privacy
+                      </a>
+                    </p>
+                    <div className="text-[11px] font-sans text-center text-muted-foreground pt-1 flex items-center justify-center gap-1">
                       <span>Powered by</span>
                       <a
                         href="https://octively.com"

@@ -1,28 +1,37 @@
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { work } from "@/data/profile";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { RevealGroup, RevealItem } from "@/components/ui/Reveal";
 
 const period = (start: string, end: string) => (start === end ? start : `${start} – ${end}`);
 
+interface ExperienceProps {
+  /** Show only the most recent roles and link to the full journey (home page). */
+  limit?: number;
+}
+
 /** Career ledger: one hairline row per role, period on the left. */
-const Experience = () => {
+const Experience = ({ limit }: ExperienceProps) => {
+  const entries = limit ? work.slice(0, limit) : work;
+
   return (
-    <section id="experience" className="max-w-6xl mx-auto px-5 sm:px-6 py-24 sm:py-32 scroll-mt-24">
+    <section id="experience" className="max-w-6xl mx-auto px-5 sm:px-6 py-16 sm:py-24 scroll-mt-24">
       <SectionHeader
         eyebrow="Experience"
-        title="Where I've worked."
-        muted="Agencies, products, clients."
+        title="Where I've Worked."
+        muted="Agencies, Products, Clients."
         description="From WordPress builds and ad campaigns to spec-driven SaaS and AI employees: the roles that shaped how I ship."
       />
 
-      <RevealGroup as="ol" gap={0.08} className="mt-14 sm:mt-16 border-t border-border">
-        {work.map((entry) => {
+      <RevealGroup as="ol" gap={0.08} className="mt-10 sm:mt-14 border-t border-border">
+        {entries.map((entry) => {
           const current = entry.end === "Present";
           return (
             <RevealItem
               as="li"
               key={`${entry.company}-${entry.start}`}
-              className="group grid gap-3 border-b border-border py-8 sm:grid-cols-[11rem_1fr] sm:gap-10 sm:py-10 md:grid-cols-[14rem_1fr]"
+              className="group grid gap-3 border-b border-border py-6 sm:grid-cols-[11rem_1fr] sm:gap-10 sm:py-10 md:grid-cols-[14rem_1fr]"
             >
               <div className="flex items-center gap-3 sm:flex-col sm:items-start sm:gap-2">
                 <span className="text-sm font-medium tabular-nums text-muted-foreground">
@@ -47,6 +56,16 @@ const Experience = () => {
           );
         })}
       </RevealGroup>
+
+      {entries.length < work.length && (
+        <Link
+          href="/journey"
+          className="group mt-8 inline-flex items-center gap-2 py-1 text-sm font-semibold text-accent-text"
+        >
+          See The Full Journey
+          <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </Link>
+      )}
     </section>
   );
 };

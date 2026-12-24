@@ -99,7 +99,7 @@ export function StackFilter({ categories, tools }: Props) {
       </div>
 
       {/* Results Count */}
-      <div className="mb-4 text-xs text-muted-foreground font-mono">
+      <div className="mb-4 text-sm text-muted-foreground">
         {filteredTools.length === tools.length ? (
           <span>{tools.length} tools</span>
         ) : (

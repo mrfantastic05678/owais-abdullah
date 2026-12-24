@@ -3,9 +3,9 @@ import AboutPageContent from "./AboutPageContent";
 import JsonLdSchema from "@/components/JsonLdSchema";
 
 export const metadata: Metadata = {
-  title: "About Owais Abdullah | Spec-Driven Developer & AI Engineer",
+  title: { absolute: "About Owais Abdullah | Spec-Driven Developer & AI Engineer" },
   description:
-    "Learn about Owais Abdullah, a spec-driven developer and AI engineer specializing in Next.js SaaS products, AI agents, and Digital FTEs (AI employees). Discover my expertise in OpenAI Agents SDK and production-ready architectures.",
+    "Owais Abdullah is a spec-driven developer and AI engineer building Next.js SaaS products, AI agents and Digital FTEs (AI employees) for clients worldwide.",
   authors: [{ name: "Owais Abdullah", url: "https://owaisabdullah.dev" }],
   keywords: [
     "About Owais Abdullah",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/assets/owais-abdullah-og.png",
+        url: "/assets/owais-abdullah-og.jpg",
         width: 1200,
         height: 630,
         alt: "About Owais Abdullah - Spec-Driven Developer & AI Engineer",
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
     description:
       "Discover Owais Abdullah's journey as a spec-driven developer and AI engineer. Expert in Next.js SaaS products, AI agents, OpenAI Agents SDK, and building production-ready architectures.",
     card: "summary_large_image",
-    images: ["/assets/owais-abdullah-og.png"],
+    images: ["/assets/owais-abdullah-og.jpg"],
   },
   alternates: {
     canonical: "https://owaisabdullah.dev/about",

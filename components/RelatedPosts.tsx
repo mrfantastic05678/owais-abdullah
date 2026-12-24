@@ -1,7 +1,7 @@
 "use client";
 
+import { titleCase } from "@/lib/title-case";
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
 import BlogImageWithSkeleton from "@/components/BlogImageWithSkeleton";
 import Link from "next/link";
 import { client } from "@/sanity/lib/client";
@@ -89,16 +89,16 @@ const RelatedPosts = ({ currentSlug, categories, limit = 3 }: RelatedPostsProps)
               />
             </div>
             <div className="flex flex-col flex-1 p-5 gap-2.5">
-              <span className="font-mono text-[10px] sm:text-[11px] text-accent font-bold uppercase tracking-wider">
-                {categories[0] || "ENGINEERING"}
+              <span className="text-xs font-medium text-accent-text">
+                {categories[0] || "Engineering"}
               </span>
               <p className="font-semibold text-sm sm:text-base leading-snug text-foreground line-clamp-2 group-hover:text-accent transition-colors duration-200">
-                {post.title}
+                {titleCase(post.title)}
               </p>
               <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed line-clamp-2 flex-1">
                 {post.summary}
               </p>
-              <div className="pt-2 border-t border-border/60 flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+              <div className="pt-2 border-t border-border/60 flex items-center justify-between text-xs text-muted-foreground">
                 <span className="text-accent/80 font-medium">Read Article →</span>
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3 h-3 opacity-70" />
@@ -108,7 +108,7 @@ const RelatedPosts = ({ currentSlug, categories, limit = 3 }: RelatedPostsProps)
                         day: "numeric",
                         year: "numeric",
                       })
-                    : "ARTICLE"}
+                    : "Article"}
                 </span>
               </div>
             </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleCase } from "@/lib/title-case";
 import React, { useState, useMemo, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -13,9 +14,7 @@ import {
   X,
   Sparkles,
   Command,
-  CornerDownLeft,
 } from "lucide-react";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 import { cn } from "@/lib/utils";
 
 export interface SearchResultItem {
@@ -125,19 +124,8 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
     <div className="max-w-4xl mx-auto px-4 sm:px-6">
       {/* Editorial Header */}
       <div className="text-center mb-10 sm:mb-12">
-        {/* Dossier status pill */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-teal-500/25 bg-teal-500/10 text-teal-700 dark:text-teal-300 mb-5">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="font-mono text-[11px] font-semibold tracking-wider uppercase">
-            Knowledge &amp; Architecture Registry
-          </span>
-        </div>
-
-        {/* Newsreader serif headline */}
-        <h1
-          className="text-3xl sm:text-5xl md:text-6xl font-normal text-foreground tracking-tight mb-4 leading-[1.15]"
-          style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
-        >
+        <p className="mb-3 text-sm font-medium text-accent-text">Search The Site</p>
+        <h1 className="text-3xl sm:text-5xl font-semibold text-foreground tracking-tight mb-4 leading-[1.08]">
           Search Systems, Articles &amp; Tooling
         </h1>
 
@@ -149,8 +137,8 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
 
       {/* Editorial Search Command Box */}
       <div className="relative mb-6">
-        <div className="relative flex items-center rounded-2xl border border-border bg-[#031215] dark:bg-[#031215] dark:border-[#143B42] shadow-sm transition-all focus-within:border-teal-500/60 focus-within:ring-2 focus-within:ring-teal-500/20">
-          <Search className="absolute left-4 sm:left-5 w-5 h-5 text-teal-600 dark:text-teal-400 pointer-events-none stroke-[2]" />
+        <div className="relative flex items-center rounded-2xl border border-border bg-card transition-all focus-within:border-accent/60 focus-within:ring-2 focus-within:ring-accent/20">
+          <Search className="absolute left-4 sm:left-5 w-5 h-5 text-accent-text pointer-events-none stroke-[2]" />
           
           <input
             ref={inputRef}
@@ -174,7 +162,7 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
                 <X className="w-4 h-4" />
               </button>
             ) : (
-              <div className="hidden sm:inline-flex items-center gap-1 font-mono text-[10px] text-muted-foreground/75 bg-card/80 px-2 py-0.5 rounded-md border border-border/80 shadow-xs">
+              <div className="hidden sm:inline-flex items-center gap-1 text-[11px] text-muted-foreground bg-card/80 px-2 py-0.5 rounded-md border border-border/80">
                 {isMac ? (
                   <>
                     <Command className="w-3 h-3" />
@@ -196,7 +184,7 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
             </span>
             <button
               onClick={() => handleQueryChange("")}
-              className="font-mono text-[11px] text-teal-600 dark:text-teal-400 hover:underline"
+              className="text-xs font-medium text-accent-text hover:underline"
             >
               Reset search
             </button>
@@ -219,7 +207,7 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
               className={cn(
                 "group flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all border shrink-0 cursor-pointer",
                 isActive
-                  ? "bg-teal-500/10 border-teal-500/40 text-teal-700 dark:text-teal-300 shadow-xs"
+                  ? "bg-accent-soft border-accent/25 text-accent-text"
                   : "bg-card/70 border-border/80 text-muted-foreground hover:text-foreground hover:border-border"
               )}
             >
@@ -227,7 +215,7 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
               <span>{config.label}</span>
               <span
                 className={cn(
-                  "text-[10px] px-1.5 py-0.5 rounded-full font-mono",
+                  "text-[11px] px-1.5 py-0.5 rounded-full tabular-nums",
                   isActive
                     ? "bg-teal-500/20 text-teal-800 dark:text-teal-200"
                     : "bg-muted text-muted-foreground"
@@ -253,7 +241,7 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
           {query && (
             <button
               onClick={() => handleQueryChange("")}
-              className="text-xs text-teal-600 dark:text-teal-400 font-semibold underline underline-offset-4 cursor-pointer"
+              className="text-xs text-accent-text font-semibold underline underline-offset-4 cursor-pointer"
             >
               Clear current query filter
             </button>
@@ -265,22 +253,22 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
             <Link
               key={item.id}
               href={item.url}
-              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-teal-500/50 hover:shadow-md transition-all duration-200"
+              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-accent/40 transition-all duration-200"
             >
               <div className="flex-1 min-w-0 pr-2">
                 <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-                  <span className="font-mono text-[10px] font-bold text-teal-700 dark:text-teal-300 bg-teal-500/10 border border-teal-500/20 px-2 py-0.5 rounded-md uppercase tracking-wider">
+                  <span className="text-xs font-medium text-accent-text">
                     {item.badge}
                   </span>
                   {item.metadata && (
-                    <span className="text-[11px] text-muted-foreground font-mono truncate">
+                    <span className="text-xs text-muted-foreground truncate">
                       {item.metadata}
                     </span>
                   )}
                 </div>
 
-                <h2 className="text-base sm:text-lg font-bold text-foreground group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors truncate">
-                  {item.title}
+                <h2 className="text-base sm:text-lg font-bold text-foreground group-hover:text-accent-text transition-colors truncate">
+                  {titleCase(item.title)}
                 </h2>
 
                 <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
@@ -288,8 +276,8 @@ export default function SearchClient({ initialItems }: SearchClientProps) {
                 </p>
               </div>
 
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-teal-700 dark:text-teal-300 shrink-0 sm:self-center">
-                <SplitFlapLabel primary="View Entry" secondary="Open →" className="min-w-[6.2rem]" />
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-accent-text shrink-0 sm:self-center">
+                <span>View Entry</span>
                 <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
               </div>
             </Link>

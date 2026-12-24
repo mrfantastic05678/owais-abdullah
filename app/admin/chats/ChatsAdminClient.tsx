@@ -14,7 +14,6 @@ import {
   Clock,
   CheckCircle2,
   Radio,
-  FileText,
   X,
   Copy,
   Check,
@@ -22,14 +21,12 @@ import {
   Monitor,
   Smartphone,
   Tablet,
-  Calendar,
   PhoneCall,
-  Sparkles,
   Compass,
 } from "lucide-react";
-import { getAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 import { resolveCountry } from "@/lib/analytics-parser";
-import { formatDistanceToNow, format } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -114,19 +111,11 @@ export default function ChatsAdminClient() {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const fetchSessions = async (authToken?: string) => {
-    const token = authToken || getAdminAuthToken();
-    if (!token) {
-      setLoading(false);
-      return;
-    }
-
+  const fetchSessions = async () => {
     try {
       setLoading(true);
       setError("");
-      const res = await fetch("/api/admin/chats", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await adminFetch("/api/admin/chats");
 
       if (!res.ok) {
         throw new Error("Failed to load chat records");
@@ -151,12 +140,10 @@ export default function ChatsAdminClient() {
     e.stopPropagation();
     if (!confirm("Delete this conversation record permanently?")) return;
 
-    const token = getAdminAuthToken();
     try {
       setDeletingId(id);
-      const res = await fetch(`/api/admin/chats?id=${encodeURIComponent(id)}`, {
+      const res = await adminFetch(`/api/admin/chats?id=${encodeURIComponent(id)}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
       });
 
       if (res.ok) {
@@ -585,12 +572,12 @@ export default function ChatsAdminClient() {
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                   <div>
                     <span className="text-muted-foreground block text-[10px] font-mono">NAME</span>
-                    <span className="font-semibold text-foreground">{selectedSession.leadInfo.name || "—"}</span>
+                    <span className="font-semibold text-foreground">{selectedSession.leadInfo.name || "Not given"}</span>
                   </div>
                   <div>
                     <span className="text-muted-foreground block text-[10px] font-mono">EMAIL</span>
                     <span className="font-semibold text-foreground font-mono text-[11px]">
-                      {selectedSession.leadInfo.email || "—"}
+                      {selectedSession.leadInfo.email || "Not given"}
                     </span>
                   </div>
                   <div>
@@ -610,7 +597,7 @@ export default function ChatsAdminClient() {
                         <ExternalLink className="w-2.5 h-2.5" />
                       </a>
                     ) : (
-                      <span className="text-muted-foreground">—</span>
+                      <span className="text-muted-foreground">Not given</span>
                     )}
                   </div>
                   {selectedSession.leadInfo.phone && (

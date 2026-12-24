@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Page Not Found | Owais Abdullah",
+  title: "Page not found",
   description: "The page you are looking for does not exist or has been moved.",
   robots: { index: false, follow: true },
 };
@@ -18,8 +18,8 @@ const QUICK_LINKS = [
 
 export default function NotFound() {
   return (
-    <main className="min-h-[68vh] max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
-      <p className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-accent mb-4">
+    <div className="min-h-[68vh] max-w-3xl mx-auto px-4 sm:px-6 py-20 sm:py-28 flex flex-col items-center justify-center text-center">
+      <p className="text-sm font-medium text-accent-text mb-4">
         Error 404
       </p>
 
@@ -27,7 +27,7 @@ export default function NotFound() {
         className="font-heading text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight text-foreground mb-4"
         style={{ fontFamily: "var(--font-newsreader), Georgia, serif" }}
       >
-        Page not found
+        Page Not Found
       </h1>
 
       <p className="text-sm sm:text-base text-muted-foreground max-w-md leading-relaxed mb-9">
@@ -54,6 +54,6 @@ export default function NotFound() {
           );
         })}
       </nav>
-    </main>
+    </div>
   );
 }

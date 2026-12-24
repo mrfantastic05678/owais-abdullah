@@ -5,8 +5,8 @@ import { sql } from "drizzle-orm";
 import { extractTelemetry } from "@/lib/analytics-parser";
 import {
   ChatSessionUpsertSchema,
-  checkRateLimit,
 } from "@/lib/chat-security";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 interface LeadPayload {
   name?: string;
@@ -66,10 +66,7 @@ function extractProjectSignals(messages: Array<{ role: string; content: string }
 }
 
 export async function POST(req: NextRequest) {
-  const ip =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
-    req.headers.get("x-real-ip") ||
-    "127.0.0.1";
+  const ip = getClientIp(req.headers);
 
   // Rate Limiting (Max 30 sync calls per IP per minute)
   if (checkRateLimit(`session_${ip}`, 30, 60_000)) {

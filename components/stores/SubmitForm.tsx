@@ -18,7 +18,7 @@ export const SubmitForm: React.FC = () => {
           <CheckCircle className="h-8 w-8" />
         </div>
         <div className="space-y-2">
-          <h2 className="text-2xl font-bold text-foreground">Store Submitted for Review!</h2>
+          <h2 className="text-2xl font-bold text-foreground">Store Submitted For Review!</h2>
           <p className="text-sm text-muted-foreground leading-relaxed">
             {state.message ||
               "Thanks! We will review your store within 48 hours and publish your listing once approved."}
@@ -151,7 +151,7 @@ export const SubmitForm: React.FC = () => {
 
       {/* Contact Info Header */}
       <div className="pt-2 border-t border-border/60">
-        <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+        <h4 className="text-sm font-semibold text-foreground mb-3">
           Owner / Contact Information
         </h4>
 

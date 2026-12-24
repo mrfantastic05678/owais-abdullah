@@ -1,3 +1,4 @@
+import { titleCase } from "@/lib/title-case";
 import Image from "next/image";
 import Link from "next/link";
 import { Calendar, Activity } from "lucide-react";
@@ -25,8 +26,8 @@ export default function RecentPostsList({
 
   if (variant === "sidebar") {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground font-bold mb-3 flex items-center gap-2 pb-2 border-b border-border/80">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+        <div className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2 pb-2 border-b border-border/80">
           <Activity className="w-3.5 h-3.5 text-accent" />
           <span>Recent Posts</span>
         </div>
@@ -37,14 +38,14 @@ export default function RecentPostsList({
               href={`/blog/${post.slug.current}`}
               className="group py-2.5 first:pt-1 last:pb-1 transition-transform duration-200"
             >
-              <div className="font-mono text-[10px] text-accent font-semibold tracking-wider uppercase mb-1">
+              <div className="text-xs text-accent-text font-medium mb-1">
                 {new Date(post._createdAt).toLocaleDateString("en-US", {
                   month: "short",
                   year: "numeric",
                 })}
               </div>
               <p className="text-xs font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug group-hover:translate-x-0.5">
-                {post.title}
+                {titleCase(post.title)}
               </p>
             </Link>
           ))}
@@ -56,7 +57,7 @@ export default function RecentPostsList({
   return (
     <div className="rounded-xl border border-border bg-card overflow-hidden">
       <div className="p-5 md:p-6">
-        <p className="text-xs font-mono tracking-widest uppercase text-accent mb-4">Recent Posts</p>
+        <p className="text-sm font-medium text-accent-text mb-4">Recent Posts</p>
         <ul className="flex flex-col gap-4">
           {posts.map((post) => (
             <li key={post._id}>
@@ -75,7 +76,7 @@ export default function RecentPostsList({
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-foreground group-hover:text-accent transition-colors line-clamp-2 leading-snug">
-                    {post.title}
+                    {titleCase(post.title)}
                   </p>
                   <span className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                     <Calendar size={11} />

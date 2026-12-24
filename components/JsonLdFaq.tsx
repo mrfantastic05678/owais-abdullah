@@ -1,3 +1,4 @@
+import { JsonLd } from "@/components/JsonLd";
 import { Faq } from "@/types/post";
 
 export const JsonLdFaq = ({ faqs }: { faqs: Faq[] }) => {
@@ -15,9 +16,6 @@ export const JsonLdFaq = ({ faqs }: { faqs: Faq[] }) => {
   };
 
   return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-    />
+    <JsonLd data={faqSchema} />
   );
 };

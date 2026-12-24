@@ -1,20 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
-import { motion, AnimatePresence } from "motion/react";
 import {
-  Lock,
-  Unlock,
-  KeyRound,
   Eye,
   ThumbsUp,
-  ThumbsDown,
-  TrendingUp,
-  TrendingDown,
   AlertTriangle,
   Sparkles,
   RefreshCw,
-  ExternalLink,
   Search,
   Bot,
   MousePointerClick,
@@ -25,7 +17,6 @@ import {
   Clock,
   Layers,
   ArrowUpRight,
-  ShieldAlert,
   CheckCircle2,
   Globe,
   MapPin,
@@ -34,11 +25,9 @@ import {
   Tablet,
   Compass,
   Radio,
-  Activity,
-  Users,
   Monitor,
 } from "lucide-react";
-import { getAdminAuthToken, setAdminAuthToken, clearAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 import Link from "next/link";
 import { GoogleGIcon } from "@/components/GooglePreferredSourceButton";
 
@@ -174,24 +163,11 @@ export default function InsightsAdminClient() {
   const [geoSourceTab, setGeoSourceTab] = useState<"cities" | "sources">("cities");
 
   // Fetch analytics using shared admin token
-  const fetchAnalytics = async (passOverride?: string) => {
-    const pass = passOverride || getAdminAuthToken();
-    if (!pass) {
-      setLoading(false);
-      return;
-    }
-
+  const fetchAnalytics = async () => {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch("/api/analytics", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${pass}`,
-        },
-        body: JSON.stringify({ password: pass }),
-      });
+      const res = await adminFetch("/api/analytics", { method: "POST" });
 
       if (res.ok) {
         const payload = await res.json();
@@ -209,9 +185,6 @@ export default function InsightsAdminClient() {
 
   useEffect(() => {
     fetchAnalytics();
-    const handleAuthChange = () => fetchAnalytics();
-    window.addEventListener("admin_auth_change", handleAuthChange);
-    return () => window.removeEventListener("admin_auth_change", handleAuthChange);
   }, []);
 
   const handleRefresh = () => {
@@ -685,7 +658,7 @@ export default function InsightsAdminClient() {
               <Bot size={14} />
             </div>
             <h2 className="text-lg font-bold font-sans text-foreground">
-              Promotional Toast Banner — Live A/B Conversion
+              Promotional toast: live A/B conversion
             </h2>
           </div>
           <div className="flex items-center gap-2 text-xs font-mono">

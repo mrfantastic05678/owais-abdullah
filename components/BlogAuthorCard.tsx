@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowUpRight, Sparkles, User } from "lucide-react";
 import { urlFor } from "@/sanity/lib/image";
 
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
 
 export interface AuthorInfo {
   name?: string;
@@ -34,7 +33,7 @@ export default function BlogAuthorCard({
   // SIDEBAR VARIANT (For Editorial Ledger sticky sidebar)
   if (variant === "sidebar") {
     return (
-      <div className="rounded-xl border border-border bg-card p-4 sm:p-5 shadow-xs">
+      <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
         <div className="flex items-center gap-3 mb-3">
           <div className="relative w-11 h-11 rounded-full overflow-hidden border-2 border-accent shrink-0">
             <Image
@@ -48,7 +47,7 @@ export default function BlogAuthorCard({
           </div>
           <div>
             <p className="font-semibold text-xs sm:text-[13px] text-foreground leading-tight">{name}</p>
-            <p className="text-[11px] font-mono text-muted-foreground">Founder, Octively</p>
+            <p className="text-xs text-muted-foreground">Founder, Octively</p>
           </div>
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed mb-3.5">
@@ -56,9 +55,9 @@ export default function BlogAuthorCard({
         </p>
         <Link
           href="/contact"
-          className="group w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground font-semibold text-xs transition-colors shadow-xs"
+          className="group w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-accent hover:bg-accent-hover text-accent-foreground font-semibold text-xs transition-colors"
         >
-          <SplitFlapLabel primary="Book Consultation" secondary="Schedule 30m" />
+          <span>Start a project</span>
           <span className="text-[11px] group-hover:translate-x-0.5 transition-transform">→</span>
         </Link>
       </div>
@@ -89,13 +88,9 @@ export default function BlogAuthorCard({
             </div>
             <div>
               <div className="flex items-center gap-1.5 mb-0.5">
-                <span className="text-[10px] font-mono tracking-widest uppercase text-accent font-semibold">
+                <span className="text-xs font-medium text-accent-text">
                   Written by
-                </span>
-                <span className="inline-flex items-center gap-1 text-[9px] font-mono px-1.5 py-0.2 bg-signal-500/10 text-signal-500 rounded border border-signal-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-signal-500 animate-pulse" />
-                  Founder
-                </span>
+                  </span>
               </div>
               <h3 className="font-semibold text-sm text-foreground leading-tight">{name}</h3>
               <p className="text-[11px] text-muted-foreground">Web & AI Engineer · Founder @ Octively</p>
@@ -147,13 +142,9 @@ export default function BlogAuthorCard({
           </div>
           <div>
             <div className="flex items-center gap-1.5 mb-0.5">
-              <span className="text-[10px] font-mono tracking-widest uppercase text-accent font-semibold">
+              <span className="text-xs font-medium text-accent-text">
                 Written by
-              </span>
-              <span className="inline-flex items-center gap-1 text-[10px] font-mono px-1.5 py-0.2 bg-signal-500/10 text-signal-500 rounded border border-signal-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-signal-500 animate-pulse" />
-                Founder
-              </span>
+                </span>
             </div>
             <h3 className="font-semibold text-base text-foreground leading-tight">{name}</h3>
             <p className="text-xs text-muted-foreground">Web & AI Engineer · Founder @ Octively</p>

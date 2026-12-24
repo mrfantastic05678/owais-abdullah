@@ -2,8 +2,7 @@
 
 import React, { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Sparkles, ArrowUpRight, Check, Star } from "lucide-react";
-import SplitFlapLabel from "@/components/ui/SplitFlapLabel";
+import { ArrowUpRight, Check, Star } from "lucide-react";
 
 interface GooglePreferredSourceProps {
   variant?: "card" | "pill" | "compact" | "sidebar-card";
@@ -130,26 +129,23 @@ export default function GooglePreferredSourceButton({
   if (variant === "card") {
     return (
       <div
-        className={`relative overflow-hidden rounded-2xl border border-blue-500/20 bg-gradient-to-br from-blue-50/70 via-background to-slate-100/70 dark:from-[#0b1329] dark:via-[#091024] dark:to-[#060a17] p-5 sm:p-6 text-foreground shadow-sm dark:shadow-xl dark:shadow-blue-950/30 ${className}`}
+        className={`relative overflow-hidden rounded-2xl border border-border bg-muted/40 p-5 sm:p-6 text-foreground ${className}`}
       >
-        {/* Google Colors Ambient Corner Glows */}
-        <div className="absolute -top-12 -right-12 w-32 h-32 bg-blue-500/10 dark:bg-blue-500/15 rounded-full blur-2xl pointer-events-none" />
-        <div className="absolute -bottom-12 -left-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 shadow-xs mt-0.5">
+            <div className="w-10 h-10 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 flex items-center justify-center shrink-0 mt-0.5">
               <GoogleGIcon className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-[10px] font-mono tracking-wider uppercase text-blue-600 dark:text-blue-400 font-bold flex items-center gap-1">
-                  <Star size={11} className="fill-blue-600 text-blue-600 dark:fill-blue-400 dark:text-blue-400" />
+                <span className="text-sm font-medium text-accent-text flex items-center gap-1.5">
+                  <Star size={13} className="fill-current" />
                   Google Favorite
                 </span>
               </div>
-              <h3 className="text-base sm:text-lg font-bold font-sans text-foreground dark:text-white leading-snug">
-                Follow Owais Abdullah on Google Search & Discover
+              <h3 className="text-base sm:text-lg font-semibold text-foreground leading-snug">
+                Follow Owais Abdullah On Google Search & Discover
               </h3>
               <p className="text-xs text-muted-foreground leading-relaxed mt-1 max-w-xl">
                 Add this site as a Google favorite to see new AI engineering, Next.js SaaS, and Digital FTE breakdowns more often in your Top Stories, AI Overviews, and Discover feed.
@@ -159,7 +155,7 @@ export default function GooglePreferredSourceButton({
 
           <button
             onClick={handleClick}
-            className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-foreground text-background dark:bg-white dark:text-neutral-900 font-semibold text-xs transition-all duration-200 shadow-md hover:opacity-90 active:scale-[0.98] shrink-0 self-start md:self-center"
+            className="group inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-foreground text-background font-semibold text-xs transition-opacity duration-200 hover:opacity-90 active:scale-[0.98] shrink-0 self-start md:self-center"
           >
             <GoogleGIcon className="w-4 h-4" />
             {clicked ? (
@@ -169,7 +165,7 @@ export default function GooglePreferredSourceButton({
               </>
             ) : (
               <>
-                <SplitFlapLabel primary="Add as a Google favorite" secondary="Shown more in Search" />
+                <span>Add as a Google favorite</span>
                 <ArrowUpRight size={14} className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
               </>
             )}
@@ -184,7 +180,7 @@ export default function GooglePreferredSourceButton({
   // -------------------------------------------------------------------------
   if (variant === "sidebar-card") {
     return (
-      <div className={`rounded-xl border border-border bg-gradient-to-br from-card to-secondary/30 p-4 sm:p-5 shadow-xs relative overflow-hidden ${className}`}>
+      <div className={`rounded-xl border border-border bg-card p-4 sm:p-5 relative overflow-hidden ${className}`}>
         <div className="flex items-center gap-2.5 mb-2">
           <GoogleGIcon className="w-5 h-5 shrink-0" />
           <p className="font-semibold text-xs sm:text-[13px] text-foreground tracking-tight">
@@ -207,7 +203,7 @@ export default function GooglePreferredSourceButton({
           ) : (
             <>
               <span className="font-bold text-accent">+</span>
-              <SplitFlapLabel primary="Add as a Google favorite" secondary="Follow in Google" />
+              <span>Add as a Google favorite</span>
             </>
           )}
         </button>
@@ -222,13 +218,13 @@ export default function GooglePreferredSourceButton({
     return (
       <button
         onClick={handleClick}
-        className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-card/80 hover:border-blue-500/40 hover:bg-card text-foreground text-xs font-medium transition-all duration-200 shadow-sm hover:shadow-md hover:shadow-blue-500/10 active:scale-95 ${className}`}
+        className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-card/80 hover:border-blue-500/40 hover:bg-card text-foreground text-xs font-medium transition-all duration-200 shadow-sm hover:shadow-blue-500/10 active:scale-95 ${className}`}
       >
         <GoogleGIcon className="w-3.5 h-3.5" />
         {clicked ? (
           <span className="text-blue-400">Opening Preferences...</span>
         ) : (
-          <SplitFlapLabel primary="Make Preferred on Google" secondary="Prioritize Feed" />
+          <span>Make Preferred on Google</span>
         )}
         <ArrowUpRight size={12} className="text-muted-foreground group-hover:text-blue-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
       </button>
@@ -241,7 +237,7 @@ export default function GooglePreferredSourceButton({
   return (
     <button
       onClick={handleClick}
-      className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-blue-400 transition-colors font-mono ${className}`}
+      className={`inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-blue-400 transition-colors ${className}`}
     >
       <GoogleGIcon className="w-3.5 h-3.5" />
       <span>Add on Google</span>

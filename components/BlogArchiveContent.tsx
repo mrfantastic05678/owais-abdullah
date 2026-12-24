@@ -1,11 +1,11 @@
 "use client";
 
+import { titleCase } from "@/lib/title-case";
 import { useMemo, useState } from "react";
-import Image from "next/image";
 import BlogImageWithSkeleton from "@/components/BlogImageWithSkeleton";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
-import { ArrowUpRight, Calendar, User } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { urlFor } from "@/sanity/lib/image";
 import type { PostCard } from "@/types/blogtypes";
@@ -74,7 +74,7 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
         transition={{ duration: 0.6 }}
         className="text-center mb-14"
       >
-        <p className="text-base text-accent font-medium sm:text-lg">From the Blog</p>
+        <p className="mb-2 text-sm font-medium text-accent-text">From The Blog</p>
         <CharRevealHeading
           as="h2"
           className="text-4xl text-foreground font-semibold sm:text-5xl"
@@ -96,10 +96,10 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.1 }}
           >
-            <span className="text-accent font-mono text-xs tracking-widest uppercase mb-4 block">Latest</span>
+            <span className="text-sm font-medium text-accent-text mb-3 block">Latest</span>
             <Link
               href={`/blog/${featured.slug.current}`}
-              className="group grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 px-3 md:pl-4 md:pr-0 items-center border border-border rounded-xl overflow-hidden bg-card hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 transition-all duration-300 h-full"
+              className="group grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 px-3 md:pl-4 md:pr-0 items-center border border-border rounded-xl overflow-hidden bg-card hover:border-accent/40 hover:shadow-accent/5 transition-all duration-300 h-full"
             >
               <div className="relative aspect-video overflow-hidden rounded-lg bg-muted/20">
                 <BlogImageWithSkeleton
@@ -117,13 +117,13 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
               <div className="p-4 md:pr-10 md:pl-6 md:py-8">
                 <div className="flex flex-wrap gap-2 mb-3">
                   {(featured.categories?.length ? featured.categories : [{ title: "Uncategorized" }]).slice(0, 2).map((c, i) => (
-                    <span key={i} className="bg-accent/15 text-foreground text-[11px] font-semibold tracking-wide uppercase px-3 py-1 rounded-full border border-accent/20">
+                    <span key={i} className="text-sm font-medium text-accent-text">
                       {c.title}
                     </span>
                   ))}
                 </div>
                 <h3 className="font-semibold text-2xl md:text-3xl leading-snug text-foreground group-hover:text-accent transition-colors duration-200">
-                  {featured.title}
+                  {titleCase(featured.title)}
                 </h3>
                 <span className="inline-flex items-center gap-1 text-sm font-medium text-accent mt-4 group-hover:gap-2 transition-all duration-200">
                   Read article
@@ -139,7 +139,7 @@ export default function BlogArchiveContent({ posts }: { posts: PostCard[] }) {
             viewport={{ once: true }}
             transition={{ duration: 0.6, delay: 0.2 }}
           >
-            <span className="text-accent font-mono text-xs tracking-widest uppercase mb-4 block mt-6 lg:mt-0">Author</span>
+            <span className="text-sm font-medium text-accent-text mb-3 block mt-6 lg:mt-0">Author</span>
             <BlogAuthorCard author={featured.author} variant="compact" />
           </motion.div>
         </div>

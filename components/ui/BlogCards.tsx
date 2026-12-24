@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { titleCase } from "@/lib/title-case";
 import BlogImageWithSkeleton from "@/components/BlogImageWithSkeleton";
 import React from "react";
 import Link from "next/link";
@@ -16,7 +16,7 @@ const BlogCards = ({ post }: { post: PostCard }) => {
   return (
     <Link
       href={`/blog/${post.slug.current}`}
-      className="group flex flex-col h-full bg-card border border-border rounded-xl overflow-hidden transition-all duration-300 hover:border-accent/40 hover:shadow-xl hover:shadow-accent/5 hover:-translate-y-1"
+      className="group flex flex-col h-full bg-card border border-border rounded-xl overflow-hidden transition-all duration-300 hover:border-accent/40 hover:shadow-accent/5 hover:-translate-y-1"
     >
       {/* Thumbnail */}
       <div className="relative overflow-hidden aspect-video bg-muted/20">
@@ -56,7 +56,7 @@ const BlogCards = ({ post }: { post: PostCard }) => {
       {/* Content */}
       <div className="flex flex-col flex-1 p-5 gap-3">
         <h2 className="font-semibold text-base leading-snug text-foreground line-clamp-2 group-hover:text-accent transition-colors duration-200">
-          {post.title}
+          {titleCase(post.title)}
         </h2>
 
         <p className="text-muted-foreground text-sm leading-relaxed line-clamp-2 flex-1">

@@ -32,7 +32,7 @@ const ServiceTechStack: React.FC<ServiceTechStackProps> = ({
   };
 
   return (
-    <section className="py-20">
+    <section className="py-14 sm:py-20">
       <div className="max-w-7xl mx-auto px-5">
         <motion.h2
           initial={{ opacity: 0, y: 20 }}

@@ -3,10 +3,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import {
-  Lock,
-  Unlock,
-  KeyRound,
-  Eye,
   RefreshCw,
   ExternalLink,
   Search,
@@ -22,15 +18,13 @@ import {
   ArrowUpRight,
   TrendingUp,
   MapPin,
-  Tag,
   MessageSquare,
   User,
   Mail,
   Phone,
-  Filter,
 } from "lucide-react";
 import Link from "next/link";
-import { getAdminAuthToken, setAdminAuthToken, clearAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 
 interface PendingStore {
   id: number;
@@ -91,11 +85,8 @@ interface DirectoryStats {
 }
 
 export default function StoresAdminClient() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   // Data
   const [pendingStores, setPendingStores] = useState<PendingStore[]>([]);
@@ -118,22 +109,8 @@ export default function StoresAdminClient() {
   const [toastMessage, setToastMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
 
-  // Restore saved auth token
   useEffect(() => {
-    const savedPassword = getAdminAuthToken();
-    if (savedPassword) {
-      fetchDirectoryData(savedPassword);
-    }
-    const handleAuthChange = () => {
-      const p = getAdminAuthToken();
-      if (p) {
-        fetchDirectoryData(p);
-      } else {
-        setIsAuthenticated(false);
-      }
-    };
-    window.addEventListener("admin_auth_change", handleAuthChange);
-    return () => window.removeEventListener("admin_auth_change", handleAuthChange);
+    fetchDirectoryData();
   }, []);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
@@ -141,13 +118,11 @@ export default function StoresAdminClient() {
     setTimeout(() => setToastMessage(null), 5000);
   };
 
-  const fetchDirectoryData = async (pass: string) => {
+  const fetchDirectoryData = async () => {
     setLoading(true);
-    setAuthError("");
+    setLoadError("");
     try {
-      const res = await fetch(`/api/admin/directory?token=${encodeURIComponent(pass)}`, {
-        headers: { Authorization: `Bearer ${pass}` },
-      });
+      const res = await adminFetch("/api/admin/directory");
 
       if (res.ok) {
         const data = await res.json();
@@ -155,57 +130,37 @@ export default function StoresAdminClient() {
         setPendingClaims(data.pendingClaims || []);
         setAllStores(data.allStores || []);
         setStats(data.stats || { totalStores: 0, pendingStores: 0, pendingClaims: 0, claimedStores: 0 });
-        setIsAuthenticated(true);
-        setAdminAuthToken(pass);
       } else {
         const err = await res.json();
-        setAuthError(err.error || "Incorrect password. Access denied.");
-        clearAdminAuthToken();
-        setIsAuthenticated(false);
+        setLoadError(err.error || "Could not load this page.");
       }
     } catch {
-      setAuthError("Failed to connect to directory server. Please try again.");
+      setLoadError("Failed to connect to directory server. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!passwordInput.trim()) return;
-    fetchDirectoryData(passwordInput.trim());
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem("analytics_auth_token");
-    setIsAuthenticated(false);
-    setPasswordInput("");
-  };
-
   const handleRefresh = () => {
-    const pass = sessionStorage.getItem("analytics_auth_token");
-    if (pass) fetchDirectoryData(pass);
+    fetchDirectoryData();
   };
 
   // Admin Actions
   const runAdminAction = async (payload: any) => {
-    const pass = sessionStorage.getItem("analytics_auth_token");
-    if (!pass) return;
-
     const actionKey = `${payload.action}-${payload.storeId || payload.claimId}`;
     setActionLoading(actionKey);
 
     try {
-      const res = await fetch("/api/admin/directory", {
+      const res = await adminFetch("/api/admin/directory", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, password: pass }),
+        body: JSON.stringify(payload),
       });
 
       const result = await res.json();
       if (res.ok && result.success) {
         showToast(result.message || "Action completed successfully!");
-        fetchDirectoryData(pass);
+        fetchDirectoryData();
       } else {
         showToast(result.error || "Action failed.", "error");
       }
@@ -251,94 +206,15 @@ export default function StoresAdminClient() {
   }, [allStores]);
 
   // =========================================================================
-  // 1. LOGIN SCREEN
-  // =========================================================================
-  if (!isAuthenticated) {
-    return (
-      <main className="min-h-screen flex items-center justify-center px-4 bg-background text-foreground">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="w-full max-w-md p-8 rounded-2xl bg-card border border-border shadow-2xl"
-        >
-          <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary mx-auto mb-5 shadow-sm">
-            <Lock size={22} />
-          </div>
-
-          <h1 className="text-2xl font-extrabold text-center text-foreground tracking-tight">
-            Directory & Stores Admin
-          </h1>
-          <p className="text-xs text-muted-foreground text-center mt-1.5 mb-6">
-            Review inbound store submissions, verify merchant claims, and manage directory records.
-          </p>
-
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
-                <KeyRound size={16} />
-              </div>
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter admin password..."
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                className="w-full pl-10 pr-10 py-3 rounded-xl bg-background border border-border text-foreground placeholder:text-muted-foreground/60 text-sm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground hover:text-foreground transition-colors"
-                aria-label="Toggle password visibility"
-              >
-                <Eye size={16} />
-              </button>
-            </div>
-
-            {authError && (
-              <motion.div
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2"
-              >
-                <AlertCircle size={14} className="shrink-0" />
-                <span>{authError}</span>
-              </motion.div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-all duration-200 shadow-md flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {loading ? (
-                <>
-                  <RefreshCw size={15} className="animate-spin" />
-                  <span>Verifying Credentials...</span>
-                </>
-              ) : (
-                <>
-                  <Unlock size={15} />
-                  <span>Unlock Admin Portal</span>
-                </>
-              )}
-            </button>
-          </form>
-
-          <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[11px] font-mono text-muted-foreground">
-            <span>Route: /admin/stores</span>
-            <span className="text-emerald-500 font-semibold">Protected Vault</span>
-          </div>
-        </motion.div>
-      </main>
-    );
-  }
-
-  // =========================================================================
   // 2. AUTHENTICATED DASHBOARD
   // =========================================================================
   return (
-    <main className="min-h-screen pt-8 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-foreground">
+    <div className="min-h-screen pt-8 pb-20 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-foreground">
+      {loadError && (
+        <p role="alert" className="mb-6 p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs">
+          {loadError}
+        </p>
+      )}
       {/* Toast Notification */}
       <AnimatePresence>
         {toastMessage && (
@@ -404,13 +280,6 @@ export default function StoresAdminClient() {
             <span>Live Directory</span>
             <ExternalLink size={13} />
           </Link>
-          <button
-            onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-destructive/10 border border-destructive/30 hover:bg-destructive/20 text-destructive text-xs font-medium transition-colors"
-          >
-            <Lock size={13} />
-            <span>Lock</span>
-          </button>
         </div>
       </div>
 
@@ -1003,6 +872,6 @@ export default function StoresAdminClient() {
           </div>
         </div>
       )}
-    </main>
+    </div>
   );
 }

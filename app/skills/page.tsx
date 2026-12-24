@@ -7,7 +7,7 @@ import SkillSlider from "@/components/SkillSlider";
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Technical Skills & AI Stack | Owais Abdullah",
+  title: "Technical Skills & AI Stack",
   description:
     "Discover the technical skills and expertise of Owais Abdullah, including AI Agents Development, Full Stack Development, Next.js, React, and more.",
   authors: [{ name: "Owais Abdullah" }],
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     url: "https://owaisabdullah.dev/skills",
     images: [
       {
-        url: "/assets/owais-abdullah-og.png",
+        url: "/assets/owais-abdullah-og.jpg",
         width: 1200,
         height: 630,
         alt: "Skills of Owais Abdullah - AI Agents Developer & Full Stack Developer",
@@ -68,7 +68,7 @@ const skills = () => {
   return (
     <>
       <JsonLdSchema type="skills" pageUrl="https://owaisabdullah.dev/skills" />
-      <h1 className="sr-only">Skills of Owais Abdullah: AI Agents Developer &amp; Full Stack Developer</h1>
+      <h1 className="sr-only">Skills Of Owais Abdullah: AI Agents Developer &amp; Full Stack Developer</h1>
       <div className="mb-10">
         <SkillSlider />
       </div>

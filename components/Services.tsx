@@ -31,11 +31,11 @@ const PROCESS_STEPS = [
 export default function Services() {
   return (
     <>
-      <section id="services" className="max-w-7xl mx-auto px-5 py-20 sm:py-28 space-y-12">
+      <section id="services" className="max-w-7xl mx-auto px-5 py-14 sm:py-24 space-y-10 sm:space-y-12">
         <SectionHeader
-          eyebrow="What I offer"
-          title="What I build."
-          muted="Systems that hold up in production."
+          eyebrow="What I Offer"
+          title="What I Build."
+          muted="Systems That Hold Up In Production."
           description="From autonomous agents to full SaaS builds, each one starts as a written spec."
         />
 
@@ -43,8 +43,8 @@ export default function Services() {
       </section>
 
       <ProcessSteps
-        eyebrow="How I work"
-        heading="Spec first, then ship."
+        eyebrow="How I Work"
+        heading="Spec First, Then Ship."
         description="Every system starts as a written spec, so you know what you're getting before a line of code exists."
         steps={PROCESS_STEPS}
       />

@@ -1,109 +1,61 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveAdminPassword, verifyAdminResetToken, getAdminEmail } from "@/lib/admin-token";
+import { getAdminEmail, getStoredCredential, verifyAdminToken } from "@/lib/admin-token";
+import { verifyPassword } from "@/lib/admin-password";
+import { endAdminSession, isAdminRequest, startAdminSession } from "@/lib/admin-session";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-function getExpectedEmail(): string | undefined {
-  return getAdminEmail();
-}
+const MAX_ATTEMPTS = 8;
+const ATTEMPT_WINDOW_MS = 15 * 60_000;
 
-// POST: Verify credentials OR 1-click reset token, then issue secure admin cookie
+const asText = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+
+// POST: sign in with email + password, or with the one-click token from the email link
 export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json().catch(() => ({}));
-    const email = (body.email || "").toLowerCase().trim();
-    const password = (body.password || "").trim();
-    const magicToken = (body.token || "").trim();
-
-    const expectedEmail = getExpectedEmail();
-    const expectedPassword = await getActiveAdminPassword();
-
-    // 1. Support 1-Click Magic Link Token
-    if (magicToken) {
-      const verification = verifyAdminResetToken(magicToken);
-      if (verification.valid) {
-        const res = NextResponse.json({
-          success: true,
-          message: "Magic link authentication successful",
-          token: expectedPassword,
-        });
-
-        res.cookies.set("admin_auth_session", expectedPassword, {
-          path: "/",
-          maxAge: 60 * 60 * 24 * 30, // 30 days
-          sameSite: "lax",
-          httpOnly: false,
-          secure: process.env.NODE_ENV === "production",
-        });
-
-        return res;
-      }
-      return NextResponse.json(
-        { error: verification.error || "Invalid or expired magic link" },
-        { status: 401 }
-      );
-    }
-
-    // 2. Standard Email + Password verification
-    if (email && email !== expectedEmail) {
-      return NextResponse.json(
-        { error: "Unauthorized administrative email. Access denied." },
-        { status: 401 }
-      );
-    }
-
-    if (!password || password !== expectedPassword) {
-      return NextResponse.json(
-        { error: "Invalid administrative credentials. Access denied." },
-        { status: 401 }
-      );
-    }
-
-    const res = NextResponse.json({
-      success: true,
-      message: "Admin authentication successful",
-      token: password,
-    });
-
-    // Set 30-day session cookie
-    res.cookies.set("admin_auth_session", password, {
-      path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      sameSite: "lax",
-      httpOnly: false,
-      secure: process.env.NODE_ENV === "production",
-    });
-
-    return res;
-  } catch (err: any) {
+  if (checkRateLimit(`admin-login:${getClientIp(req.headers)}`, MAX_ATTEMPTS, ATTEMPT_WINDOW_MS)) {
     return NextResponse.json(
-      { error: err.message || "Failed to verify admin credentials" },
-      { status: 500 }
+      { error: "Too many sign-in attempts. Please wait 15 minutes and try again." },
+      { status: 429 }
     );
+  }
+
+  try {
+    const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+    const token = asText(body.token);
+
+    if (token) {
+      if (!(await verifyAdminToken("reset", token))) {
+        return NextResponse.json(
+          { error: "This link is invalid or has expired. Please request a new one." },
+          { status: 401 }
+        );
+      }
+      return startAdminSession(NextResponse.json({ success: true }));
+    }
+
+    const adminEmail = getAdminEmail();
+    const emailMatches = !adminEmail || asText(body.email).toLowerCase() === adminEmail;
+    const passwordMatches = verifyPassword(asText(body.password), await getStoredCredential());
+
+    // One message for every failure, so it never confirms which part was right.
+    if (!emailMatches || !passwordMatches) {
+      return NextResponse.json({ error: "Incorrect email or password." }, { status: 401 });
+    }
+    return startAdminSession(NextResponse.json({ success: true }));
+  } catch (err) {
+    console.error("[admin/verify] Sign-in failed:", err);
+    return NextResponse.json({ error: "Sign-in is unavailable right now." }, { status: 500 });
   }
 }
 
-// GET: Check current session state
+// GET: is the current session still valid?
 export async function GET(req: NextRequest) {
-  try {
-    const cookieToken = req.cookies.get("admin_auth_session")?.value;
-    const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
-    const queryToken = req.nextUrl.searchParams.get("token");
+  const authenticated = await isAdminRequest(req);
+  return NextResponse.json({ authenticated }, { status: authenticated ? 200 : 401 });
+}
 
-    const token = (cookieToken || authHeader || queryToken || "").trim();
-    const expected = await getActiveAdminPassword();
-
-    const isMatch = token && (token === expected || verifyAdminResetToken(token).valid);
-
-    if (!isMatch) {
-      return NextResponse.json({ authenticated: false }, { status: 401 });
-    }
-
-    return NextResponse.json({ authenticated: true, email: getExpectedEmail() });
-  } catch (err: any) {
-    return NextResponse.json(
-      { authenticated: false, error: err.message },
-      { status: 500 }
-    );
-  }
+// DELETE: sign out
+export async function DELETE() {
+  return endAdminSession(NextResponse.json({ success: true }));
 }

@@ -1,23 +1,14 @@
 import { client } from "@/sanity/lib/client";
 import { NextRequest, NextResponse } from "next/server";
-import { COUNTRY_NAMES, resolveCountry } from "@/lib/analytics-parser";
+import { resolveCountry } from "@/lib/analytics-parser";
+import { requireAdmin } from "@/lib/admin-session";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json().catch(() => ({}));
-    const cookieToken = req.cookies.get("admin_auth_session")?.value;
-    const authHeader = req.headers.get("authorization")?.replace("Bearer ", "");
-    const password = body.password || cookieToken || authHeader;
-
-    // Check active admin password (DB first, then env)
-    const { getActiveAdminPassword } = await import("@/lib/admin-token");
-    const serverPassword = await getActiveAdminPassword();
-
-    if (!password || password !== serverPassword) {
-      return NextResponse.json({ error: "Invalid password" }, { status: 401 });
-    }
+    const denied = await requireAdmin(req);
+    if (denied) return denied;
 
     // 1. Fetch posts data
     const postsQuery = `*[_type == "post"] | order(_createdAt desc){

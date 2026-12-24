@@ -1,7 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "crypto";
 import { revalidatePath, revalidateTag } from "next/cache";
+import { isAdminRequest } from "@/lib/admin-session";
 
 export const dynamic = "force-dynamic";
+
+/** Only true when a secret is configured and matches; a missing secret never matches. */
+function matchesSecret(candidate: unknown): boolean {
+  const secret = process.env.SANITY_REVALIDATE_SECRET ?? process.env.REVALIDATE_SECRET;
+  if (!secret || typeof candidate !== "string") return false;
+  const a = Buffer.from(candidate);
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -9,17 +20,7 @@ export async function GET(request: NextRequest) {
   const path = searchParams.get("path");
   const tag = searchParams.get("tag");
 
-  // Fail closed: no env secret configured => deny every request. The previous
-  // hardcoded default secret is in git history and must never be reachable
-  // again.
-  const validSecret =
-    process.env.SANITY_REVALIDATE_SECRET ?? process.env.REVALIDATE_SECRET;
-  const adminPassword = process.env.ADMIN_PASSWORD;
-  const isAuthorized =
-    (validSecret && secret === validSecret) ||
-    (adminPassword && secret === adminPassword);
-
-  if (!isAuthorized) {
+  if (!matchesSecret(secret)) {
     return NextResponse.json({ message: "Invalid token" }, { status: 401 });
   }
 
@@ -83,11 +84,10 @@ export async function POST(request: NextRequest) {
 
     // 2. Direct secret verification (URL param, custom header, or body property)
     const isDirectSecretValid =
-      urlSecret === validSecret ||
-      headerSecret === validSecret ||
-      (body && body.secret === validSecret);
+      matchesSecret(urlSecret) || matchesSecret(headerSecret) || matchesSecret(body?.secret);
 
-    if (!isSignatureValid && !isDirectSecretValid) {
+    // 3. The signed-in admin, from the cache screen
+    if (!isSignatureValid && !isDirectSecretValid && !(await isAdminRequest(request))) {
       return NextResponse.json({ message: "Invalid token or signature" }, { status: 401 });
     }
 

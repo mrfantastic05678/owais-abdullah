@@ -1,5 +1,6 @@
 "use client";
 
+import { JsonLd } from "@/components/JsonLd";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
@@ -26,10 +27,7 @@ const Breadcrumbs: React.FC<BreadcrumbsProps> = ({ items }) => {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <JsonLd data={jsonLd} />
       <nav className="flex" aria-label="Breadcrumb">
         <ol className="inline-flex items-center space-x-1 md:space-x-2 rtl:space-x-reverse">
           {items.map((item, index) => {

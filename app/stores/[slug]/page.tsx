@@ -1,7 +1,10 @@
 import React from "react";
 import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { DEFAULT_OG_IMAGE, metaDescription, pageTitle } from "@/lib/seo";
 import { notFound } from "next/navigation";
-import { getStoreBySlug, getSimilarStores, getAllStoreSlugs } from "@/lib/directory/queries";
+import { getStoreBySlug, getSimilarStores, getListedStoreSlugs } from "@/lib/directory/queries";
+import { categorySlug } from "@/lib/directory/category-slug";
 import { StoreProfile } from "@/components/stores/StoreProfile";
 import { ChevronRight, Home } from "lucide-react";
 import { Metadata } from "next";
@@ -13,8 +16,8 @@ interface StorePageProps {
 }
 
 export async function generateStaticParams() {
-  const slugs = await getAllStoreSlugs();
-  return slugs.map((slug) => ({ slug }));
+  const stores = await getListedStoreSlugs();
+  return stores.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: StorePageProps): Promise<Metadata> {
@@ -23,19 +26,22 @@ export async function generateMetadata({ params }: StorePageProps): Promise<Meta
 
   if (!store) {
     return {
-      title: "Store Not Found | Pakistani E-commerce Store Directory",
+      title: "Store Not Found",
     };
   }
 
-  const cleanDescription = store.description?.slice(0, 155) || `Explore ${store.name}, an online ${store.category.toLowerCase()} brand based in ${store.city}, Pakistan.`;
+  const cleanDescription = metaDescription(store.description || `Explore ${store.name}, an online ${store.category.toLowerCase()} brand based in ${store.city}, Pakistan.`);
 
   return {
-    title: `${store.name} | ${store.category} Store in ${store.city} | Pakistani E-commerce Directory`,
+    title: pageTitle(`${store.name}: ${store.category} Store in ${store.city}`, store.name),
     description: cleanDescription,
     openGraph: {
       title: `${store.name} - Pakistani E-commerce Store Directory`,
       description: cleanDescription,
-      images: store.logoUrl ? [store.logoUrl] : [],
+      url: `https://owaisabdullah.dev/stores/${slug}`,
+      siteName: "Owais Abdullah Portfolio",
+      type: "website",
+      images: [store.coverUrl || DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
@@ -56,7 +62,7 @@ export default async function StoreDetailPage({ params }: StorePageProps) {
     notFound();
   }
 
-  const categorySlug = store.category.toLowerCase().replace(/\s+/g, "-");
+  const storeCategorySlug = categorySlug(store.category);
   const similarStores = await getSimilarStores(store.category, store.id, 3);
 
   const breadcrumbJsonLd = {
@@ -79,7 +85,7 @@ export default async function StoreDetailPage({ params }: StorePageProps) {
         "@type": "ListItem",
         position: 3,
         name: store.category,
-        item: `https://owaisabdullah.dev/stores/category/${categorySlug}`
+        item: `https://owaisabdullah.dev/stores/category/${storeCategorySlug}`
       },
       {
         "@type": "ListItem",
@@ -93,12 +99,9 @@ export default async function StoreDetailPage({ params }: StorePageProps) {
   return (
     <div className="space-y-8">
       {/* Breadcrumb JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
-      />
+      <JsonLd data={breadcrumbJsonLd} />
       {/* Breadcrumb Navigation */}
-      <nav className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground flex-wrap">
         <Link href="/" className="hover:text-foreground flex items-center gap-1">
           <Home className="h-3.5 w-3.5" />
           Home
@@ -108,7 +111,7 @@ export default async function StoreDetailPage({ params }: StorePageProps) {
           Stores
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
-        <Link href={`/stores/category/${categorySlug}`} className="hover:text-foreground">
+        <Link href={`/stores/category/${storeCategorySlug}`} className="hover:text-foreground">
           {store.category}
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />

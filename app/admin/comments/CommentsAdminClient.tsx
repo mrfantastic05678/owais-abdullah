@@ -2,10 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  MessageSquare,
   Search,
   CheckCircle2,
-  XCircle,
   EyeOff,
   Eye,
   Trash2,
@@ -15,15 +13,10 @@ import {
   CornerDownRight,
   ExternalLink,
   AlertCircle,
-  User,
-  Mail,
   Send,
-  Lock,
-  Unlock,
-  KeyRound,
 } from "lucide-react";
 import Link from "next/link";
-import { getAdminAuthToken, setAdminAuthToken, clearAdminAuthToken } from "@/lib/admin-auth";
+import { adminFetch } from "@/lib/admin-auth";
 
 interface Comment {
   id: number;
@@ -39,11 +32,8 @@ interface Comment {
 }
 
 export default function CommentsAdminClient() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [passwordInput, setPasswordInput] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
+  const [loadError, setLoadError] = useState("");
 
   const [comments, setComments] = useState<Comment[]>([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, hidden: 0 });
@@ -57,20 +47,7 @@ export default function CommentsAdminClient() {
   const [toast, setToast] = useState<{ text: string; type: "success" | "error" } | null>(null);
 
   useEffect(() => {
-    const savedPassword = getAdminAuthToken();
-    if (savedPassword) {
-      fetchComments(savedPassword);
-    }
-    const handleAuthChange = () => {
-      const p = getAdminAuthToken();
-      if (p) {
-        fetchComments(p);
-      } else {
-        setIsAuthenticated(false);
-      }
-    };
-    window.addEventListener("admin_auth_change", handleAuthChange);
-    return () => window.removeEventListener("admin_auth_change", handleAuthChange);
+    fetchComments();
   }, []);
 
   const showToast = (text: string, type: "success" | "error" = "success") => {
@@ -78,54 +55,39 @@ export default function CommentsAdminClient() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const fetchComments = async (pass: string) => {
+  const fetchComments = async () => {
     setLoading(true);
-    setAuthError("");
+    setLoadError("");
     try {
-      const res = await fetch(`/api/admin/comments?token=${encodeURIComponent(pass)}`, {
-        headers: { Authorization: `Bearer ${pass}` },
-      });
+      const res = await adminFetch("/api/admin/comments");
 
       if (res.ok) {
         const data = await res.json();
         setComments(data.comments || []);
         setStats(data.stats || { total: 0, pending: 0, approved: 0, hidden: 0 });
-        setIsAuthenticated(true);
-        setAdminAuthToken(pass);
       } else {
         const err = await res.json();
-        setAuthError(err.error || "Incorrect password. Access denied.");
-        clearAdminAuthToken();
-        setIsAuthenticated(false);
+        setLoadError(err.error || "Could not load this page.");
       }
     } catch {
-      setAuthError("Failed to connect to comments server.");
+      setLoadError("Failed to connect to comments server.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!passwordInput.trim()) return;
-    fetchComments(passwordInput.trim());
-  };
-
   const runAction = async (payload: any) => {
-    const pass = sessionStorage.getItem("analytics_auth_token");
-    if (!pass) return;
-
     setActionBusy(payload.commentId || payload.parentId);
     try {
-      const res = await fetch("/api/admin/comments", {
+      const res = await adminFetch("/api/admin/comments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, password: pass }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         showToast(data.message);
-        fetchComments(pass);
+        fetchComments();
         setReplyingToId(null);
         setReplyText("");
         setEditingId(null);
@@ -150,58 +112,6 @@ export default function CommentsAdminClient() {
     return matchesStatus && matchesSearch;
   });
 
-  if (!isAuthenticated) {
-    return (
-      <main className="min-h-screen flex items-center justify-center px-4 bg-background text-foreground">
-        <div className="w-full max-w-md p-8 rounded-2xl bg-card border border-border shadow-2xl">
-          <div className="flex items-center justify-center w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 text-primary mx-auto mb-5 shadow-sm">
-            <Lock size={22} />
-          </div>
-          <h1 className="text-2xl font-extrabold text-center text-foreground">Blog Comments Moderation</h1>
-          <p className="text-xs text-muted-foreground text-center mt-1.5 mb-6">
-            Review discussions, approve or hide comments, and reply to readers.
-          </p>
-          <form onSubmit={handleLoginSubmit} className="space-y-4">
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
-                <KeyRound size={16} />
-              </div>
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter admin password..."
-                value={passwordInput}
-                onChange={(e) => setPasswordInput(e.target.value)}
-                className="w-full pl-10 pr-10 py-3 rounded-xl bg-background border border-border text-foreground text-sm focus:outline-none focus:border-primary"
-                autoFocus
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-muted-foreground hover:text-foreground"
-              >
-                <Eye size={16} />
-              </button>
-            </div>
-            {authError && (
-              <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-xs flex items-center gap-2">
-                <AlertCircle size={14} className="shrink-0" />
-                <span>{authError}</span>
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm shadow-md flex items-center justify-center gap-2"
-            >
-              {loading ? <RefreshCw size={15} className="animate-spin" /> : <Unlock size={15} />}
-              <span>Unlock Comments</span>
-            </button>
-          </form>
-        </div>
-      </main>
-    );
-  }
-
   return (
     <div className="space-y-6">
       {/* Toast */}
@@ -225,10 +135,7 @@ export default function CommentsAdminClient() {
           <p className="text-xs text-muted-foreground mt-0.5">Manage community discussions, reply to inquiries, and filter spam</p>
         </div>
         <button
-          onClick={() => {
-            const pass = sessionStorage.getItem("analytics_auth_token");
-            if (pass) fetchComments(pass);
-          }}
+          onClick={fetchComments}
           disabled={loading}
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-card border border-border hover:bg-muted text-foreground text-xs font-medium self-start"
         >
@@ -236,6 +143,12 @@ export default function CommentsAdminClient() {
           <span>Refresh</span>
         </button>
       </div>
+
+      {loadError && (
+        <p role="alert" className="p-3 rounded-xl bg-destructive/10 border border-destructive/30 text-destructive text-xs">
+          {loadError}
+        </p>
+      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">

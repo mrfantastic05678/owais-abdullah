@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getStoreBySlug } from "@/lib/directory/queries";
+import { getStoreBySlug, getStoreForOwner } from "@/lib/directory/queries";
 import { EditStoreForm } from "@/components/stores/EditStoreForm";
 import { OwnerAuthGate } from "@/components/stores/OwnerAuthGate";
 import { ChevronRight, Home, Settings } from "lucide-react";
@@ -18,12 +18,12 @@ export async function generateMetadata({ params }: EditStorePageProps): Promise<
 
   if (!store) {
     return {
-      title: "Store Not Found | Store Directory",
+      title: "Store Not Found",
     };
   }
 
   return {
-    title: `Edit ${store.name} Profile | Store Directory Settings`,
+    title: `Edit ${store.name}`,
     description: `Manage and update verified brand information for ${store.name}.`,
     robots: {
       index: false, // Don't index owner edit pages in search engines
@@ -35,16 +35,14 @@ export async function generateMetadata({ params }: EditStorePageProps): Promise<
 export default async function EditStorePage({ params, searchParams }: EditStorePageProps) {
   const { slug } = await params;
   const { token } = await searchParams;
-  const store = await getStoreBySlug(slug);
+  const ownedStore = await getStoreForOwner(slug, token);
+  const store = ownedStore ?? (await getStoreBySlug(slug));
 
   if (!store) {
     notFound();
   }
 
-  // Security Verification: Check if the token provided in the URL matches the store's edit token
-  const isAuthenticated = Boolean(
-    store.editToken && token && token.trim() === store.editToken.trim()
-  );
+  const isAuthenticated = ownedStore !== null;
 
   return (
     <div className="space-y-10 max-w-5xl mx-auto">
@@ -85,7 +83,7 @@ export default async function EditStorePage({ params, searchParams }: EditStoreP
       </div>
 
       {/* Content: Authenticated Editor OR Owner Gate */}
-      {isAuthenticated ? (
+      {isAuthenticated && token ? (
         <div className="rounded-2xl border border-border bg-card text-card-foreground p-6 md:p-8 shadow-sm">
           <EditStoreForm store={store} providedToken={token} />
         </div>
@@ -93,7 +91,7 @@ export default async function EditStorePage({ params, searchParams }: EditStoreP
         <OwnerAuthGate
           slug={store.slug}
           storeName={store.name}
-          isInvalidToken={Boolean(token && token !== store.editToken)}
+          isInvalidToken={Boolean(token)}
         />
       )}
     </div>
